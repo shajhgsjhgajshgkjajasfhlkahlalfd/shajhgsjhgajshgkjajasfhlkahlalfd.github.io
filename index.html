@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.28.5">
+<meta name="cxz-site-version" content="2026.11.28.6">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="./g/assets/favicon-96x96.png">
@@ -1227,7 +1227,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         </div>
 
         <div class="pane" data-pane="about">
-          <div class="about-card"><img src="./g/assets/favicon-96x96.png" alt=""><h3>Classroom-X-Zone</h3><p>made by zach ❤</p><p class="help" id="version-tag">Version 2026.11.28.5</p></div>
+          <div class="about-card"><img src="./g/assets/favicon-96x96.png" alt=""><h3>Classroom-X-Zone</h3><p>made by zach ❤</p><p class="help" id="version-tag">Version 2026.11.28.6</p></div>
           <div class="group" style="margin-top:18px">
             <div class="row"><div class="rl">Games in catalog</div><span id="about-games">0</span></div>
             <div class="row"><div class="rl">Keyboard shortcuts<small>Spotlight <span class="kbd">Ctrl</span> <span class="kbd">K</span> · Launchpad (games) <span class="kbd">F4</span> · Close window <span class="kbd">Esc</span> in Launchpad and Spotlight</small></div></div>
@@ -1261,7 +1261,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 <section class="win nosidebar" id="about" data-app="about" aria-label="About">
   <div class="win-main">
     <div class="win-bar" data-drag><div class="wt"><b></b></div></div>
-    <div class="win-body"><div class="about-card"><img src="./g/assets/favicon-96x96.png" alt=""><h3>Classroom-X-Zone</h3><p>Play. Explore. Discover.</p><p class="help">Version 2026.11.28.5 · made by zach ❤</p>
+    <div class="win-body"><div class="about-card"><img src="./g/assets/favicon-96x96.png" alt=""><h3>Classroom-X-Zone</h3><p>Play. Explore. Discover.</p><p class="help">Version 2026.11.28.6 · made by zach ❤</p>
       <div class="btns" style="justify-content:center;margin-top:16px"><button class="btn" type="button" onclick="OS.open('settings');Settings.show('about')">More Info…</button></div></div></div>
   </div>
 </section>
@@ -3231,7 +3231,7 @@ const Menubar = (() => {
             const ap = lsGet('cxz_appearance', 'dark');
             return [
                 { label: (lsGet('nebula_widgets_hidden', '0') === '1' ? 'Show' : 'Hide') + ' Widgets', action: () => window.NebulaWidgets && NebulaWidgets.toggle() },
-                { label: 'Desktop Icons', check: lsGet('cxz_show_icons', 'true') !== 'false', action: () => DeskIcons.setVisible(lsGet('cxz_show_icons', 'true') === 'false') },
+                { label: 'Desktop Icons', check: lsGet('cxz_desk_icons', 'false') === 'true', action: () => DeskIcons.setVisible(lsGet('cxz_desk_icons', 'false') !== 'true') },
                 '-',
                 { label: document.fullscreenElement ? 'Exit Full Screen' : 'Enter Full Screen', k: '', action: toggleFullScreen },
                 '-',
@@ -3336,11 +3336,11 @@ const DeskIcons = (() => {
     });
     function setVisible(on) {
         box.hidden = !on;
-        lsSet('cxz_show_icons', String(!!on));
+        lsSet('cxz_desk_icons', String(!!on));
         const c = byId('show-icons'); if (c) c.checked = !!on;
     }
     render();
-    setVisible(lsGet('cxz_show_icons', 'true') !== 'false');
+    setVisible(lsGet('cxz_desk_icons', 'false') === 'true');
     return { render, setVisible };
 })();
 byId('desktop').addEventListener('contextmenu', e => {
@@ -3352,7 +3352,7 @@ byId('desktop').addEventListener('contextmenu', e => {
         '-',
         { label: (hidden ? 'Show' : 'Hide') + ' Widgets', action: () => NebulaWidgets.toggle() },
         { label: 'Reset Widget Layout', action: () => NebulaWidgets.arrange() },
-        { label: 'Show Desktop Icons', check: lsGet('cxz_show_icons', 'true') !== 'false', action: () => DeskIcons.setVisible(lsGet('cxz_show_icons', 'true') === 'false') },
+        { label: 'Show Desktop Icons', check: lsGet('cxz_desk_icons', 'false') === 'true', action: () => DeskIcons.setVisible(lsGet('cxz_desk_icons', 'false') !== 'true') },
         '-',
         { label: 'Launchpad', action: () => Launchpad.open() },
         { label: 'System Settings…', action: () => OS.open('settings') }
@@ -4153,7 +4153,7 @@ window.CC = CC;
 
 /* ---------- Update notifier ---------- */
 (() => {
-    const CURRENT_VERSION = '2026.11.28.5';
+    const CURRENT_VERSION = '2026.11.28.6';
     const DISMISS_KEY = 'cxz-update-dismissed-version';
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
@@ -4288,7 +4288,7 @@ function loadAllSettings() {
     byId('dock-magnify').checked = lsGet('cxz_dock_magnify', 'true') !== 'false';
     byId('dock-autohide').checked = lsGet('cxz_dock_autohide', 'false') === 'true';
     byId('show-widgets').checked = lsGet('nebula_widgets_hidden', '0') !== '1';
-    byId('show-icons').checked = lsGet('cxz_show_icons', 'true') !== 'false';
+    byId('show-icons').checked = lsGet('cxz_desk_icons', 'false') === 'true';
     // Cursor + performance
     loadCursorSetting(lsGet(PRE + 'cursor', ''));
     togglePerfMode(lsGet(PRE + 'perf_mode', 'false') === 'true', true);
@@ -4701,9 +4701,8 @@ const Setup = (() => {
    ===================================================================== */
 const NebulaTour = (() => {
     const STEPS = [
-        { sel: '#desk-icons', title: 'Your desktop', body: 'These icons open your apps. Double-click one to open it in its own window — drag windows by their title bar, resize them from the edges, and keep several open at once.' },
         { sel: '#widgets', title: 'Widgets', body: 'A clock, calendar, weather and notes live on your desktop. Drag them anywhere. Right-click the desktop to hide them or reset their layout.' },
-        { sel: '#dock', title: 'The Dock', body: 'Open apps from here. A dot means the app is running; click it again to hide its window. A running game also appears here when you minimize it.' },
+        { sel: '#dock', title: 'The Dock', body: 'Open apps from here. Click an app to open it in its own window, and keep several open at once. A dot means the app is running; click it again to hide its window. A running game also appears here when you minimize it.' },
         { sel: '.mb-logo', title: 'The Classroom-X-Zone menu', body: 'System Settings, Launchpad, Lock Screen and Log Out are all here. The other menus change depending on the window you are using.' },
         { sel: '#mb-spot', title: 'Spotlight', body: 'Search games, apps, tools and settings instantly. Press Ctrl + K (or ⌘ K) from anywhere.' },
         { launch: 'games', sel: '#launchpad .lp-grid', title: 'Launchpad is your game library', body: 'Every game lives here. Search, get suggestions, see what you played recently, and tap the heart on a game to save it to Favorites. Press F4 to open it from anywhere.' },
