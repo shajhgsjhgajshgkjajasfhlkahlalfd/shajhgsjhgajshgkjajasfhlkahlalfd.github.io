@@ -1461,8 +1461,9 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
       <button type="button" class="link" id="auth-new">Create a new account</button>
       <button type="button" class="link" id="auth-login" hidden>I already have an account</button>
       <button type="button" class="link" id="auth-back" hidden>Back to sign in</button>
+      <button type="button" class="link" id="auth-guest" hidden>Continue as guest</button>
     </div>
-    <p class="lock-note">Accounts are saved only in this browser. You'll get a recovery code when you create one — it's the only way to reset a forgotten password.</p>
+    <p class="lock-note">Accounts are optional, but GN-Math games and Movies need one. Accounts are saved only in this browser. You'll get a recovery code when you create one — it's the only way to reset a forgotten password.</p>
   </div>
 </div>
 
@@ -2791,6 +2792,7 @@ function makeEmbedFrame(src, title) {
 }
 function openMovie(movie) {
     if (!movie || !movie.url) return;
+    if (window.NebulaAuth && !NebulaAuth.require('Movies')) return;
     const overlay = $('cxz-movie-player'), stage = $('movie-player-stage'), controls = $('movie-controls');
     const rawUrl = String(movie.url).trim();
     let parsed;
@@ -2998,6 +3000,7 @@ const OS = (() => {
     function open(id) {
         if (id === 'launchpad' || id === 'games') { Launchpad.open('games'); return; }
         if (id === 'admin' && !window.__cxzAdminUnlocked) { if (window.requestAdminAccess) requestAdminAccess(); return; }
+        if (id === 'movies' && window.NebulaAuth && !NebulaAuth.require('Movies')) return;
         const w = winEl(id);
         if (!w) return;
         // A window shown inside a Launchpad tab goes back to the desktop first.
@@ -3484,7 +3487,7 @@ byId('desktop').addEventListener('contextmenu', e => {
 /* ---------- Launchpad: the games library, with tabs for every app ---------- */
 const Launchpad = (() => {
     const TABS = [
-        ['gnmath', 'GN-Math', 'gamepad-2'], ['games', 'Games', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
+        ['games', 'Games', 'gamepad-2'], ['gnmath', 'GN-Math', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
         ['settings', 'Settings', 'settings'], ['partners', 'Partners', 'handshake'], ['suggest', 'Suggestions', 'lightbulb'], ['admin', 'Admin', 'shield']
     ];
     const VIEWS = [['all', 'All Games'], ['suggested', 'Suggested'], ['recent', 'Recently Played'], ['favorites', 'Favorites']];
@@ -3603,6 +3606,7 @@ const Launchpad = (() => {
         if (!lp) build();
         if (!TABS.some(x => x[0] === t)) t = 'games';
         if (t === 'admin' && !window.__cxzAdminUnlocked) { requestAdminAccess(); return; }
+        if ((t === 'gnmath' || t === 'movies') && window.NebulaAuth && !NebulaAuth.require(t === 'gnmath' ? 'GN-Math games' : 'Movies')) t = (tab === 'gnmath' || tab === 'movies') ? 'games' : (tab || 'games');
         release();
         tab = t;
         lp.dataset.tab = t;
@@ -3750,6 +3754,7 @@ function gameByTitle(t) { return GAMES.find(g => g.title === t); }
 
 function openGame(g) {
     if (!g) return;
+    if (g.source === 'gn-math' && window.NebulaAuth && !NebulaAuth.require('GN-Math games')) return;
     const rec = recentList().filter(t => t !== g.title);
     rec.unshift(g.title);
     lsSet(RECENT_KEY, JSON.stringify(rec.slice(0, 20)));
@@ -4567,6 +4572,7 @@ const NebulaAuth = (() => {
         form.reset(); byId('auth-keep').checked = true;
         if (preselect) { byId('auth-user').value = preselect; lsSet('nebula_last', preselect); }
         setMode(Object.keys(accounts()).length ? 'login' : 'signup');
+        byId('auth-guest').hidden = !!user;
         setTimeout(() => { (mode === 'login' && byId('auth-user').value ? byId('auth-pass') : byId('auth-user')).focus(); }, 40);
     }
     function err(msg) {
@@ -4662,10 +4668,17 @@ const NebulaAuth = (() => {
         ob.hidden = true; lock.hidden = true; setLocked(false);
         Settings.syncAccount();
         const a = accounts()[user];
-        if (!window.__cxzWelcomed) { window.__cxzWelcomed = true; showToast((a && a.onboarded ? 'Welcome back, ' : 'Welcome, ') + ((a && a.display) || user) + '.'); }
+        if (user && !window.__cxzWelcomed) { window.__cxzWelcomed = true; showToast((a && a.onboarded ? 'Welcome back, ' : 'Welcome, ') + ((a && a.display) || user) + '.'); }
         const urlTab = new URLSearchParams(location.search).get('tab');
         if (urlTab && !window.__cxzTabOpened) { window.__cxzTabOpened = true; switchTab(urlTab); }
     }
+    function requireAccount(what) {
+        if (user) return true;
+        showToast((what || 'This') + ' needs an account. Sign in or create one.');
+        showAuth();
+        return false;
+    }
+    byId('auth-guest').addEventListener('click', () => { lock.hidden = true; form.reset(); enter(); });
     function lockScreen() {
         if (!user) { showAuth(); return; }
         const u = user;
@@ -4675,6 +4688,7 @@ const NebulaAuth = (() => {
         showAuth(u);
     }
     async function logout() {
+        if (!user) { showAuth(); return; }
         const ok = await Dialog.confirm('Are you sure you want to log out?', 'Open windows and games will be closed.', { okText: 'Log Out' });
         if (!ok) return;
         if (CXZPlayer.isOpen()) CXZPlayer.close();
@@ -4682,8 +4696,7 @@ const NebulaAuth = (() => {
         Launchpad.close(true);
         OS.closeAll();
         localStorage.removeItem(SES); sessionStorage.removeItem(SES);
-        const u = user; user = null;
-        showAuth(u);
+        user = null; enter(); showToast('Logged out. Sign in any time to use GN-Math and Movies.');
     }
 
     /* ---------- Onboarding for older accounts ---------- */
@@ -4765,11 +4778,10 @@ const NebulaAuth = (() => {
     function start() {
         user = sessionUser();
         if (user) { const a0 = accounts()[user]; if (a0.onboarded) enter(); else startOnboarding(); }
-        else if (Object.keys(accounts()).length || lsGet('nebula_setup', '') === '1') showAuth();
-        else Setup.start();
+        else enter();
     }
     return {
-        start, showAuth, lock: lockScreen, logout, openAccount: openAcct, setLocked,
+        start, showAuth, require: requireAccount, lock: lockScreen, logout, openAccount: openAcct, setLocked,
         user: () => user,
         account: () => (user ? accounts()[user] : null),
         setDisplay(v) { const a = accounts(); if (!a[user]) return false; a[user].display = v; save(a); return true; }
