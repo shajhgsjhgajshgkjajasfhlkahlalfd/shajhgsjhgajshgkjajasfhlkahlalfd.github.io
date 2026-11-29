@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>window.CXZ_ORIGIN=new URL('./',document.baseURI).href;window.CXZ_FAVICON="./g/assets/favicon-96x96.png";</script>
+<script>(function(){var FALLBACK='https://scienceclassisthemostinterestingclass.github.io/';var b=document.baseURI;if(!/^https?:/i.test(b)){document.write('<base href="'+FALLBACK+'">');b=FALLBACK;}window.CXZ_ORIGIN=new URL('./',b).href;window.CXZ_FAVICON=new URL('./g/assets/favicon-96x96.png',b).href;})();</script>
 <style>
 /* =====================================================================
    Classroom-X-Zone — macOS-style desktop
@@ -1181,7 +1181,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
     <nav class="win-side" data-drag aria-label="Settings sections">
       <div class="side-search"><input type="search" id="settings-search" placeholder="Search" aria-label="Search settings"></div>
       <button class="side-user" type="button" data-pane="account"><span class="avatar" id="set-avatar">?</span><span><b id="set-name">Guest</b><small>Account</small></span></button>
-      <button class="side-i" data-pane="appearance" aria-current="true"><span class="ico" style="background:#1c1c1e"><i data-lucide="circle-half"></i></span>Appearance</button>
+      <button class="side-i" data-pane="appearance" aria-current="true"><span class="ico" style="background:#1c1c1e"><i data-lucide="contrast"></i></span>Appearance</button>
       <button class="side-i" data-pane="wallpaper"><span class="ico" style="background:#32ade6"><i data-lucide="image"></i></span>Wallpaper</button>
       <button class="side-i" data-pane="desktop"><span class="ico" style="background:#5e5ce6"><i data-lucide="dock"></i></span>Desktop &amp; Dock</button>
       <button class="side-i" data-pane="privacy"><span class="ico" style="background:#0a84ff"><i data-lucide="eye-off"></i></span>Privacy &amp; Cloaking</button>
@@ -3667,7 +3667,7 @@ window.Launchpad = Launchpad;
 /* ---------- Spotlight ---------- */
 const Spotlight = (() => {
     let sp = null, rows = [], sel = 0;
-    const PANES = [['appearance', 'Appearance', 'circle-half'], ['wallpaper', 'Wallpaper', 'image'], ['desktop', 'Desktop & Dock', 'dock'], ['privacy', 'Privacy & Cloaking', 'eye-off'], ['startup', 'Startup', 'power'], ['sound', 'Sound', 'volume-2'], ['gaming', 'Gaming', 'crosshair'], ['launcher', 'Launcher & Backup', 'rocket'], ['account', 'Account', 'user'], ['about', 'About', 'info']];
+    const PANES = [['appearance', 'Appearance', 'contrast'], ['wallpaper', 'Wallpaper', 'image'], ['desktop', 'Desktop & Dock', 'dock'], ['privacy', 'Privacy & Cloaking', 'eye-off'], ['startup', 'Startup', 'power'], ['sound', 'Sound', 'volume-2'], ['gaming', 'Gaming', 'crosshair'], ['launcher', 'Launcher & Backup', 'rocket'], ['account', 'Account', 'user'], ['about', 'About', 'info']];
     function build() {
         sp = el('div'); sp.id = 'spotlight'; sp.hidden = true;
         sp.setAttribute('role', 'dialog'); sp.setAttribute('aria-label', 'Spotlight search');
@@ -4321,7 +4321,8 @@ window.CC = CC;
 
 /* ---------- Update notifier ---------- */
 (() => {
-    const CURRENT_VERSION = '2026.11.28.9';
+    const CURRENT_VERSION = '2026.11.29.1';
+    const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
     const DISMISS_KEY = 'cxz-update-dismissed-version';
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
@@ -4330,7 +4331,12 @@ window.CC = CC;
     document.body.appendChild(pop);
     btn.addEventListener('click', () => Popovers.toggle(pop, btn));
     pop.querySelector('#cxz-update-later').addEventListener('click', () => { lsSet(DISMISS_KEY, latest); Popovers.close(); btn.classList.remove('available'); });
-    pop.querySelector('#cxz-update-now').addEventListener('click', () => { const t = new URL(location.href); t.searchParams.set('cxz_refresh', Date.now().toString()); location.replace(t.href); });
+    pop.querySelector('#cxz-update-now').addEventListener('click', () => {
+        lsSet(DISMISS_KEY, latest);
+        const go = () => { const t = new URL(location.href); t.searchParams.set('cxz_refresh', Date.now().toString()); location.replace(t.href); };
+        (window.caches ? caches.keys().then(k => Promise.all(k.map(n => caches.delete(n)))) : Promise.resolve()).catch(() => {}).then(go);
+    });
+    try { const u = new URL(location.href); if (u.searchParams.has('cxz_refresh')) { u.searchParams.delete('cxz_refresh'); history.replaceState(null, '', u.href); } } catch (e) {}
     async function check() {
         if (busy || document.visibilityState === 'hidden' || !/^https?:$/.test(location.protocol)) return;
         busy = true;
@@ -4341,7 +4347,7 @@ window.CC = CC;
             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
             const meta = doc.querySelector('meta[name="cxz-site-version"]');
             const remote = meta && meta.content ? meta.content.trim() : '';
-            if (!remote || remote === CURRENT_VERSION || lsGet(DISMISS_KEY, '') === remote) return;
+            if (!remote || !newer(remote, CURRENT_VERSION) || lsGet(DISMISS_KEY, '') === remote) return;
             latest = remote;
             btn.classList.add('available');
             btn.title = 'New version ' + remote + ' available';
