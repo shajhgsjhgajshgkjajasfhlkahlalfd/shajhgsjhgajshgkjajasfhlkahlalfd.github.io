@@ -214,5 +214,12 @@
     "title": "Google Doodle Baseball",
     "tagline": "ea sports",
     "img": "./g/assets/googbaseball.png"
+  },
+  
+  {
+    "file": "Deep-Dive.html",
+    "title": "Krillion Clone",
+    "tagline": "Make your own custom krillion dives",
+    "img": "./g/assets/krillion.png"
   }
 ]
