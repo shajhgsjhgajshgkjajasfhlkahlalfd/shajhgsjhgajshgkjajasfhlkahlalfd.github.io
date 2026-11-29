@@ -539,9 +539,9 @@ body.lp-open .dock-item[data-id="launchpad"]::after{content:"";position:absolute
 .win.embedded.nosidebar .win-bar{padding-left:18px}
 .win.embedded .win-side{padding-top:14px}
 /* Tab bar */
-.lp-tabs{flex:0 0 auto;display:flex;gap:2px;padding:4px;margin:6px 0 calc(var(--dock-size) + 26px);border-radius:16px;background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.lp-tabs{flex:0 0 auto;display:flex;gap:2px;padding:4px;margin:0 0 16px;border-radius:16px;background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .lp-tabs::-webkit-scrollbar{display:none}
-body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{margin-bottom:18px}
+body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{margin-bottom:16px}
 .lp-tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:72px;padding:6px 10px 5px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.78);font-size:11px;font-weight:600;flex:0 0 auto}
 .lp-tab svg{width:18px;height:18px}
 .lp-tab:hover{background:rgba(255,255,255,.1);color:#fff}
@@ -816,7 +816,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
   .desk-icon{width:84px;height:88px;padding:4px;gap:4px;font-size:11.5px;justify-content:flex-start}
   .desk-icon .tile{width:46px;height:46px}
   #launchpad{padding-top:calc(var(--menubar-h) + 12px)}
-  .lp-tabs{margin-bottom:calc(var(--dock-size) + 18px)}
+  .lp-tabs{margin-bottom:12px}
   .lp-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 8px;padding-bottom:30px}
   .lp-app{gap:6px;font-size:12px}
   .lp-app .tile{width:64px;height:64px}
@@ -860,6 +860,125 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 </style>
 </head>
 <body data-win="desktop">
+
+<div id="calc-gate" style="position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;background:#1c1c1e;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none">
+<style>
+#calc-gate .cg{width:min(380px,94vw);background:#2b2b2e;border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:#fff}
+#calc-gate .cg-t{font-size:12px;color:#9a9aa0;margin:0 4px 8px;display:flex;justify-content:space-between}
+#calc-gate .cg-d{background:#111;border-radius:10px;padding:10px 12px;margin-bottom:12px;text-align:right;min-height:74px;overflow:hidden}
+#calc-gate .cg-e{font-size:15px;color:#9a9aa0;min-height:20px;word-break:break-all}
+#calc-gate .cg-r{font-size:32px;font-weight:300;word-break:break-all;line-height:1.3}
+#calc-gate .cg-g{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#calc-gate button{height:44px;border:0;border-radius:10px;background:#4a4a4f;color:#fff;font-size:16px;cursor:pointer;font-family:inherit}
+#calc-gate button:active{filter:brightness(1.4)}
+#calc-gate button.f{background:#36363a;font-size:14px}
+#calc-gate button.o{background:#ff9f0a}
+#calc-gate button.c{background:#a5a5aa;color:#000}
+#calc-gate button.n{background:#5a5a60}
+</style>
+<div class="cg"><div class="cg-t"><span>Scientific Calculator</span><span id="cg-mode">DEG</span></div>
+<div class="cg-d"><div class="cg-e" id="cg-e"></div><div class="cg-r" id="cg-r">0</div></div>
+<div class="cg-g" id="cg-g"></div></div>
+</div>
+<script>
+(function () {
+    var PASSWORD = '2468'; /* type this on the calculator, then press = */
+    var gate = document.getElementById('calc-gate');
+    var expr = '', result = '0', deg = true, ans = 0, justEval = false;
+    var keys = [
+        ['mode','DEG/RAD','f'],['sin(','sin','f'],['cos(','cos','f'],['tan(','tan','f'],['DEL','DEL','c'],
+        ['pi','π','f'],['ln(','ln','f'],['log(','log','f'],['sqrt(','√','f'],['AC','AC','c'],
+        ['(','(','f'],[')',')','f'],['^','xʸ','f'],['!','x!','f'],['/','÷','o'],
+        ['7','7','n'],['8','8','n'],['9','9','n'],['e','e','f'],['*','×','o'],
+        ['4','4','n'],['5','5','n'],['6','6','n'],['ans','Ans','f'],['-','−','o'],
+        ['1','1','n'],['2','2','n'],['3','3','n'],['%','%','f'],['+','+','o'],
+        ['0','0','n'],['.','.','n'],['sq','x²','f'],['=','=','o']
+    ];
+    var g = document.getElementById('cg-g');
+    keys.forEach(function (k) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = k[1]; b.className = k[2];
+        if (k[0] === '=') b.style.gridColumn = 'span 2';
+        b.onclick = function () { press(k[0]); }; g.appendChild(b);
+    });
+    function fact(n) { if (n < 0 || n !== Math.floor(n) || n > 170) return NaN; var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+    function evaluate(str) {
+        var t = [], m, re = /\s*(\d*\.?\d+(?:e[+-]?\d+)?|[a-z]+\(?|[-+*\/^()!%])/gy, pos = 0;
+        str = str.replace(/pi/g, 'π');
+        re = /\s*(\d*\.?\d+|π|ans|e(?![a-z])|sin\(|cos\(|tan\(|ln\(|log\(|sqrt\(|[-+*\/^()!%])/y;
+        while (pos < str.length) { re.lastIndex = pos; m = re.exec(str); if (!m) throw 0; t.push(m[1]); pos = re.lastIndex; }
+        var i = 0;
+        function peek() { return t[i]; }
+        function expect() { return t[i++]; }
+        function toRad(x) { return deg ? x * Math.PI / 180 : x; }
+        function add() { var v = mul(); while (peek() === '+' || peek() === '-') { var o = expect(), r = mul(); v = o === '+' ? v + r : v - r; } return v; }
+        function mul() {
+            var v = unary();
+            while (peek() === '*' || peek() === '/' || (peek() !== undefined && /^(\d|\.|π|ans|e$|sin\(|cos\(|tan\(|ln\(|log\(|sqrt\(|\()/.test(peek()))) {
+                if (peek() === '*') { expect(); v *= unary(); } else if (peek() === '/') { expect(); v /= unary(); } else v *= unary();
+            }
+            return v;
+        }
+        function unary() { if (peek() === '-') { expect(); return -unary(); } if (peek() === '+') { expect(); return unary(); } return pow(); }
+        function pow() { var b = post(); if (peek() === '^') { expect(); return Math.pow(b, unary()); } return b; }
+        function post() { var v = atom(); while (peek() === '!' || peek() === '%') { v = expect() === '!' ? fact(v) : v / 100; } return v; }
+        function atom() {
+            var x = expect(); if (x === undefined) throw 0;
+            if (x === '(') { var v = add(); if (peek() === ')') expect(); return v; }
+            if (x === 'π') return Math.PI; if (x === 'e') return Math.E; if (x === 'ans') return ans;
+            if (/^[a-z]+\($/.test(x)) {
+                var a = add(); if (peek() === ')') expect();
+                switch (x) {
+                    case 'sin(': return Math.sin(toRad(a)); case 'cos(': return Math.cos(toRad(a)); case 'tan(': return Math.tan(toRad(a));
+                    case 'ln(': return Math.log(a); case 'log(': return Math.log10(a); case 'sqrt(': return Math.sqrt(a);
+                }
+            }
+            if (/^[\d.]/.test(x)) return parseFloat(x);
+            throw 0;
+        }
+        var out = add(); if (i < t.length) throw 0; return out;
+    }
+    function fmt(n) {
+        if (!isFinite(n)) return 'Error';
+        var r = parseFloat(n.toPrecision(12)); var s = String(r);
+        return s.length > 16 ? r.toExponential(8) : s;
+    }
+    function draw() {
+        document.getElementById('cg-e').textContent = expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/pi/g, 'π').replace(/sqrt\(/g, '√(');
+        document.getElementById('cg-r').textContent = result;
+        document.getElementById('cg-mode').textContent = deg ? 'DEG' : 'RAD';
+    }
+    function press(k) {
+        if (k === 'AC') { expr = ''; result = '0'; justEval = false; }
+        else if (k === 'DEL') { expr = expr.replace(/(sin\(|cos\(|tan\(|ln\(|log\(|sqrt\(|ans|pi|.)$/, ''); }
+        else if (k === 'mode') { deg = !deg; }
+        else if (k === 'sq') { expr += '^2'; }
+        else if (k === '=') {
+            if (expr === PASSWORD) { unlock(); return; }
+            try { var v = evaluate(expr); result = fmt(v); if (isFinite(v)) ans = v; } catch (e) { result = 'Error'; }
+            justEval = true; draw(); return;
+        } else {
+            if (justEval) { if (/^[-+*\/^!%]$/.test(k)) expr = 'ans'; else expr = ''; justEval = false; }
+            expr += k;
+        }
+        draw();
+    }
+    document.addEventListener('keydown', function (ev) {
+        if (gate.style.display === 'none') return;
+        var k = ev.key;
+        if (/^[0-9.+\-*\/^()!%]$/.test(k)) press(k);
+        else if (k === 'Enter' || k === '=') { ev.preventDefault(); press('='); }
+        else if (k === 'Backspace') press('DEL');
+        else if (k === 'Escape' || k === 'Delete') press('AC');
+        else if (k === 'p') press('pi'); else if (k === 'e') press('e');
+    });
+    function unlock() {
+        gate.style.display = 'none';
+        gate.parentNode && gate.parentNode.removeChild(gate);
+        if (typeof window.__cxzAfterUnlock === 'function') window.__cxzAfterUnlock();
+    }
+    window.__cxzCalcGate = function () { gate.style.display = 'flex'; draw(); };
+})();
+</script>
 <div id="block-overlay" style="display:none"><iframe id="block-frame" title="Blocked"></iframe></div>
 <script>
 (function () {
@@ -916,7 +1035,8 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         }
     }
     window.cxzShowBlockScreen = function () { show(true); };
-    show(false);
+    window.__cxzAfterUnlock = function () { show(false); };
+    if (typeof window.__cxzCalcGate === 'function') window.__cxzCalcGate(); else show(false);
 })();
 </script>
 
@@ -3372,12 +3492,12 @@ const Launchpad = (() => {
         lp = el('div'); lp.id = 'launchpad'; lp.hidden = true;
         lp.setAttribute('role', 'dialog'); lp.setAttribute('aria-label', 'Launchpad');
         lp.innerHTML =
+            '<nav class="lp-tabs" role="tablist" aria-label="Apps">' + TABS.map(([id, n, ic]) => '<button class="lp-tab" type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + icon(ic) + '<span>' + n + '</span></button>').join('') + '</nav>' +
             '<div class="lp-top"><label class="lp-search">' + icon('search') + '<input type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false"></label>' +
             '<div class="lp-chips" role="group" aria-label="Game views">' + VIEWS.map(([v, n]) => '<button class="lp-chip" type="button" data-view="' + v + '" aria-pressed="' + (v === view) + '">' + n + '<span class="lp-cnt" data-cnt="' + v + '"></span></button>').join('') +
             '<button class="lp-chip" type="button" data-random>' + icon('shuffle') + 'Random</button></div></div>' +
             '<div class="lp-grid" aria-live="polite"></div><div class="lp-empty" hidden></div>' +
-            '<div class="lp-panel" hidden></div>' +
-            '<nav class="lp-tabs" role="tablist" aria-label="Apps">' + TABS.map(([id, n, ic]) => '<button class="lp-tab" type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + icon(ic) + '<span>' + n + '</span></button>').join('') + '</nav>';
+            '<div class="lp-panel" hidden></div>';
         document.body.appendChild(lp);
         const input = lp.querySelector('.lp-search input');
         input.addEventListener('input', () => render());
@@ -4738,7 +4858,7 @@ const NebulaTour = (() => {
         { sel: '.mb-logo', title: 'The Classroom-X-Zone menu', body: 'System Settings, Launchpad, Lock Screen and Log Out are all here. The other menus change depending on the window you are using.' },
         { sel: '#mb-spot', title: 'Spotlight', body: 'Search games, apps, tools and settings instantly. Press Ctrl + K (or ⌘ K) from anywhere.' },
         { launch: 'games', sel: '#launchpad .lp-grid', title: 'Launchpad is your game library', body: 'Every game lives here. Search, get suggestions, see what you played recently, and tap the heart on a game to save it to Favorites. Press F4 to open it from anywhere.' },
-        { launch: 'games', sel: '#launchpad .lp-tabs', title: 'Tabs for everything', body: 'Use the tabs along the bottom to switch to Tools, Movies, Chat, Settings, Partners, Suggestions and the Admin dashboard without leaving Launchpad.' },
+        { launch: 'games', sel: '#launchpad .lp-tabs', title: 'Tabs for everything', body: 'Use the tabs along the top to switch to Tools, Movies, Chat, Settings, Partners, Suggestions and the Admin dashboard without leaving Launchpad.' },
         { app: 'chat', sel: '#chat', title: 'Chat', body: 'Talk with everyone else on Classroom-X-Zone in real time. Rooms are public, so never share personal info.' },
         { app: 'settings', sel: '#settings', title: 'System Settings', body: 'Change the appearance, wallpaper, Dock, tab cloak, panic key and more. Everything is saved in this browser.' },
         { sel: '#mb-cc', title: 'Control Center', body: 'Quick toggles for sound, dark mode, performance and full screen — plus a panic button.' }
