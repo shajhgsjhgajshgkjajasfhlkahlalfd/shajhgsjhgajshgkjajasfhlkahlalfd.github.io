@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CXZ AI Chatbot</title>
+<style>
+:root{color-scheme:dark;--bg:#11131a;--panel:#191c26;--line:#2c3040;--text:#f3f4f8;--muted:#a5a9bb;--accent:#8b7cff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#24243b 0,#11131a 55%);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;height:100vh;display:flex;flex-direction:column}.head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.orb{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#9d8cff,#5a8dff);display:grid;place-items:center;font-weight:800;color:white}.head h1{font-size:16px;margin:0}.head p{margin:2px 0 0;color:var(--muted);font-size:12px}.chat{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;max-width:900px;width:100%;margin:0 auto}.welcome{margin:auto;text-align:center;max-width:480px;color:var(--muted)}.welcome h2{color:var(--text);font-size:25px;margin:0 0 8px}.msg{max-width:min(82%,720px);padding:12px 15px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#6557ce;color:white;border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}.error{color:#ffb4b4}.composer-wrap{padding:14px 18px 18px;border-top:1px solid var(--line);background:#11131acc}.composer{max-width:850px;margin:auto;display:flex;gap:10px;align-items:flex-end;background:var(--panel);border:1px solid #383d51;border-radius:18px;padding:10px}.composer textarea{flex:1;resize:none;max-height:180px;min-height:44px;background:transparent;color:var(--text);border:0;outline:0;font:inherit;padding:10px}.send{border:0;border-radius:12px;background:var(--accent);color:white;font-weight:700;padding:12px 16px;cursor:pointer}.send:disabled{opacity:.5;cursor:default}.foot{font-size:11px;color:var(--muted);text-align:center;margin:8px auto 0}.new{margin-left:auto;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer}@media(max-width:600px){.chat{padding:14px}.msg{max-width:95%}.head{padding:13px 15px}}
+</style></head>
+<body>
+<header class="head"><div class="orb">AI</div><div><h1>AI Chatbot</h1><p>Classroom-X-Zone · OpenRouter</p></div><button class="new" id="newChat" type="button">New chat</button></header>
+<main class="chat" id="chat" aria-live="polite"><div class="welcome" id="welcome"><h2>What can I help with?</h2><p>Ask a question, brainstorm, or get help understanding a topic.</p></div></main>
+<div class="composer-wrap"><form class="composer" id="form"><textarea id="prompt" rows="1" maxlength="6000" placeholder="Message AI Chatbot…" aria-label="Message" required></textarea><button class="send" id="send" type="submit">Send</button></form><div class="foot">AI can make mistakes. Avoid sharing personal or sensitive information.</div></div>
+<script>
+const API_URL='https://ai-backend.zprice720.workers.dev/';
+const form=document.getElementById('form'),promptBox=document.getElementById('prompt'),sendBtn=document.getElementById('send'),chat=document.getElementById('chat');
+let messages=[];
+function addMessage(role,text,extra=''){const el=document.createElement('div');el.className='msg '+role+(extra?' '+extra:'');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;}
+function reset(){messages=[];chat.innerHTML='<div class="welcome" id="welcome"><h2>What can I help with?</h2><p>Ask a question, brainstorm, or get help understanding a topic.</p></div>';promptBox.focus();}
+document.getElementById('newChat').addEventListener('click',reset);
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+form.addEventListener('submit',async e=>{e.preventDefault();const text=promptBox.value.trim();if(!text||sendBtn.disabled)return;const welcome=document.getElementById('welcome');if(welcome)welcome.remove();messages.push({role:'user',content:text});addMessage('user',text);promptBox.value='';sendBtn.disabled=true;sendBtn.textContent='…';const pending=addMessage('assistant','Thinking…');
+try{const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||`Request failed (${response.status})`);if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('The AI returned an empty response.');pending.textContent=data.reply;messages.push({role:'assistant',content:data.reply});}
+catch(err){pending.textContent='Could not get a reply: '+(err.message||'Please try again.');pending.classList.add('error');messages.pop();}
+finally{sendBtn.disabled=false;sendBtn.textContent='Send';promptBox.focus();chat.scrollTop=chat.scrollHeight;}});
+</script></body></html>
