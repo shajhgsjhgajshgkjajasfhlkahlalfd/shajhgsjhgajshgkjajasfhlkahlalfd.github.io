@@ -1277,7 +1277,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 <div id="cxz-player" class="overlay" aria-hidden="true">
   <div id="cxz-game-window">
     <div class="player-bar">
-      <div class="traffic"><button class="t-close" onclick="CXZPlayer.close()" aria-label="Close game"><i data-lucide="x"></i></button><button class="t-min" onclick="CXZPlayer.minimize()" aria-label="Minimize game"><i data-lucide="minus"></i></button><button class="t-max" onclick="CXZPlayer.fullscreen()" aria-label="Full screen"><i data-lucide="maximize-2"></i></button></div>
+      <div class="traffic"><button class="t-close" onclick="CXZPlayer.close()" aria-label="Close game"><i data-lucide="x"></i></button></div>
       <button class="icon-btn hide-m" onclick="CXZPlayer.openBlank()" title="Open in about:blank" aria-label="Open in about:blank"><i data-lucide="external-link"></i></button>
       <div class="cxz-volume"><i data-lucide="volume-2"></i><input id="cxz-volume-slider" class="range" type="range" min="0" max="100" value="100" aria-label="Game volume"><span id="cxz-volume-text">100%</span></div>
       <div class="cxz-title" id="cxz-game-title">Game</div>
@@ -3363,7 +3363,7 @@ byId('desktop').addEventListener('contextmenu', e => {
 /* ---------- Launchpad: the games library, with tabs for every app ---------- */
 const Launchpad = (() => {
     const TABS = [
-        ['games', 'Games', 'gamepad-2'], ['gnmath', 'GN-Math', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
+        ['gnmath', 'GN-Math', 'gamepad-2'], ['games', 'Games', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
         ['settings', 'Settings', 'settings'], ['partners', 'Partners', 'handshake'], ['suggest', 'Suggestions', 'lightbulb'], ['admin', 'Admin', 'shield']
     ];
     const VIEWS = [['all', 'All Games'], ['suggested', 'Suggested'], ['recent', 'Recently Played'], ['favorites', 'Favorites']];
