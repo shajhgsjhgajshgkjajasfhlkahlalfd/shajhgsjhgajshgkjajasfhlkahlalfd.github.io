@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.28.9">
+<meta name="cxz-site-version" content="2026.11.29.1">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="./g/assets/favicon-96x96.png">
@@ -509,6 +509,7 @@ body.lp-open .dock-item[data-id="launchpad"]::after{content:"";position:absolute
 .lp-chip[aria-pressed="true"],.lp-chip[aria-selected="true"]{background:#fff;color:#111;border-color:#fff}
 .lp-chip[hidden],.lp-search[hidden],.lp-sep[hidden]{display:none}
 .lp-sep{width:1px;height:18px;background:rgba(255,255,255,.3);align-self:center;margin:0 4px}
+.lp-app{content-visibility:auto;contain-intrinsic-size:84px 120px}
 .lp-cnt{font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
 .lp-cnt:empty{display:none}
 .lp-grid{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:28px 10px;overflow-y:auto;padding:6px 4px 50px;flex:1;min-height:0;align-content:start;-webkit-mask-image:linear-gradient(#000 calc(100% - 50px),transparent);mask-image:linear-gradient(#000 calc(100% - 50px),transparent);scrollbar-width:none}
@@ -3504,7 +3505,11 @@ const Launchpad = (() => {
             '<nav class="lp-tabs" role="tablist" aria-label="Apps">' + TABS.slice(2).map(([id, n, ic]) => '<button class="lp-tab" type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + icon(ic) + '<span>' + n + '</span></button>').join('') + '</nav>';
         document.body.appendChild(lp);
         const input = lp.querySelector('.lp-search input');
-        input.addEventListener('input', () => render());
+        let debounce = 0;
+        input.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(render, 120); });
+        const gridEl = lp.querySelector('.lp-grid');
+        gridEl.addEventListener('scroll', () => { if (gridEl._more && gridEl.scrollTop + gridEl.clientHeight > gridEl.scrollHeight - 700) gridEl._more(); }, { passive: true });
+        gridEl.addEventListener('error', e => { const img = e.target; if (img && img.tagName === 'IMG' && img.dataset.ph) { img.onerror = null; img.src = placeholderImg(img.dataset.ph); } }, true);
         lp.addEventListener('click', e => {
             const t = e.target.closest('[data-tab]');
             if (t) { show(t.dataset.tab); return; }
@@ -3561,16 +3566,19 @@ const Launchpad = (() => {
         if (view === 'suggested') { if (!picks.length) picks = pickRandom(sourceGames, 16); list = picks.filter(g => sourceGames.includes(g)); }
         else if (view === 'recent') list = recents().map(byTitle).filter(g => g && sourceGames.includes(g));
         else if (view === 'favorites') list = favs().map(byTitle).filter(g => g && sourceGames.includes(g));
-        else list = sourceGames.slice().sort((x, y) => x.title.localeCompare(y.title, undefined, { numeric: true }));
+        else { const coll = render._coll || (render._coll = new Intl.Collator(undefined, { numeric: true })); list = sourceGames.slice().sort((x, y) => coll.compare(x.title, y.title)); }
         if (q) list = list.filter(g => (g.title + ' ' + (g.tagline || '')).toLowerCase().includes(q));
-        const f = favs();
-        lp.querySelector('.lp-grid').innerHTML = list.map(g => {
-            const i = GAMES.indexOf(g), on = f.includes(g.title);
+        const f = new Set(favs()), idx = new Map(GAMES.map((g, n) => [g, n]));
+        const CHUNK = 90, grid = lp.querySelector('.lp-grid');
+        const tile = g => {
+            const i = idx.get(g), on = f.has(g.title);
             return '<div class="lp-app" role="button" tabindex="0" data-game="' + i + '" aria-label="Play ' + esc(g.title) + '" title="' + esc(g.title + (g.tagline ? ' — ' + g.tagline : '')) + '">' +
                 '<span class="tile img"><img src="' + esc(g.img || placeholderImg(g.title)) + '" alt="" loading="lazy" decoding="async" data-ph="' + esc(g.title) + '"></span>' +
                 '<button class="lp-fav" type="button" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + esc(g.title) + (on ? ' from' : ' to') + ' favorites">' + icon('heart') + '</button>' +
                 '<span class="lp-name">' + esc(g.title) + '</span></div>';
-        }).join('');
+        };
+        grid.innerHTML = list.slice(0, CHUNK).map(tile).join('');
+        grid._rest = list.slice(CHUNK); grid._tile = tile; grid._more = () => { if (!grid._rest.length) return; const next = grid._rest.splice(0, CHUNK); grid.insertAdjacentHTML('beforeend', next.map(grid._tile).join('')); };
         lp.querySelectorAll('.lp-grid img[data-ph]').forEach(img => { img.onerror = () => { img.onerror = null; img.src = placeholderImg(img.dataset.ph); }; });
         let msg = '';
         if (!GAMES.length) msg = icon('loader') + '<b>Loading games…</b>';
@@ -3774,6 +3782,8 @@ function updateGameCounts() {
     if (window.Launchpad && Launchpad.isOpen()) Launchpad.render();
 }
 async function loadGames() {
+    const zonesP = fetch('https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    zonesP.catch(() => {});
     try {
         let response = await fetch(CXZ_ORIGIN + 'games.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
         if (!response || !response.ok) response = await fetch('./games.json', { cache: 'no-cache' });
@@ -3790,10 +3800,9 @@ async function loadGames() {
             source: 'cxz'
         }));
 
+        updateGameCounts();
         try {
-            const zonesResponse = await fetch('https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json?t=' + Date.now(), { cache: 'no-store' });
-            if (!zonesResponse.ok) throw new Error('HTTP ' + zonesResponse.status);
-            const zones = await zonesResponse.json();
+            const zones = await zonesP;
             if (!Array.isArray(zones)) throw new Error('zones feed must be an array');
             const coverBase = 'https://cdn.jsdelivr.net/gh/freebuisness/covers@main/';
             const htmlBase = 'https://cdn.jsdelivr.net/gh/freebuisness/html@main/';
