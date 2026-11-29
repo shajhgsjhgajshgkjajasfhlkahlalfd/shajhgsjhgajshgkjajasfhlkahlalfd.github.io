@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.28.5">
+<meta name="cxz-site-version" content="2026.11.28.6">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="./g/assets/favicon-96x96.png">
@@ -263,7 +263,7 @@ body.dock-autohide.dock-right #dock-hot{top:0;left:auto;width:6px;height:auto}
 .win-search svg{position:absolute;left:8px;width:14px;height:14px;color:var(--ink-3);pointer-events:none}
 .win-search input{width:200px;height:28px;padding:0 10px 0 28px;border-radius:7px;border:.5px solid var(--line);background:var(--fill);outline:none;transition:width .2s}
 .win-search input:focus{width:240px;border-color:var(--accent-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-color) 30%,transparent)}
-.win-body{flex:1;overflow:auto;padding:20px 22px 26px;overscroll-behavior:contain}
+.win-body{flex:1;min-height:0;overflow:auto;padding:20px 22px 26px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .win-body::-webkit-scrollbar,.win-side::-webkit-scrollbar{width:10px}
 .win-body::-webkit-scrollbar-thumb,.win-side::-webkit-scrollbar-thumb{background:var(--fill-3);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
 .grip{position:absolute;z-index:6}
@@ -1731,7 +1731,7 @@ function downloadSVG() {
                 '<foreignObject id="fo" width="1920" height="1080" x="0" y="0"><xhtml:html xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;margin:0;padding:0;"><xhtml:head><xhtml:title>Classes</xhtml:title>' +
                 '<xhtml:style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}</xhtml:style></xhtml:head>' +
                 '<xhtml:body><xhtml:iframe id="fm" src="about:blank"></xhtml:iframe><xhtml:script>//<![CDATA[\n(function(){function size(){var w=window.innerWidth,h=window.innerHeight;var svg=document.querySelector("svg");var fo=document.querySelector("foreignObject");if(svg){svg.setAttribute("width",w);svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h)}if(fo){fo.setAttribute("width",w);fo.setAttribute("height",h)}}size();window.addEventListener("resize",size);' +
-                'var mirrors=' + JSON.stringify(mirrors) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){text=text.split("window.CXZ_ORIGIN=new URL(\x27./\x27,document.baseURI).href").join("window.CXZ_ORIGIN=\x27https://scienceclassisthemostinterestingclass.github.io/\x27");text=text.split("window.CXZ_FAVICON=\"./g/assets/favicon-96x96.png\"").join("window.CXZ_FAVICON=\"data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 96 96%22%3E%3Ccircle cx%3D%2248%22 cy%3D%2248%22 r%3D%2248%22 fill%3D%22%230a84ff%22%2F%3E%3Ctext x%3D%2248%22 y%3D%2268%22 text-anchor%3D%22middle%22 font-family%3D%22system-ui%22 font-size%3D%2252%22 font-weight%3D%22700%22 fill%3D%22white%22%3EC%3C%2Ftext%3E%3C%2Fsvg%3E\"");text=text.split("data-lucide=\"circle-half\"").join("data-lucide=\"circle-half-stroke\"");text=text.split("\x27circle-half\x27").join("\x27circle-half-stroke\x27");text=text.split("unpkg.com/lucide@latest/dist/umd/lucide.js").join("cdnjs.cloudflare.com/ajax/libs/lucide/0.383.0/umd/lucide.min.js");var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
+                'var mirrors=' + JSON.stringify(mirrors) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
             triggerDownload(svg, 'image/svg+xml', 'Classroom-X-Zone.svg');
             showToast('Downloaded Classroom-X-Zone.svg');
         });
