@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.28.6">
+<meta name="cxz-site-version" content="2026.11.28.7">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="./g/assets/favicon-96x96.png">
@@ -263,7 +263,7 @@ body.dock-autohide.dock-right #dock-hot{top:0;left:auto;width:6px;height:auto}
 .win-search svg{position:absolute;left:8px;width:14px;height:14px;color:var(--ink-3);pointer-events:none}
 .win-search input{width:200px;height:28px;padding:0 10px 0 28px;border-radius:7px;border:.5px solid var(--line);background:var(--fill);outline:none;transition:width .2s}
 .win-search input:focus{width:240px;border-color:var(--accent-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-color) 30%,transparent)}
-.win-body{flex:1;min-height:0;overflow:auto;padding:20px 22px 26px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.win-body{flex:1;overflow:auto;padding:20px 22px 26px;overscroll-behavior:contain}
 .win-body::-webkit-scrollbar,.win-side::-webkit-scrollbar{width:10px}
 .win-body::-webkit-scrollbar-thumb,.win-side::-webkit-scrollbar-thumb{background:var(--fill-3);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
 .grip{position:absolute;z-index:6}
@@ -465,7 +465,7 @@ body.crosshair-enabled #cxz-game-window .cxz-frame-wrap::after{content:var(--cro
 .movie-volume{width:70px}
 .movie-captions{height:26px;border-radius:6px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:11.5px;padding:0 6px}
 .movie-captions option{background:#222}
-#cxz-movie-player:fullscreen .movie-window{max-height:none;border-radius:0;width:100%}
+#cxz-movie-player:fullscreen .movie-window{max-height:none;border-radius:0;width:100%}video:fullscreen,video:-webkit-full-screen{width:100vw!important;height:100vh!important;object-fit:contain;background:#000}#movie-player-stage:fullscreen,#movie-player-stage:-webkit-full-screen{background:#000;display:flex;align-items:center;justify-content:center}#movie-player-stage:fullscreen video,#movie-player-stage:-webkit-full-screen video{width:100%;height:100%;object-fit:contain}
 
 /* ---------- Spotlight ---------- */
 #spotlight{position:fixed;inset:0;z-index:9600;display:flex;justify-content:center;align-items:flex-start;padding-top:18vh;background:transparent}
@@ -2785,9 +2785,25 @@ $('movie-player-close').addEventListener('click', closeMovie);
 $('movie-play-toggle').addEventListener('click', () => { if (!cxzActiveVideo) return; if (cxzActiveVideo.paused) cxzActiveVideo.play().catch(() => {}); else cxzActiveVideo.pause(); });
 $('movie-mute-toggle').addEventListener('click', () => { if (!cxzActiveVideo) return; cxzActiveVideo.muted = !cxzActiveVideo.muted; cxzSyncVideoControls(); });
 $('movie-fullscreen').addEventListener('click', async () => {
-    const target = $('cxz-movie-player');
-    try { if (!document.fullscreenElement) await target.requestFullscreen(); else await document.exitFullscreen(); } catch (error) { showToast('Full screen is unavailable here'); }
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else {
+            const target = cxzActiveVideo || $('movie-player-stage');
+            const req = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen;
+            if (req) await req.call(target);
+            else showToast('Full screen is unavailable here');
+        }
+    } catch (error) { showToast('Full screen is unavailable here'); }
 });
+function cxzSyncFullscreenIcon() {
+    const btn = $('movie-fullscreen');
+    if (!btn) return;
+    const ic = document.fullscreenElement ? 'minimize' : 'maximize';
+    if (btn.dataset.i !== ic) { btn.dataset.i = ic; btn.innerHTML = icon(ic); if (window.refreshCXZIcons) refreshCXZIcons(); }
+}
+document.addEventListener('fullscreenchange', cxzSyncFullscreenIcon);
+document.addEventListener('webkitfullscreenchange', cxzSyncFullscreenIcon);
 $('cxz-movie-player').addEventListener('mousemove', () => { if (cxzActiveVideo) showMovieControls(); });
 $('cxz-movie-player').addEventListener('touchstart', () => { if (cxzActiveVideo) showMovieControls(); }, { passive: true });
 
@@ -4153,7 +4169,7 @@ window.CC = CC;
 
 /* ---------- Update notifier ---------- */
 (() => {
-    const CURRENT_VERSION = '2026.11.28.6';
+    const CURRENT_VERSION = '2026.11.28.7';
     const DISMISS_KEY = 'cxz-update-dismissed-version';
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
