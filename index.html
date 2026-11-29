@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.28.9">
+<meta name="cxz-site-version" content="2026.11.28.10">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="./g/assets/favicon-96x96.png">
@@ -4326,7 +4326,7 @@ window.CC = CC;
 
 /* ---------- Update notifier ---------- */
 (() => {
-    const CURRENT_VERSION = '2026.11.28.9';
+    const CURRENT_VERSION = '2026.11.28.10';
     const DISMISS_KEY = 'cxz-update-dismissed-version';
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
@@ -4360,6 +4360,7 @@ window.CC = CC;
 /* =====================================================================
    System Settings controller + saved-settings loader
    ===================================================================== */
+const AVATAR_COLORS = ['#0a84ff', '#bf5af2', '#ff375f', '#ff9f0a', '#30d158', '#64d2ff', '#ac8e68', '#8e8e93'];
 const Settings = (() => {
     const win = byId('settings');
     const titles = {};
@@ -4532,7 +4533,6 @@ function loadAllSettings() {
    Local accounts: lock screen, recovery codes, onboarding, account sheet
    ===================================================================== */
 /* ---------- Profile avatars ---------- */
-const AVATAR_COLORS = ['#0a84ff', '#bf5af2', '#ff375f', '#ff9f0a', '#30d158', '#64d2ff', '#ac8e68', '#8e8e93'];
 function paintAvatar(node, a, name) {
     if (!node) return;
     const ch = (String(name || '?').charAt(0) || '?').toUpperCase();
