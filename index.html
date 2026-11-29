@@ -506,7 +506,9 @@ body.lp-open .dock-item[data-id="launchpad"]::after{content:"";position:absolute
 .lp-chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px;border-radius:13px;border:.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:600}
 .lp-chip svg{width:13px;height:13px}
 .lp-chip:hover{background:rgba(255,255,255,.18)}
-.lp-chip[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
+.lp-chip[aria-pressed="true"],.lp-chip[aria-selected="true"]{background:#fff;color:#111;border-color:#fff}
+.lp-chip[hidden],.lp-search[hidden],.lp-sep[hidden]{display:none}
+.lp-sep{width:1px;height:18px;background:rgba(255,255,255,.3);align-self:center;margin:0 4px}
 .lp-cnt{font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
 .lp-cnt:empty{display:none}
 .lp-grid{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:28px 10px;overflow-y:auto;padding:6px 4px 50px;flex:1;min-height:0;align-content:start;-webkit-mask-image:linear-gradient(#000 calc(100% - 50px),transparent);mask-image:linear-gradient(#000 calc(100% - 50px),transparent);scrollbar-width:none}
@@ -539,9 +541,9 @@ body.lp-open .dock-item[data-id="launchpad"]::after{content:"";position:absolute
 .win.embedded.nosidebar .win-bar{padding-left:18px}
 .win.embedded .win-side{padding-top:14px}
 /* Tab bar */
-.lp-tabs{flex:0 0 auto;display:flex;gap:2px;padding:4px;margin:0 0 16px;border-radius:16px;background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.lp-tabs{flex:0 0 auto;display:flex;gap:2px;padding:4px;margin:6px 0 calc(var(--dock-size) + 26px);border-radius:16px;background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .lp-tabs::-webkit-scrollbar{display:none}
-body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{margin-bottom:16px}
+body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{margin-bottom:18px}
 .lp-tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:72px;padding:6px 10px 5px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.78);font-size:11px;font-weight:600;flex:0 0 auto}
 .lp-tab svg{width:18px;height:18px}
 .lp-tab:hover{background:rgba(255,255,255,.1);color:#fff}
@@ -816,7 +818,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
   .desk-icon{width:84px;height:88px;padding:4px;gap:4px;font-size:11.5px;justify-content:flex-start}
   .desk-icon .tile{width:46px;height:46px}
   #launchpad{padding-top:calc(var(--menubar-h) + 12px)}
-  .lp-tabs{margin-bottom:12px}
+  .lp-tabs{margin-bottom:calc(var(--dock-size) + 18px)}
   .lp-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 8px;padding-bottom:30px}
   .lp-app{gap:6px;font-size:12px}
   .lp-app .tile{width:64px;height:64px}
@@ -902,9 +904,8 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
     });
     function fact(n) { if (n < 0 || n !== Math.floor(n) || n > 170) return NaN; var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
     function evaluate(str) {
-        var t = [], m, re = /\s*(\d*\.?\d+(?:e[+-]?\d+)?|[a-z]+\(?|[-+*\/^()!%])/gy, pos = 0;
-        str = str.replace(/pi/g, 'π');
-        re = /\s*(\d*\.?\d+|π|ans|e(?![a-z])|sin\(|cos\(|tan\(|ln\(|log\(|sqrt\(|[-+*\/^()!%])/y;
+        var t = [], m, pos = 0;
+        var re = /\s*(\d*\.?\d+|pi|ans|e(?![a-z])|sin\(|cos\(|tan\(|ln\(|log\(|sqrt\(|[-+*\/^()!%])/y;
         while (pos < str.length) { re.lastIndex = pos; m = re.exec(str); if (!m) throw 0; t.push(m[1]); pos = re.lastIndex; }
         var i = 0;
         function peek() { return t[i]; }
@@ -913,7 +914,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         function add() { var v = mul(); while (peek() === '+' || peek() === '-') { var o = expect(), r = mul(); v = o === '+' ? v + r : v - r; } return v; }
         function mul() {
             var v = unary();
-            while (peek() === '*' || peek() === '/' || (peek() !== undefined && /^(\d|\.|π|ans|e$|sin\(|cos\(|tan\(|ln\(|log\(|sqrt\(|\()/.test(peek()))) {
+            while (peek() === '*' || peek() === '/' || (peek() !== undefined && /^(\d|\.|pi|ans|e$|sin\(|cos\(|tan\(|ln\(|log\(|sqrt\(|\()/.test(peek()))) {
                 if (peek() === '*') { expect(); v *= unary(); } else if (peek() === '/') { expect(); v /= unary(); } else v *= unary();
             }
             return v;
@@ -924,7 +925,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         function atom() {
             var x = expect(); if (x === undefined) throw 0;
             if (x === '(') { var v = add(); if (peek() === ')') expect(); return v; }
-            if (x === 'π') return Math.PI; if (x === 'e') return Math.E; if (x === 'ans') return ans;
+            if (x === 'pi') return Math.PI; if (x === 'e') return Math.E; if (x === 'ans') return ans;
             if (/^[a-z]+\($/.test(x)) {
                 var a = add(); if (peek() === ')') expect();
                 switch (x) {
@@ -963,7 +964,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         draw();
     }
     document.addEventListener('keydown', function (ev) {
-        if (gate.style.display === 'none') return;
+        if (!gate.parentNode || gate.style.display === 'none') return;
         var k = ev.key;
         if (/^[0-9.+\-*\/^()!%]$/.test(k)) press(k);
         else if (k === 'Enter' || k === '=') { ev.preventDefault(); press('='); }
@@ -973,7 +974,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
     });
     function unlock() {
         gate.style.display = 'none';
-        gate.parentNode && gate.parentNode.removeChild(gate);
+        if (gate.parentNode) gate.parentNode.removeChild(gate);
         if (typeof window.__cxzAfterUnlock === 'function') window.__cxzAfterUnlock();
     }
     window.__cxzCalcGate = function () { gate.style.display = 'flex'; draw(); };
@@ -3492,17 +3493,17 @@ const Launchpad = (() => {
         lp = el('div'); lp.id = 'launchpad'; lp.hidden = true;
         lp.setAttribute('role', 'dialog'); lp.setAttribute('aria-label', 'Launchpad');
         lp.innerHTML =
-            '<nav class="lp-tabs" role="tablist" aria-label="Apps">' + TABS.map(([id, n, ic]) => '<button class="lp-tab" type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + icon(ic) + '<span>' + n + '</span></button>').join('') + '</nav>' +
             '<div class="lp-top"><label class="lp-search">' + icon('search') + '<input type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false"></label>' +
-            '<div class="lp-chips" role="group" aria-label="Game views">' + VIEWS.map(([v, n]) => '<button class="lp-chip" type="button" data-view="' + v + '" aria-pressed="' + (v === view) + '">' + n + '<span class="lp-cnt" data-cnt="' + v + '"></span></button>').join('') +
+            '<div class="lp-chips" role="group" aria-label="Game views">' + TABS.slice(0, 2).map(([id, n]) => '<button class="lp-chip lp-srcchip" type="button" data-tab="' + id + '" aria-selected="false">' + n + '</button>').join('') + '<span class="lp-sep" aria-hidden="true"></span>' + VIEWS.map(([v, n]) => '<button class="lp-chip" type="button" data-view="' + v + '" aria-pressed="' + (v === view) + '">' + n + '<span class="lp-cnt" data-cnt="' + v + '"></span></button>').join('') +
             '<button class="lp-chip" type="button" data-random>' + icon('shuffle') + 'Random</button></div></div>' +
             '<div class="lp-grid" aria-live="polite"></div><div class="lp-empty" hidden></div>' +
-            '<div class="lp-panel" hidden></div>';
+            '<div class="lp-panel" hidden></div>' +
+            '<nav class="lp-tabs" role="tablist" aria-label="Apps">' + TABS.slice(2).map(([id, n, ic]) => '<button class="lp-tab" type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + icon(ic) + '<span>' + n + '</span></button>').join('') + '</nav>';
         document.body.appendChild(lp);
         const input = lp.querySelector('.lp-search input');
         input.addEventListener('input', () => render());
         lp.addEventListener('click', e => {
-            const t = e.target.closest('.lp-tab[data-tab]');
+            const t = e.target.closest('[data-tab]');
             if (t) { show(t.dataset.tab); return; }
             const v = e.target.closest('[data-view]');
             if (v) { setView(v.dataset.view); return; }
@@ -3607,7 +3608,9 @@ const Launchpad = (() => {
         lp.dataset.tab = t;
         lp.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
         const games = t === 'games' || t === 'gnmath';
-        lp.querySelector('.lp-top').hidden = !games;
+        lp.querySelector('.lp-top').hidden = false;
+        lp.querySelector('.lp-search').hidden = !games;
+        lp.querySelectorAll('.lp-chips [data-view],.lp-chips [data-random],.lp-sep').forEach(b => { b.hidden = !games; });
         lp.querySelector('.lp-grid').hidden = !games;
         lp.querySelector('.lp-panel').hidden = games;
         if (games) {
@@ -4858,7 +4861,7 @@ const NebulaTour = (() => {
         { sel: '.mb-logo', title: 'The Classroom-X-Zone menu', body: 'System Settings, Launchpad, Lock Screen and Log Out are all here. The other menus change depending on the window you are using.' },
         { sel: '#mb-spot', title: 'Spotlight', body: 'Search games, apps, tools and settings instantly. Press Ctrl + K (or ⌘ K) from anywhere.' },
         { launch: 'games', sel: '#launchpad .lp-grid', title: 'Launchpad is your game library', body: 'Every game lives here. Search, get suggestions, see what you played recently, and tap the heart on a game to save it to Favorites. Press F4 to open it from anywhere.' },
-        { launch: 'games', sel: '#launchpad .lp-tabs', title: 'Tabs for everything', body: 'Use the tabs along the top to switch to Tools, Movies, Chat, Settings, Partners, Suggestions and the Admin dashboard without leaving Launchpad.' },
+        { launch: 'games', sel: '#launchpad .lp-tabs', title: 'Tabs for everything', body: 'Use the tabs along the bottom to switch to Tools, Movies, Chat, Settings, Partners, Suggestions and the Admin dashboard without leaving Launchpad.' },
         { app: 'chat', sel: '#chat', title: 'Chat', body: 'Talk with everyone else on Classroom-X-Zone in real time. Rooms are public, so never share personal info.' },
         { app: 'settings', sel: '#settings', title: 'System Settings', body: 'Change the appearance, wallpaper, Dock, tab cloak, panic key and more. Everything is saved in this browser.' },
         { sel: '#mb-cc', title: 'Control Center', body: 'Quick toggles for sound, dark mode, performance and full screen — plus a panic button.' }
