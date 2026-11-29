@@ -3650,6 +3650,10 @@ function openGame(g) {
 }
 window.openGame = openGame;
 function openTool(t) {
+    if (t && t.name === 'AI_Chatbot') {
+        CXZPlayer.open(new URL('./ai-chat.html', location.href).href, t.title, IMG + t.img);
+        return;
+    }
     CXZPlayer.open(TOOLS_BASE + encodeURIComponent(t.name) + '.html', t.title, IMG + t.img);
 }
 window.openTool = openTool;
@@ -3684,7 +3688,8 @@ const TOOLS = [
     { name: 'Website_Embedder', img: 'about-blank.png', title: 'Website Embedder', desc: 'Opens any URL inside a cloaked about:blank tab with a custom title and favicon.' },
     { name: 'HTML_Embedder', img: 'html-embedder.png', title: 'HTML Embedder', desc: 'Paste HTML and embed it as a standalone page.' },
     { name: 'Code_Editor', img: 'vscode.png', title: 'Code Editor', desc: 'Write HTML, CSS and JS with a live preview and console.' },
-    { name: 'History_Flooder', img: 'historyflooder.png', title: 'History Flooder', desc: 'Fills the tab history with decoy entries. Advanced controls.' }
+    { name: 'History_Flooder', img: 'historyflooder.png', title: 'History Flooder', desc: 'Fills the tab history with decoy entries. Advanced controls.' },
+    { name: 'AI_Chatbot', img: 'vscode.png', title: 'AI Chatbot', desc: 'Chat with an AI assistant powered by OpenRouter.' }
 ];
 window.TOOLS = TOOLS;
 (function renderTools() {
