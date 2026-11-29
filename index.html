@@ -3363,7 +3363,7 @@ byId('desktop').addEventListener('contextmenu', e => {
 /* ---------- Launchpad: the games library, with tabs for every app ---------- */
 const Launchpad = (() => {
     const TABS = [
-        ['games', 'Games', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
+        ['games', 'Games', 'gamepad-2'], ['gnmath', 'GN-Math', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
         ['settings', 'Settings', 'settings'], ['partners', 'Partners', 'handshake'], ['suggest', 'Suggestions', 'lightbulb'], ['admin', 'Admin', 'shield']
     ];
     const VIEWS = [['all', 'All Games'], ['suggested', 'Suggested'], ['recent', 'Recently Played'], ['favorites', 'Favorites']];
@@ -3430,13 +3430,14 @@ const Launchpad = (() => {
         lp.querySelector('.lp-grid').scrollTop = 0;
     }
     function render() {
-        if (!lp || tab !== 'games') return;
+        if (!lp || (tab !== 'games' && tab !== 'gnmath')) return;
         const q = lp.querySelector('.lp-search input').value.trim().toLowerCase();
+        const sourceGames = GAMES.filter(g => tab === 'gnmath' ? g.source === 'gn-math' : g.source !== 'gn-math');
         let list;
-        if (view === 'suggested') { if (!picks.length) picks = pickRandom(GAMES, 16); list = picks; }
-        else if (view === 'recent') list = recents().map(byTitle).filter(Boolean);
-        else if (view === 'favorites') list = favs().map(byTitle).filter(Boolean);
-        else list = GAMES.slice().sort((x, y) => x.title.localeCompare(y.title, undefined, { numeric: true }));
+        if (view === 'suggested') { if (!picks.length) picks = pickRandom(sourceGames, 16); list = picks.filter(g => sourceGames.includes(g)); }
+        else if (view === 'recent') list = recents().map(byTitle).filter(g => g && sourceGames.includes(g));
+        else if (view === 'favorites') list = favs().map(byTitle).filter(g => g && sourceGames.includes(g));
+        else list = sourceGames.slice().sort((x, y) => x.title.localeCompare(y.title, undefined, { numeric: true }));
         if (q) list = list.filter(g => (g.title + ' ' + (g.tagline || '')).toLowerCase().includes(q));
         const f = favs();
         lp.querySelector('.lp-grid').innerHTML = list.map(g => {
@@ -3485,11 +3486,12 @@ const Launchpad = (() => {
         tab = t;
         lp.dataset.tab = t;
         lp.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-        const games = t === 'games';
+        const games = t === 'games' || t === 'gnmath';
         lp.querySelector('.lp-top').hidden = !games;
         lp.querySelector('.lp-grid').hidden = !games;
         lp.querySelector('.lp-panel').hidden = games;
         if (games) {
+            lp.querySelector('.lp-search input').placeholder = t === 'gnmath' ? 'Search GN-Math games' : 'Search games';
             lp.querySelector('.lp-empty').hidden = true;
             document.body.dataset.win = 'launchpad';
             if (window.Menubar) Menubar.setApp('Launchpad');
