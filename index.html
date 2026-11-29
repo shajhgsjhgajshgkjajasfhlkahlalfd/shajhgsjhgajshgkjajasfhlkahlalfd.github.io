@@ -1844,18 +1844,15 @@ function downloadHTML() {
         .then(html => { triggerDownload(html, 'text/html', 'Classroom-X-Zone.html'); showToast('Downloaded Classroom-X-Zone.html'); });
 }
 function downloadSVG() {
-    Promise.resolve()
-        .then(() => {
-            const mirrors = ['https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/index.html'];
-            const baseHref = 'https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';
-            const svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" viewBox="0 0 1920 1080">\n' +
-                '<foreignObject id="fo" width="1920" height="1080" x="0" y="0"><xhtml:html xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;margin:0;padding:0;"><xhtml:head><xhtml:title>Classes</xhtml:title>' +
-                '<xhtml:style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}</xhtml:style></xhtml:head>' +
-                '<xhtml:body><xhtml:iframe id="fm" src="about:blank"></xhtml:iframe><xhtml:script>//<![CDATA[\n(function(){function size(){var w=window.innerWidth,h=window.innerHeight;var svg=document.querySelector("svg");var fo=document.querySelector("foreignObject");if(svg){svg.setAttribute("width",w);svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h)}if(fo){fo.setAttribute("width",w);fo.setAttribute("height",h)}}size();window.addEventListener("resize",size);' +
-                'var mirrors=' + JSON.stringify(mirrors) + ';var base=' + JSON.stringify(baseHref) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){text=text.replace(/<head[^>]*>/i,function(m){return m+"<base href=\\""+base+"\\">"});var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
-            triggerDownload(svg, 'image/svg+xml', 'Classroom-X-Zone.svg');
-            showToast('Downloaded Classroom-X-Zone.svg');
-        });
+    // The SVG just frames the site it was downloaded from.
+    const site = /^https?:/i.test(location.href) ? location.href.split('#')[0] : CXZ_ORIGIN;
+    const attr = site.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" viewBox="0 0 1920 1080">\n' +
+        '<foreignObject id="fo" width="1920" height="1080" x="0" y="0"><xhtml:html xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;margin:0;padding:0;"><xhtml:head><xhtml:title>Classes</xhtml:title>' +
+        '<xhtml:style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}</xhtml:style></xhtml:head>' +
+        '<xhtml:body><xhtml:iframe id="fm" src="' + attr + '" allow="autoplay; fullscreen; gamepad; clipboard-write"></xhtml:iframe><xhtml:script>//<![CDATA[\n(function(){function size(){var w=window.innerWidth,h=window.innerHeight;var svg=document.querySelector("svg");var fo=document.querySelector("foreignObject");if(svg){svg.setAttribute("width",w);svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h)}if(fo){fo.setAttribute("width",w);fo.setAttribute("height",h)}}size();window.addEventListener("resize",size)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
+    triggerDownload(svg, 'image/svg+xml', 'Classroom-X-Zone.svg');
+    showToast('Downloaded Classroom-X-Zone.svg');
 }
 function toggleGamesInBlob(checked) {
     lsSet(PRE + 'games_in_blob', String(checked));
