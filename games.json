@@ -238,5 +238,17 @@
     "title": "Chrome Dino Game",
     "tagline": "Official Google Game",
     "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJaArfxRMERfkNAZIQLeUO-MKOIXtISoaF40pa0ae1pw&s=10"
+  },
+  {
+    "file": "Drift Boss.html",
+    "title": "Drift Boss",
+    "tagline": "Drifting",
+    "img": "https://ik.imagekit.io/nowebfilternovember/drift-boss-logo.png"
+  },
+  {
+    "file": "GTA 3.html",
+    "title": "Grand Theft Auto 3",
+    "tagline": "Ported to Browser by Zach",
+    "img": "https://ik.imagekit.io/rckdebdbt/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0OPgA3RQNjFzURV2RcB1x_BjxQ.png"
   }
 ]
