@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.28.10">
+<meta name="cxz-site-version" content="2026.11.28.12">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="./g/assets/favicon-96x96.png">
@@ -882,8 +882,11 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 #calc-gate button.o{background:#ff9f0a}
 #calc-gate button.c{background:#a5a5aa;color:#000}
 #calc-gate button.n{background:#5a5a60}
+#calc-gate .cg-r2{display:flex;align-items:center;gap:8px}
+#calc-gate .cg-t button#cg-help{width:20px;height:20px;padding:0;border-radius:50%;font-size:12px;line-height:20px;background:#3a3a3e;color:#9a9aa0}
+#calc-gate .cg-t button#cg-help:hover{background:#4a4a4f;color:#fff}
 </style>
-<div class="cg"><div class="cg-t"><span>Scientific Calculator</span><span id="cg-mode">DEG</span></div>
+<div class="cg"><div class="cg-t"><span>Scientific Calculator</span><span class="cg-r2"><button id="cg-help" type="button" aria-label="Help" title="Help">?</button><span id="cg-mode">DEG</span></span></div>
 <div class="cg-d"><div class="cg-e" id="cg-e"></div><div class="cg-r" id="cg-r">0</div></div>
 <div class="cg-g" id="cg-g"></div></div>
 </div>
@@ -982,6 +985,13 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         if (gate.parentNode) gate.parentNode.removeChild(gate);
         if (typeof window.__cxzAfterUnlock === 'function') window.__cxzAfterUnlock();
     }
+    /* Password hint: the small "?" button shows the password for a few seconds. */
+    var hintTimer = null;
+    document.getElementById('cg-help').addEventListener('click', function () {
+        this.blur(); clearTimeout(hintTimer);
+        document.getElementById('cg-e').textContent = 'Password: ' + PASSWORD + '  (type it, then press =)';
+        hintTimer = setTimeout(draw, 6000);
+    });
     window.__cxzCalcGate = function () { gate.style.display = 'flex'; draw(); };
 })();
 </script>
@@ -3516,7 +3526,7 @@ const Launchpad = (() => {
         gridEl.addEventListener('scroll', () => { if (gridEl._more && gridEl.scrollTop + gridEl.clientHeight > gridEl.scrollHeight - 700) gridEl._more(); }, { passive: true });
         gridEl.addEventListener('error', e => { const img = e.target; if (img && img.tagName === 'IMG' && img.dataset.ph) { img.onerror = null; img.src = placeholderImg(img.dataset.ph); } }, true);
         lp.addEventListener('click', e => {
-            const t = e.target.closest('[data-tab]');
+            const t = e.target.closest('button[data-tab]'); /* buttons only: the Launchpad root also carries data-tab */
             if (t) { show(t.dataset.tab); return; }
             const v = e.target.closest('[data-view]');
             if (v) { setView(v.dataset.view); return; }
@@ -4326,7 +4336,7 @@ window.CC = CC;
 
 /* ---------- Update notifier ---------- */
 (() => {
-    const CURRENT_VERSION = '2026.11.28.10';
+    const CURRENT_VERSION = '2026.11.28.12';
     const DISMISS_KEY = 'cxz-update-dismissed-version';
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
