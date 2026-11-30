@@ -215,11 +215,22 @@
     "tagline": "ea sports",
     "img": "./g/assets/googbaseball.png"
   },
-  
   {
     "file": "Deep-Dive.html",
     "title": "Krillion Clone",
     "tagline": "Make your own custom krillion dives",
     "img": "./g/assets/krillion.png"
+  },
+  {
+    "file": "Monkey Mart.html",
+    "title": "Monkey Mart",
+    "tagline": "A market run by monkeys",
+    "img": "https://ik.imagekit.io/nowebfilternovember/unnamed%20(5).png"
+  },
+  {
+    "file": "Draw a Perfect Circle.html",
+    "title": "Draw a Perfect Circle",
+    "tagline": "from Neal.Fun",
+    "img": "https://ik.imagekit.io/doyourwork/Screenshot%202026-11-20%20191802.png"
   }
 ]
