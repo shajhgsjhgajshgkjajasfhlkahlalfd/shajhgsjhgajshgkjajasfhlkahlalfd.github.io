@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.28.12">
+<meta name="cxz-site-version" content="2026.11.30.4">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
-<link id="favicon" rel="icon" href="./g/assets/favicon-96x96.png">
+<link id="favicon" rel="icon" href="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>window.CXZ_ORIGIN=new URL('./',document.baseURI).href;window.CXZ_FAVICON="./g/assets/favicon-96x96.png";</script>
+<script>window.CXZ_ORIGIN='https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';window.CXZ_FAVICON="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png";</script>
 <style>
 /* =====================================================================
    Classroom-X-Zone — macOS-style desktop
@@ -466,6 +466,13 @@ body.crosshair-enabled #cxz-game-window .cxz-frame-wrap::after{content:var(--cro
 .movie-captions{height:26px;border-radius:6px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:11.5px;padding:0 6px}
 .movie-captions option{background:#222}
 #cxz-movie-player:fullscreen .movie-window{max-height:none;border-radius:0;width:100%}
+/* Cinema playback fills the viewport instead of sitting in a letterboxed app window. */
+#cxz-movie-player{padding:0;background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}
+#cxz-movie-player .movie-window{width:100vw;height:100vh;height:100dvh;max-height:none;max-width:none;border-radius:0;box-shadow:none;outline:0}
+#cxz-movie-player .player-bar{flex:0 0 44px}
+#cxz-movie-player .movie-player-stage{min-height:0}
+#cxz-movie-player:fullscreen{padding:0;background:#000}
+#cxz-movie-player:fullscreen .movie-window{width:100vw;height:100vh;height:100dvh;max-height:none;max-width:none;border-radius:0}
 
 
 /* ---------- Spotlight ---------- */
@@ -509,11 +516,6 @@ body.lp-open .dock-item[data-id="launchpad"]::after{content:"";position:absolute
 .lp-chip[aria-pressed="true"],.lp-chip[aria-selected="true"]{background:#fff;color:#111;border-color:#fff}
 .lp-chip[hidden],.lp-search[hidden],.lp-sep[hidden]{display:none}
 .lp-sep{width:1px;height:18px;background:rgba(255,255,255,.3);align-self:center;margin:0 4px}
-.lp-app{content-visibility:auto;contain-intrinsic-size:84px 120px}
-.swatches{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
-.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg,#fff) inset}
-.sw.auto{background:var(--fill-3);font-size:10px;color:var(--ink-2)}
 .lp-cnt{font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
 .lp-cnt:empty{display:none}
 .lp-grid{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:28px 10px;overflow-y:auto;padding:6px 4px 50px;flex:1;min-height:0;align-content:start;-webkit-mask-image:linear-gradient(#000 calc(100% - 50px),transparent);mask-image:linear-gradient(#000 calc(100% - 50px),transparent);scrollbar-width:none}
@@ -868,31 +870,39 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 </head>
 <body data-win="desktop">
 
-<div id="calc-gate" aria-label="Enter access code" style="position:fixed;inset:0;z-index:2147483647;display:flex;background:#000;user-select:none">
-  <span style="position:absolute;right:9px;bottom:7px;color:rgba(255,255,255,.16);font:9px/1.2 Arial,sans-serif;letter-spacing:.2px;pointer-events:none">hint: 67</span>
+<div id="calc-gate" style="position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:flex-end;justify-content:flex-end;font-family:Arial,sans-serif;user-select:none">
+  <span style="position:fixed;right:10px;bottom:8px;color:rgba(0,0,0,.12);font-size:9px;letter-spacing:.02em;pointer-events:none">hint: 67</span>
 </div>
 <script>
 (function () {
-  var gate = document.getElementById('calc-gate');
-  var entered = '';
-  var unlocked = false;
-  function onKeydown(event) {
-    if (unlocked || event.ctrlKey || event.altKey || event.metaKey) return;
-    if (/^[0-9]$/.test(event.key)) {
-      entered = (entered + event.key).slice(-2);
-      if (entered === '67') {
-        unlocked = true;
-        document.removeEventListener('keydown', onKeydown, true);
+    var gate = document.getElementById('calc-gate');
+    var typed = '';
+    window.__cxzGateUnlocked = false;
+    window.__cxzSiteReady = false;
+
+    function unlock() {
+        if (window.__cxzGateUnlocked) return;
+        window.__cxzGateUnlocked = true;
         if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
         if (typeof window.__cxzAfterUnlock === 'function') window.__cxzAfterUnlock();
-      }
-    } else if (event.key === 'Backspace') {
-      entered = entered.slice(0, -1);
-    } else if (event.key.length === 1) {
-      entered = '';
     }
-  }
-  document.addEventListener('keydown', onKeydown, true);
+
+    document.addEventListener('keydown', function (event) {
+        if (window.__cxzGateUnlocked) return;
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        if (/^[0-9]$/.test(event.key)) {
+            typed = (typed + event.key).slice(-2);
+            if (typed === '67') {
+                event.preventDefault();
+                unlock();
+            }
+        } else if (event.key === 'Backspace') {
+            typed = typed.slice(0, -1);
+            event.preventDefault();
+        } else if (event.key.length === 1) {
+            typed = '';
+        }
+    }, true);
 })();
 </script>
 <div id="block-overlay" style="display:none"><iframe id="block-frame" title="Blocked"></iframe></div>
@@ -962,14 +972,14 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 
 <!-- Boot screen -->
 <div id="loading-screen" role="status" aria-label="Loading">
-    <img src="./g/assets/favicon-96x96.png" alt="">
+    <img src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png" alt="">
     <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
     <div class="status-text" id="statusText">made by zach ❤</div>
 </div>
 
 <!-- Menu bar -->
 <header id="menubar" role="menubar" aria-label="Menu bar">
-    <button class="mb-item mb-logo" data-menu="cxz" aria-haspopup="menu" aria-expanded="false" aria-label="Classroom-X-Zone menu"><img src="./g/assets/favicon-96x96.png" alt=""></button>
+    <button class="mb-item mb-logo" data-menu="cxz" aria-haspopup="menu" aria-expanded="false" aria-label="Classroom-X-Zone menu"><img src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png" alt=""></button>
     <button class="mb-item mb-app" data-menu="app" aria-haspopup="menu" aria-expanded="false" id="mb-app">Desktop</button>
     <button class="mb-item mb-hide-m" data-menu="file" aria-haspopup="menu" aria-expanded="false">File</button>
     <button class="mb-item mb-hide-m" data-menu="view" aria-haspopup="menu" aria-expanded="false">View</button>
@@ -1192,7 +1202,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
               </select></div>
             <div class="row"><label for="cloak-name-input">Tab name</label><input class="field" type="text" id="cloak-name-input" placeholder="Home - Classroom"></div>
             <div class="row"><label for="cloak-icon-input">Favicon URL</label><input class="field" type="text" id="cloak-icon-input" placeholder="https://ssl.gstatic.com/classroom/favicon.png"></div>
-            <div class="row"><div class="rl">Preview</div><div class="preview-tab"><img id="preview-favicon" src="./g/assets/favicon-96x96.png" alt=""><span id="preview-tab-text">Classroom-X-Zone</span></div></div>
+            <div class="row"><div class="rl">Preview</div><div class="preview-tab"><img id="preview-favicon" src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png" alt=""><span id="preview-tab-text">Classroom-X-Zone</span></div></div>
             <div class="row" style="justify-content:flex-end"><div class="btns"><button class="btn" type="button" onclick="resetCloak()">Reset</button><button class="btn primary" type="button" onclick="saveCloak()">Apply Cloak</button></div></div>
           </div>
           <p class="group-h">Panic key</p>
@@ -1257,10 +1267,6 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
           <div class="group"><div class="row"><span class="avatar" id="acct-pane-av">?</span><div class="rl"><b id="acct-pane-name">Guest</b><small id="acct-pane-sub">Local account on this browser</small></div></div></div>
           <div class="group">
             <div class="row"><label for="acct-display">Display name</label><input class="field" id="acct-display" maxlength="24"><button class="btn" type="button" id="acct-display-save">Save</button></div>
-            <div class="row"><label for="acct-status">Status<small>A short line about you</small></label><input class="field" id="acct-status" maxlength="40" placeholder="What are you playing?"><button class="btn" type="button" id="acct-status-save">Save</button></div>
-            <div class="row"><div class="rl">Profile picture<small>Square images work best</small></div><div class="btns"><button class="btn" type="button" id="acct-pfp-up">Upload…</button><button class="btn" type="button" id="acct-pfp-rm">Remove</button><input type="file" id="acct-pfp-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div></div>
-            <div class="row"><div class="rl">Avatar color</div><div class="swatches" id="acct-colors"></div></div>
-            <div class="row" id="acct-signin-row"><div class="rl">You are browsing as a guest</div><button class="btn primary" type="button" id="acct-signin">Sign In or Create Account</button></div>
             <div class="row"><div class="rl">Password, recovery code and account removal</div><button class="btn" type="button" id="acct-open">Manage…</button></div>
             <div class="row"><div class="rl">Site tour</div><button class="btn" type="button" id="acct-tour">Replay Tour</button></div>
             <div class="row"><div class="rl">Sign out of this browser</div><button class="btn danger" type="button" id="acct-signout">Log Out…</button></div>
@@ -1268,7 +1274,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         </div>
 
         <div class="pane" data-pane="about">
-          <div class="about-card"><img src="./g/assets/favicon-96x96.png" alt=""><h3>Classroom-X-Zone</h3><p>made by zach ❤</p><p class="help" id="version-tag">Version 2026.11.28.5</p></div>
+          <div class="about-card"><img src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png" alt=""><h3>Classroom-X-Zone</h3><p>made by zach ❤</p><p class="help" id="version-tag">Version 2026.11.28.5</p></div>
           <div class="group" style="margin-top:18px">
             <div class="row"><div class="rl">Games in catalog</div><span id="about-games">0</span></div>
             <div class="row"><div class="rl">Keyboard shortcuts<small>Spotlight <span class="kbd">Ctrl</span> <span class="kbd">K</span> · Launchpad (games) <span class="kbd">F4</span> · Close window <span class="kbd">Esc</span> in Launchpad and Spotlight</small></div></div>
@@ -1302,7 +1308,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 <section class="win nosidebar" id="about" data-app="about" aria-label="About">
   <div class="win-main">
     <div class="win-bar" data-drag><div class="wt"><b></b></div></div>
-    <div class="win-body"><div class="about-card"><img src="./g/assets/favicon-96x96.png" alt=""><h3>Classroom-X-Zone</h3><p>Play. Explore. Discover.</p><p class="help">Version 2026.11.28.5 · made by zach ❤</p>
+    <div class="win-body"><div class="about-card"><img src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png" alt=""><h3>Classroom-X-Zone</h3><p>Play. Explore. Discover.</p><p class="help">Version 2026.11.28.5 · made by zach ❤</p>
       <div class="btns" style="justify-content:center;margin-top:16px"><button class="btn" type="button" onclick="OS.open('settings');Settings.show('about')">More Info…</button></div></div></div>
   </div>
 </section>
@@ -1327,7 +1333,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
       <button class="icon-btn" onclick="CXZPlayer.fullscreen()" title="Full screen" aria-label="Full screen"><i data-lucide="maximize"></i></button>
     </div>
     <div class="cxz-frame-wrap">
-      <div class="cxz-loader" id="cxz-loader"><img src="./g/assets/favicon-96x96.png" alt="Classroom-X-Zone"><div class="cxz-progress-track"><div class="cxz-progress-fill" id="cxz-progress"></div></div></div>
+      <div class="cxz-loader" id="cxz-loader"><img src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png" alt="Classroom-X-Zone"><div class="cxz-progress-track"><div class="cxz-progress-fill" id="cxz-progress"></div></div></div>
       <iframe id="cxz-game-frame" class="cxz-game-frame" allow="autoplay; fullscreen; gamepad; focus-without-user-activation *" title="Game"></iframe>
       <div class="cxz-console" id="cxz-console"><header><span>Console</span><button onclick="CXZPlayer.toggleConsole()" aria-label="Close console">✕</button></header><div class="cxz-console-output" id="cxz-console-output">[System] Game Player Ready...</div></div>
     </div>
@@ -1380,9 +1386,8 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
       <button type="button" class="link" id="auth-new">Create a new account</button>
       <button type="button" class="link" id="auth-login" hidden>I already have an account</button>
       <button type="button" class="link" id="auth-back" hidden>Back to sign in</button>
-      <button type="button" class="link" id="auth-guest" hidden>Continue as guest</button>
     </div>
-    <p class="lock-note">Accounts are optional, but GN-Math games and Movies need one. Accounts are saved only in this browser. You'll get a recovery code when you create one — it's the only way to reset a forgotten password.</p>
+    <p class="lock-note">Accounts are saved only in this browser. You'll get a recovery code when you create one — it's the only way to reset a forgotten password.</p>
   </div>
 </div>
 
@@ -1435,7 +1440,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 /* =====================================================================
    Classroom-X-Zone — core: constants, helpers, dialogs, notifications
    ===================================================================== */
-const CXZ_ORIGIN = /^https?:\/\//i.test(window.CXZ_ORIGIN || '') ? window.CXZ_ORIGIN : 'https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';
+const CXZ_ORIGIN = window.CXZ_ORIGIN;
 const PRE = 'cxz_';
 const CXZ_GAME_BASE = CXZ_ORIGIN + 'g/games/html/';
 const TOOLS_BASE = CXZ_ORIGIN + 'g/games/other/';
@@ -1762,15 +1767,18 @@ function downloadHTML() {
         .then(html => { triggerDownload(html, 'text/html', 'Classroom-X-Zone.html'); showToast('Downloaded Classroom-X-Zone.html'); });
 }
 function downloadSVG() {
-    Promise.resolve()
-        .then(() => {
-            const mirrors = ['https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/index.html'];
-            const baseHref = 'https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';
+    fetch(CXZ_ORIGIN + 'index.svg')
+        .then(r => { if (!r.ok) throw new Error('fetch failed'); return r.text(); })
+        .then(text => { triggerDownload(text, 'image/svg+xml', 'Classroom-X-Zone.svg'); showToast('Downloaded Classroom-X-Zone.svg'); })
+        .catch(() => {
+            const repo = 'scienceclassisthemostinterestingclass/scienceclassisthemostinterestingclass.github.io';
+            const mirrors = ['cdn', 'quantil', 'gcore', 'fastly', 'testingcf'].map(h => 'https://' + h + '.jsdelivr.net/gh/' + repo + '@main/index.html')
+                .concat(['https://jsdelivr.b-cdn.net/gh/' + repo + '@main/index.html', 'https://raw.githubusercontent.com/' + repo + '/main/index.html', './index.html', 'index.html']);
             const svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" viewBox="0 0 1920 1080">\n' +
                 '<foreignObject id="fo" width="1920" height="1080" x="0" y="0"><xhtml:html xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;margin:0;padding:0;"><xhtml:head><xhtml:title>Classes</xhtml:title>' +
                 '<xhtml:style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}</xhtml:style></xhtml:head>' +
                 '<xhtml:body><xhtml:iframe id="fm" src="about:blank"></xhtml:iframe><xhtml:script>//<![CDATA[\n(function(){function size(){var w=window.innerWidth,h=window.innerHeight;var svg=document.querySelector("svg");var fo=document.querySelector("foreignObject");if(svg){svg.setAttribute("width",w);svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h)}if(fo){fo.setAttribute("width",w);fo.setAttribute("height",h)}}size();window.addEventListener("resize",size);' +
-                'var mirrors=' + JSON.stringify(mirrors) + ';var base=' + JSON.stringify(baseHref) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){text=text.replace(/<head[^>]*>/i,function(m){return m+"<base href=\\""+base+"\\">"});var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
+                'var mirrors=' + JSON.stringify(mirrors) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
             triggerDownload(svg, 'image/svg+xml', 'Classroom-X-Zone.svg');
             showToast('Downloaded Classroom-X-Zone.svg');
         });
@@ -1966,7 +1974,7 @@ function setAudioMuted(muted) {
     if (window.CXZPlayer) window.CXZPlayer.setMuted(muted);
 }
 async function startArcadeMusic() {
-    if (!musicEnabled() || musicPausedForGame || document.hidden) return;
+    if (!window.__cxzGateUnlocked || !window.__cxzSiteReady || !musicEnabled() || musicPausedForGame || document.hidden) return;
     const audio = getBgMusic();
     audio.muted = isMuted;
     try { await audio.play(); } catch (error) { armArcadeMusic(); }
@@ -2056,7 +2064,7 @@ function changeBackground(type, silent = false) {
         const snowflakes = [];
         const constellationCount = 46;
         // Fewer droplets on low-end devices; the shape stays lightweight (one filled path per drop).
-        const rainDropCount = document.body.classList.contains('auto-lite') ? 88 : 156;
+        const rainDropCount = document.body.classList.contains('auto-lite') ? 180 : 320;
         const snowflakeCount = 85;
 
         // Ember structures
@@ -2708,7 +2716,6 @@ function makeEmbedFrame(src, title) {
 }
 function openMovie(movie) {
     if (!movie || !movie.url) return;
-    if (window.NebulaAuth && !NebulaAuth.require('Movies')) return;
     const overlay = $('cxz-movie-player'), stage = $('movie-player-stage'), controls = $('movie-controls');
     const rawUrl = String(movie.url).trim();
     let parsed;
@@ -2826,7 +2833,17 @@ $('movie-play-toggle').addEventListener('click', () => { if (!cxzActiveVideo) re
 $('movie-mute-toggle').addEventListener('click', () => { if (!cxzActiveVideo) return; cxzActiveVideo.muted = !cxzActiveVideo.muted; cxzSyncVideoControls(); });
 $('movie-fullscreen').addEventListener('click', async () => {
     const target = $('cxz-movie-player');
-    try { if (!document.fullscreenElement) await target.requestFullscreen(); else await document.exitFullscreen(); } catch (error) { showToast('Full screen is unavailable here'); }
+    const active = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+        if (active) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) await exit.call(document);
+        } else {
+            const request = target.requestFullscreen || target.webkitRequestFullscreen;
+            if (request) await request.call(target);
+            else showToast('The movie is already filling the page. Browser full screen is unavailable.');
+        }
+    } catch (error) { showToast('Full screen is unavailable here'); }
 });
 $('cxz-movie-player').addEventListener('mousemove', () => { if (cxzActiveVideo) showMovieControls(); });
 $('cxz-movie-player').addEventListener('touchstart', () => { if (cxzActiveVideo) showMovieControls(); }, { passive: true });
@@ -2916,7 +2933,6 @@ const OS = (() => {
     function open(id) {
         if (id === 'launchpad' || id === 'games') { Launchpad.open('games'); return; }
         if (id === 'admin' && !window.__cxzAdminUnlocked) { if (window.requestAdminAccess) requestAdminAccess(); return; }
-        if (id === 'movies' && window.NebulaAuth && !NebulaAuth.require('Movies')) return;
         const w = winEl(id);
         if (!w) return;
         // A window shown inside a Launchpad tab goes back to the desktop first.
@@ -3403,7 +3419,7 @@ byId('desktop').addEventListener('contextmenu', e => {
 /* ---------- Launchpad: the games library, with tabs for every app ---------- */
 const Launchpad = (() => {
     const TABS = [
-        ['games', 'Games', 'gamepad-2'], ['gnmath', 'GN-Math', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
+        ['gnmath', 'GN-Math', 'gamepad-2'], ['games', 'Games', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
         ['settings', 'Settings', 'settings'], ['partners', 'Partners', 'handshake'], ['suggest', 'Suggestions', 'lightbulb'], ['admin', 'Admin', 'shield']
     ];
     const VIEWS = [['all', 'All Games'], ['suggested', 'Suggested'], ['recent', 'Recently Played'], ['favorites', 'Favorites']];
@@ -3420,13 +3436,9 @@ const Launchpad = (() => {
             '<nav class="lp-tabs" role="tablist" aria-label="Apps">' + TABS.slice(2).map(([id, n, ic]) => '<button class="lp-tab" type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + icon(ic) + '<span>' + n + '</span></button>').join('') + '</nav>';
         document.body.appendChild(lp);
         const input = lp.querySelector('.lp-search input');
-        let debounce = 0;
-        input.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(render, 120); });
-        const gridEl = lp.querySelector('.lp-grid');
-        gridEl.addEventListener('scroll', () => { if (gridEl._more && gridEl.scrollTop + gridEl.clientHeight > gridEl.scrollHeight - 700) gridEl._more(); }, { passive: true });
-        gridEl.addEventListener('error', e => { const img = e.target; if (img && img.tagName === 'IMG' && img.dataset.ph) { img.onerror = null; img.src = placeholderImg(img.dataset.ph); } }, true);
+        input.addEventListener('input', () => render());
         lp.addEventListener('click', e => {
-            const t = e.target.closest('button[data-tab]'); /* buttons only: the Launchpad root also carries data-tab */
+            const t = e.target.closest('[data-tab]');
             if (t) { show(t.dataset.tab); return; }
             const v = e.target.closest('[data-view]');
             if (v) { setView(v.dataset.view); return; }
@@ -3481,19 +3493,16 @@ const Launchpad = (() => {
         if (view === 'suggested') { if (!picks.length) picks = pickRandom(sourceGames, 16); list = picks.filter(g => sourceGames.includes(g)); }
         else if (view === 'recent') list = recents().map(byTitle).filter(g => g && sourceGames.includes(g));
         else if (view === 'favorites') list = favs().map(byTitle).filter(g => g && sourceGames.includes(g));
-        else { const coll = render._coll || (render._coll = new Intl.Collator(undefined, { numeric: true })); list = sourceGames.slice().sort((x, y) => coll.compare(x.title, y.title)); }
+        else list = sourceGames.slice().sort((x, y) => x.title.localeCompare(y.title, undefined, { numeric: true }));
         if (q) list = list.filter(g => (g.title + ' ' + (g.tagline || '')).toLowerCase().includes(q));
-        const f = new Set(favs()), idx = new Map(GAMES.map((g, n) => [g, n]));
-        const CHUNK = 90, grid = lp.querySelector('.lp-grid');
-        const tile = g => {
-            const i = idx.get(g), on = f.has(g.title);
+        const f = favs();
+        lp.querySelector('.lp-grid').innerHTML = list.map(g => {
+            const i = GAMES.indexOf(g), on = f.includes(g.title);
             return '<div class="lp-app" role="button" tabindex="0" data-game="' + i + '" aria-label="Play ' + esc(g.title) + '" title="' + esc(g.title + (g.tagline ? ' — ' + g.tagline : '')) + '">' +
                 '<span class="tile img"><img src="' + esc(g.img || placeholderImg(g.title)) + '" alt="" loading="lazy" decoding="async" data-ph="' + esc(g.title) + '"></span>' +
                 '<button class="lp-fav" type="button" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + esc(g.title) + (on ? ' from' : ' to') + ' favorites">' + icon('heart') + '</button>' +
                 '<span class="lp-name">' + esc(g.title) + '</span></div>';
-        };
-        grid.innerHTML = list.slice(0, CHUNK).map(tile).join('');
-        grid._rest = list.slice(CHUNK); grid._tile = tile; grid._more = () => { if (!grid._rest.length) return; const next = grid._rest.splice(0, CHUNK); grid.insertAdjacentHTML('beforeend', next.map(grid._tile).join('')); };
+        }).join('');
         lp.querySelectorAll('.lp-grid img[data-ph]').forEach(img => { img.onerror = () => { img.onerror = null; img.src = placeholderImg(img.dataset.ph); }; });
         let msg = '';
         if (!GAMES.length) msg = icon('loader') + '<b>Loading games…</b>';
@@ -3529,7 +3538,6 @@ const Launchpad = (() => {
         if (!lp) build();
         if (!TABS.some(x => x[0] === t)) t = 'games';
         if (t === 'admin' && !window.__cxzAdminUnlocked) { requestAdminAccess(); return; }
-        if ((t === 'gnmath' || t === 'movies') && window.NebulaAuth && !NebulaAuth.require(t === 'gnmath' ? 'GN-Math games' : 'Movies')) t = (tab === 'gnmath' || tab === 'movies') ? 'games' : (tab || 'games');
         release();
         tab = t;
         lp.dataset.tab = t;
@@ -3677,7 +3685,6 @@ function gameByTitle(t) { return GAMES.find(g => g.title === t); }
 
 function openGame(g) {
     if (!g) return;
-    if (g.source === 'gn-math' && window.NebulaAuth && !NebulaAuth.require('GN-Math games')) return;
     const rec = recentList().filter(t => t !== g.title);
     rec.unshift(g.title);
     lsSet(RECENT_KEY, JSON.stringify(rec.slice(0, 20)));
@@ -3697,52 +3704,91 @@ function updateGameCounts() {
     if (window.Launchpad && Launchpad.isOpen()) Launchpad.render();
 }
 async function loadGames() {
-    const zonesP = fetch('https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-    zonesP.catch(() => {});
+    const coverBase = 'https://cdn.jsdelivr.net/gh/freebuisness/covers@main/';
+    const htmlBase = 'https://cdn.jsdelivr.net/gh/freebuisness/html@main/';
+    const resolveZoneAsset = (value, base) => {
+        let raw = String(value || '').trim()
+            .replaceAll('{COVER_URL}', coverBase.replace(/\/$/, ''))
+            .replaceAll('{HTML_URL}', htmlBase.replace(/\/$/, ''));
+        if (!raw) return '';
+        if (raw.startsWith('//')) return 'https:' + raw;
+        if (/^https?:\/\//i.test(raw)) return raw;
+        return base + raw.replace(/^\/+/, '');
+    };
+
+    // Load the site's own catalog and the GN-Math catalog independently.
+    // A temporary games.json failure must not prevent the GN-Math tab appearing.
+    let ownGames = [];
     try {
         let response = await fetch(CXZ_ORIGIN + 'games.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
-        if (!response || !response.ok) response = await fetch('./games.json', { cache: 'no-cache' });
+        if (!response || !response.ok) response = await fetch('./games.json?t=' + Date.now(), { cache: 'no-store' });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error('games.json must contain a JSON array');
-
-        // Keep CXZ games first, then add games from the GN-Math/zone feed.
-        GAMES = data.filter(g => g && typeof g.file === 'string' && typeof g.title === 'string').map(g => ({
+        ownGames = data.filter(g => g && typeof g.file === 'string' && typeof g.title === 'string').map(g => ({
             file: /^minecraft$/i.test(g.title.trim()) ? 'https://pub-1763a2786f0e41b7a680a5627d7a2ba8.r2.dev/minecraft.html' : g.file,
-            title: g.title,
+            title: g.title.trim(),
             tagline: typeof g.tagline === 'string' ? g.tagline : '',
             img: absAsset(typeof g.img === 'string' ? g.img : ''),
             source: 'cxz'
         }));
-
-        updateGameCounts();
-        try {
-            const zones = await zonesP;
-            if (!Array.isArray(zones)) throw new Error('zones feed must be an array');
-            const coverBase = 'https://cdn.jsdelivr.net/gh/freebuisness/covers@main/';
-            const htmlBase = 'https://cdn.jsdelivr.net/gh/freebuisness/html@main/';
-            const resolve = (value, base) => {
-                const raw = String(value || '').replaceAll('{COVER_URL}', coverBase).replaceAll('{HTML_URL}', htmlBase);
-                return raw && !/^https?:\/\//i.test(raw) ? base + raw.replace(/^\/+/, '') : raw;
-            };
-            const gnGames = zones.filter(z => z && typeof z.name === 'string' && typeof z.url === 'string').map(z => ({
-                file: resolve(z.url, htmlBase),
-                title: z.name,
-                tagline: 'GN-Math',
-                img: resolve(z.cover, coverBase),
-                source: 'gn-math'
-            }));
-            const existing = new Set(GAMES.map(g => g.title.toLowerCase()));
-            GAMES.push(...gnGames.filter(g => !existing.has(g.title.toLowerCase())));
-        } catch (feedError) {
-            console.warn('[CXZ] GN-Math feed could not be loaded:', feedError);
-        }
-        updateGameCounts();
     } catch (error) {
         console.warn('[CXZ] Could not load games.json:', error);
-        showToast('Games could not be loaded. Check your connection, then reload the page.');
-        updateGameCounts();
     }
+
+    GAMES = ownGames;
+
+    // @latest is the maintained feed alias; fall back to @main and raw GitHub
+    // if a CDN edge has a stale/missing copy.
+    const zoneFeeds = [
+        'https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json',
+        'https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json',
+        'https://raw.githubusercontent.com/freebuisness/assets/main/zones.json'
+    ];
+    let zones = null;
+    let lastFeedError = null;
+    for (const feedURL of zoneFeeds) {
+        try {
+            const response = await fetch(feedURL + '?t=' + Date.now(), { cache: 'no-store' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const data = await response.json();
+            if (!Array.isArray(data)) throw new Error('zones feed must be an array');
+            const usable = data.filter(z => z && typeof z.name === 'string' &&
+                (typeof z.url === 'string' || typeof z.file === 'string') &&
+                !/^(https?:\/\/)?(www\.)?discord\.gg\//i.test(String(z.url || z.file || '')));
+            if (!usable.length) throw new Error('zones feed contained no usable game entries');
+            zones = usable;
+            break;
+        } catch (error) {
+            lastFeedError = error;
+        }
+    }
+
+    if (zones) {
+        const gnGames = zones.map(z => {
+            const gameURL = resolveZoneAsset(z.url || z.file, htmlBase);
+            if (!gameURL) return null;
+            return {
+                file: gameURL,
+                title: z.name.trim(),
+                tagline: 'GN-Math',
+                img: resolveZoneAsset(z.cover || z.img, coverBase),
+                source: 'gn-math'
+            };
+        }).filter(g => g && g.title && g.file);
+        const existing = new Set(GAMES.map(g => g.title.toLowerCase()));
+        GAMES.push(...gnGames.filter(g => {
+            const key = g.title.toLowerCase();
+            if (existing.has(key)) return false;
+            existing.add(key);
+            return true;
+        }));
+    } else {
+        console.warn('[CXZ] GN-Math feed could not be loaded:', lastFeedError);
+    }
+
+    updateGameCounts();
+    if (!GAMES.length) showToast('Games could not be loaded. Check your connection, then reload the page.');
 }
 
 /* ---------- Tools ---------- */
@@ -4236,7 +4282,7 @@ window.CC = CC;
 
 /* ---------- Update notifier ---------- */
 (() => {
-    const CURRENT_VERSION = '2026.11.28.12';
+    const CURRENT_VERSION = '2026.11.28.9';
     const DISMISS_KEY = 'cxz-update-dismissed-version';
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
@@ -4270,7 +4316,6 @@ window.CC = CC;
 /* =====================================================================
    System Settings controller + saved-settings loader
    ===================================================================== */
-const AVATAR_COLORS = ['#0a84ff', '#bf5af2', '#ff375f', '#ff9f0a', '#30d158', '#64d2ff', '#ac8e68', '#8e8e93'];
 const Settings = (() => {
     const win = byId('settings');
     const titles = {};
@@ -4321,53 +4366,17 @@ const Settings = (() => {
         const a = window.NebulaAuth && NebulaAuth.account();
         const name = a ? (a.display || NebulaAuth.user()) : 'Guest';
         const ch = name.charAt(0).toUpperCase() || '?';
-        ['set-avatar', 'acct-pane-av'].forEach(id => paintAvatar(byId(id), a, name));
+        ['set-avatar', 'acct-pane-av'].forEach(id => { byId(id).textContent = ch; });
         byId('set-name').textContent = name;
         byId('acct-pane-name').textContent = name;
-        byId('acct-pane-sub').textContent = a ? '@' + NebulaAuth.user() + (a.status ? ' · ' + a.status : ' · local account on this browser') : 'Guest · not signed in';
+        byId('acct-pane-sub').textContent = a ? '@' + NebulaAuth.user() + ' · local account on this browser' : 'Not signed in';
         byId('acct-display').value = a ? (a.display || '') : '';
-        byId('acct-status').value = a ? (a.status || '') : '';
-        ['acct-display', 'acct-display-save', 'acct-status', 'acct-status-save', 'acct-pfp-up', 'acct-pfp-rm', 'acct-open'].forEach(id => { byId(id).disabled = !a; });
-        byId('acct-signin-row').hidden = !!a;
-        byId('acct-colors').querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(!!a && (a.color || '') === (b.dataset.c || ''))));
     }
     byId('acct-display-save').addEventListener('click', () => {
         const v = byId('acct-display').value.trim().slice(0, 24);
         if (!v) { showToast('Enter a display name'); return; }
         if (window.NebulaAuth && NebulaAuth.setDisplay(v)) { syncAccount(); showToast('Display name saved'); }
     });
-    byId('acct-status-save').addEventListener('click', () => {
-        if (window.NebulaAuth && NebulaAuth.setProfile({ status: byId('acct-status').value })) { syncAccount(); showToast('Status saved'); }
-    });
-    byId('acct-signin').addEventListener('click', () => { OS.close('settings'); setTimeout(() => NebulaAuth.showAuth(), 200); });
-    (function () {
-        const box = byId('acct-colors');
-        const auto = el('button', 'sw auto', 'A'); auto.type = 'button'; auto.title = 'Match accent color'; auto.dataset.c = '';
-        box.appendChild(auto);
-        AVATAR_COLORS.forEach(c => { const b = el('button', 'sw'); b.type = 'button'; b.style.background = c; b.dataset.c = c; b.title = c; b.setAttribute('aria-label', 'Avatar color ' + c); box.appendChild(b); });
-        box.addEventListener('click', e => {
-            const b = e.target.closest('.sw'); if (!b || !window.NebulaAuth || !NebulaAuth.user()) return;
-            NebulaAuth.setProfile({ color: b.dataset.c }); syncAccount();
-        });
-        const file = byId('acct-pfp-file');
-        byId('acct-pfp-up').addEventListener('click', () => file.click());
-        byId('acct-pfp-rm').addEventListener('click', () => { if (NebulaAuth.setProfile({ avatar: '' })) { syncAccount(); showToast('Profile picture removed'); } });
-        file.addEventListener('change', () => {
-            const f = file.files && file.files[0]; file.value = '';
-            if (!f) return;
-            if (!/^image\//.test(f.type) || f.size > 8 * 1024 * 1024) { showToast('Choose an image under 8 MB'); return; }
-            const url = URL.createObjectURL(f), img = new Image();
-            img.onload = () => {
-                const N = 160, c = document.createElement('canvas'); c.width = c.height = N;
-                const s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = (img.height - s) / 2;
-                c.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, N, N);
-                URL.revokeObjectURL(url);
-                if (NebulaAuth.setProfile({ avatar: c.toDataURL('image/jpeg', 0.85) })) { syncAccount(); showToast('Profile picture updated'); }
-            };
-            img.onerror = () => { URL.revokeObjectURL(url); showToast('Could not read that image'); };
-            img.src = url;
-        });
-    })();
     byId('acct-open').addEventListener('click', () => NebulaAuth.openAccount());
     byId('acct-tour').addEventListener('click', () => { OS.close('settings'); setTimeout(() => startTour(), 250); });
     byId('acct-signout').addEventListener('click', () => NebulaAuth.logout());
@@ -4442,16 +4451,6 @@ function loadAllSettings() {
 /* =====================================================================
    Local accounts: lock screen, recovery codes, onboarding, account sheet
    ===================================================================== */
-/* ---------- Profile avatars ---------- */
-function paintAvatar(node, a, name) {
-    if (!node) return;
-    const ch = (String(name || '?').charAt(0) || '?').toUpperCase();
-    const okImg = a && typeof a.avatar === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(a.avatar);
-    const okCol = a && typeof a.color === 'string' && /^#[0-9a-f]{6}$/i.test(a.color);
-    if (okImg) { node.textContent = ''; node.style.background = 'center / cover no-repeat url("' + a.avatar + '")'; }
-    else { node.textContent = ch; node.style.background = okCol ? a.color : ''; }
-}
-window.paintAvatar = paintAvatar;
 const NebulaAuth = (() => {
     const KEY = 'nebula_accounts', SES = 'nebula_session';
     const lock = byId('lock'), ob = byId('onboard-overlay'), form = byId('auth-form');
@@ -4498,7 +4497,7 @@ const NebulaAuth = (() => {
         names.forEach(n => {
             const a = accounts()[n], label = a.display || n;
             const b = el('button', 'lock-user'); b.type = 'button'; b.setAttribute('aria-pressed', String(n === sel));
-            const av = el('span', 'lu-av', (label.charAt(0) || '?').toUpperCase()); paintAvatar(av, a, label); b.append(av, el('span', '', label));
+            b.append(el('span', 'lu-av', (label.charAt(0) || '?').toUpperCase()), el('span', '', label));
             b.addEventListener('click', () => {
                 byId('auth-user').value = n; lsSet('nebula_last', n);
                 box.querySelectorAll('.lock-user').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -4524,7 +4523,7 @@ const NebulaAuth = (() => {
         byId('auth-pass').placeholder = reset ? 'New password' : login ? 'Enter Password' : 'Password';
         byId('lock-title').textContent = signup ? 'Create your account' : reset ? 'Reset your password' : 'Welcome back';
         byId('lock-title').hidden = login && has;
-        byId('auth-sub').textContent = signup ? 'Accounts are local to this browser. Or skip this and continue as a guest.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
+        byId('auth-sub').textContent = signup ? 'Accounts are local to this browser.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
         byId('auth-sub').hidden = login && has;
         byId('auth-submit').textContent = signup ? 'Create Account' : 'Reset Password';
         byId('auth-pass').autocomplete = (signup || reset) ? 'new-password' : 'current-password';
@@ -4543,7 +4542,6 @@ const NebulaAuth = (() => {
         form.reset(); byId('auth-keep').checked = true;
         if (preselect) { byId('auth-user').value = preselect; lsSet('nebula_last', preselect); }
         setMode(Object.keys(accounts()).length ? 'login' : 'signup');
-        byId('auth-guest').hidden = !!user;
         setTimeout(() => { (mode === 'login' && byId('auth-user').value ? byId('auth-pass') : byId('auth-user')).focus(); }, 40);
     }
     function err(msg) {
@@ -4639,17 +4637,10 @@ const NebulaAuth = (() => {
         ob.hidden = true; lock.hidden = true; setLocked(false);
         Settings.syncAccount();
         const a = accounts()[user];
-        if (user && !window.__cxzWelcomed) { window.__cxzWelcomed = true; showToast((a && a.onboarded ? 'Welcome back, ' : 'Welcome, ') + ((a && a.display) || user) + '.'); }
+        if (!window.__cxzWelcomed) { window.__cxzWelcomed = true; showToast((a && a.onboarded ? 'Welcome back, ' : 'Welcome, ') + ((a && a.display) || user) + '.'); }
         const urlTab = new URLSearchParams(location.search).get('tab');
         if (urlTab && !window.__cxzTabOpened) { window.__cxzTabOpened = true; switchTab(urlTab); }
     }
-    function requireAccount(what) {
-        if (user) return true;
-        showToast((what || 'This') + ' needs an account. Sign in or create one.');
-        showAuth();
-        return false;
-    }
-    byId('auth-guest').addEventListener('click', () => { lock.hidden = true; form.reset(); enter(); });
     function lockScreen() {
         if (!user) { showAuth(); return; }
         const u = user;
@@ -4659,7 +4650,6 @@ const NebulaAuth = (() => {
         showAuth(u);
     }
     async function logout() {
-        if (!user) { showAuth(); return; }
         const ok = await Dialog.confirm('Are you sure you want to log out?', 'Open windows and games will be closed.', { okText: 'Log Out' });
         if (!ok) return;
         if (CXZPlayer.isOpen()) CXZPlayer.close();
@@ -4667,7 +4657,8 @@ const NebulaAuth = (() => {
         Launchpad.close(true);
         OS.closeAll();
         localStorage.removeItem(SES); sessionStorage.removeItem(SES);
-        user = null; enter(); showToast('Logged out. Sign in any time to use GN-Math and Movies.');
+        const u = user; user = null;
+        showAuth(u);
     }
 
     /* ---------- Onboarding for older accounts ---------- */
@@ -4749,22 +4740,14 @@ const NebulaAuth = (() => {
     function start() {
         user = sessionUser();
         if (user) { const a0 = accounts()[user]; if (a0.onboarded) enter(); else startOnboarding(); }
-        else if (lsGet('nebula_prompted', '') !== '1') { lsSet('nebula_prompted', '1'); showAuth(); }
-        else enter();
+        else if (Object.keys(accounts()).length || lsGet('nebula_setup', '') === '1') showAuth();
+        else Setup.start();
     }
     return {
-        start, showAuth, require: requireAccount, lock: lockScreen, logout, openAccount: openAcct, setLocked,
+        start, showAuth, lock: lockScreen, logout, openAccount: openAcct, setLocked,
         user: () => user,
         account: () => (user ? accounts()[user] : null),
-        setDisplay(v) { const a = accounts(); if (!a[user]) return false; a[user].display = v; save(a); return true; },
-        setProfile(p) {
-            const a = accounts(); if (!a[user] || !p) return false;
-            if ('display' in p) a[user].display = String(p.display).trim().slice(0, 24) || a[user].display;
-            if ('status' in p) a[user].status = String(p.status).trim().slice(0, 40);
-            if ('color' in p) { if (p.color && /^#[0-9a-f]{6}$/i.test(p.color)) a[user].color = p.color; else delete a[user].color; }
-            if ('avatar' in p) { if (p.avatar && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.avatar) && p.avatar.length < 200000) a[user].avatar = p.avatar; else delete a[user].avatar; }
-            save(a); return true;
-        }
+        setDisplay(v) { const a = accounts(); if (!a[user]) return false; a[user].display = v; save(a); return true; }
     };
 })();
 window.NebulaAuth = NebulaAuth;
@@ -5651,11 +5634,11 @@ loadMovies();
     function startAuth() { if (authStarted) return; authStarted = true; NebulaAuth.start(); }
     function hide() {
         loader.style.opacity = '0';
-        setTimeout(() => { loader.style.display = 'none'; startAuth(); }, 400);
+        setTimeout(() => { loader.style.display = 'none'; window.__cxzSiteReady = true; startAuth(); startArcadeMusic(); }, 400);
     }
     function startLoadingScreen() {
         if (started) return; started = true;
-        if (lsGet(PRE + 'loadscreen', 'true') === 'false') { loader.style.display = 'none'; startAuth(); return; }
+        if (lsGet(PRE + 'loadscreen', 'true') === 'false') { loader.style.display = 'none'; window.__cxzSiteReady = true; startAuth(); startArcadeMusic(); return; }
         loader.style.display = 'flex'; loader.style.opacity = '1';
         bar.style.width = '0%'; status.textContent = 'INITIALIZING...';
         let w = 0;
