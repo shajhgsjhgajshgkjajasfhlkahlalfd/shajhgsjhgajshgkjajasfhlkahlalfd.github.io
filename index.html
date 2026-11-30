@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.30.4">
+<meta name="cxz-site-version" content="2026.11.28.12">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png">
@@ -473,6 +473,9 @@ body.crosshair-enabled #cxz-game-window .cxz-frame-wrap::after{content:var(--cro
 #cxz-movie-player .movie-player-stage{min-height:0}
 #cxz-movie-player:fullscreen{padding:0;background:#000}
 #cxz-movie-player:fullscreen .movie-window{width:100vw;height:100vh;height:100dvh;max-height:none;max-width:none;border-radius:0}
+#cxz-movie-player:fullscreen .player-bar{position:absolute;top:0;left:0;right:0;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s}
+#cxz-movie-player:fullscreen.show-ui .player-bar{opacity:1;pointer-events:auto}
+#cxz-movie-player:fullscreen .movie-player-stage{flex:1 1 auto;height:100%}
 
 
 /* ---------- Spotlight ---------- */
@@ -516,6 +519,11 @@ body.lp-open .dock-item[data-id="launchpad"]::after{content:"";position:absolute
 .lp-chip[aria-pressed="true"],.lp-chip[aria-selected="true"]{background:#fff;color:#111;border-color:#fff}
 .lp-chip[hidden],.lp-search[hidden],.lp-sep[hidden]{display:none}
 .lp-sep{width:1px;height:18px;background:rgba(255,255,255,.3);align-self:center;margin:0 4px}
+.lp-app{content-visibility:auto;contain-intrinsic-size:84px 120px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg,#fff) inset}
+.sw.auto{background:var(--fill-3);font-size:10px;color:var(--ink-2)}
 .lp-cnt{font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
 .lp-cnt:empty{display:none}
 .lp-grid{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:28px 10px;overflow-y:auto;padding:6px 4px 50px;flex:1;min-height:0;align-content:start;-webkit-mask-image:linear-gradient(#000 calc(100% - 50px),transparent);mask-image:linear-gradient(#000 calc(100% - 50px),transparent);scrollbar-width:none}
@@ -1267,6 +1275,10 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
           <div class="group"><div class="row"><span class="avatar" id="acct-pane-av">?</span><div class="rl"><b id="acct-pane-name">Guest</b><small id="acct-pane-sub">Local account on this browser</small></div></div></div>
           <div class="group">
             <div class="row"><label for="acct-display">Display name</label><input class="field" id="acct-display" maxlength="24"><button class="btn" type="button" id="acct-display-save">Save</button></div>
+            <div class="row"><label for="acct-status">Status<small>A short line about you</small></label><input class="field" id="acct-status" maxlength="40" placeholder="What are you playing?"><button class="btn" type="button" id="acct-status-save">Save</button></div>
+            <div class="row"><div class="rl">Profile picture<small>Square images work best</small></div><div class="btns"><button class="btn" type="button" id="acct-pfp-up">Upload…</button><button class="btn" type="button" id="acct-pfp-rm">Remove</button><input type="file" id="acct-pfp-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div></div>
+            <div class="row"><div class="rl">Avatar color</div><div class="swatches" id="acct-colors"></div></div>
+            <div class="row" id="acct-signin-row"><div class="rl">You are browsing as a guest</div><button class="btn primary" type="button" id="acct-signin">Sign In or Create Account</button></div>
             <div class="row"><div class="rl">Password, recovery code and account removal</div><button class="btn" type="button" id="acct-open">Manage…</button></div>
             <div class="row"><div class="rl">Site tour</div><button class="btn" type="button" id="acct-tour">Replay Tour</button></div>
             <div class="row"><div class="rl">Sign out of this browser</div><button class="btn danger" type="button" id="acct-signout">Log Out…</button></div>
@@ -1386,8 +1398,9 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
       <button type="button" class="link" id="auth-new">Create a new account</button>
       <button type="button" class="link" id="auth-login" hidden>I already have an account</button>
       <button type="button" class="link" id="auth-back" hidden>Back to sign in</button>
+      <button type="button" class="link" id="auth-guest" hidden>Continue as guest</button>
     </div>
-    <p class="lock-note">Accounts are saved only in this browser. You'll get a recovery code when you create one — it's the only way to reset a forgotten password.</p>
+    <p class="lock-note">Accounts are optional, but GN-Math games and Movies need one. Accounts are saved only in this browser. You'll get a recovery code when you create one — it's the only way to reset a forgotten password.</p>
   </div>
 </div>
 
@@ -1440,7 +1453,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 /* =====================================================================
    Classroom-X-Zone — core: constants, helpers, dialogs, notifications
    ===================================================================== */
-const CXZ_ORIGIN = window.CXZ_ORIGIN;
+const CXZ_ORIGIN = /^https?:\/\//i.test(window.CXZ_ORIGIN || '') ? window.CXZ_ORIGIN : 'https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';
 const PRE = 'cxz_';
 const CXZ_GAME_BASE = CXZ_ORIGIN + 'g/games/html/';
 const TOOLS_BASE = CXZ_ORIGIN + 'g/games/other/';
@@ -1767,18 +1780,15 @@ function downloadHTML() {
         .then(html => { triggerDownload(html, 'text/html', 'Classroom-X-Zone.html'); showToast('Downloaded Classroom-X-Zone.html'); });
 }
 function downloadSVG() {
-    fetch(CXZ_ORIGIN + 'index.svg')
-        .then(r => { if (!r.ok) throw new Error('fetch failed'); return r.text(); })
-        .then(text => { triggerDownload(text, 'image/svg+xml', 'Classroom-X-Zone.svg'); showToast('Downloaded Classroom-X-Zone.svg'); })
-        .catch(() => {
-            const repo = 'scienceclassisthemostinterestingclass/scienceclassisthemostinterestingclass.github.io';
-            const mirrors = ['cdn', 'quantil', 'gcore', 'fastly', 'testingcf'].map(h => 'https://' + h + '.jsdelivr.net/gh/' + repo + '@main/index.html')
-                .concat(['https://jsdelivr.b-cdn.net/gh/' + repo + '@main/index.html', 'https://raw.githubusercontent.com/' + repo + '/main/index.html', './index.html', 'index.html']);
+    Promise.resolve()
+        .then(() => {
+            const mirrors = ['https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/index.html'];
+            const baseHref = 'https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';
             const svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" viewBox="0 0 1920 1080">\n' +
                 '<foreignObject id="fo" width="1920" height="1080" x="0" y="0"><xhtml:html xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;margin:0;padding:0;"><xhtml:head><xhtml:title>Classes</xhtml:title>' +
                 '<xhtml:style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}</xhtml:style></xhtml:head>' +
                 '<xhtml:body><xhtml:iframe id="fm" src="about:blank"></xhtml:iframe><xhtml:script>//<![CDATA[\n(function(){function size(){var w=window.innerWidth,h=window.innerHeight;var svg=document.querySelector("svg");var fo=document.querySelector("foreignObject");if(svg){svg.setAttribute("width",w);svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h)}if(fo){fo.setAttribute("width",w);fo.setAttribute("height",h)}}size();window.addEventListener("resize",size);' +
-                'var mirrors=' + JSON.stringify(mirrors) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
+                'var mirrors=' + JSON.stringify(mirrors) + ';var base=' + JSON.stringify(baseHref) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){text=text.replace(/<head[^>]*>/i,function(m){return m+"<base href=\\""+base+"\\">"});var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
             triggerDownload(svg, 'image/svg+xml', 'Classroom-X-Zone.svg');
             showToast('Downloaded Classroom-X-Zone.svg');
         });
@@ -2716,6 +2726,7 @@ function makeEmbedFrame(src, title) {
 }
 function openMovie(movie) {
     if (!movie || !movie.url) return;
+    if (window.NebulaAuth && !NebulaAuth.require('Movies', () => openMovie(movie))) return;
     const overlay = $('cxz-movie-player'), stage = $('movie-player-stage'), controls = $('movie-controls');
     const rawUrl = String(movie.url).trim();
     let parsed;
@@ -2845,7 +2856,15 @@ $('movie-fullscreen').addEventListener('click', async () => {
         }
     } catch (error) { showToast('Full screen is unavailable here'); }
 });
-$('cxz-movie-player').addEventListener('mousemove', () => { if (cxzActiveVideo) showMovieControls(); });
+let cxzUiTimer = null;
+function cxzShowMovieUI() {
+    const ov = $('cxz-movie-player');
+    ov.classList.add('show-ui');
+    clearTimeout(cxzUiTimer);
+    cxzUiTimer = setTimeout(() => ov.classList.remove('show-ui'), 2500);
+}
+$('cxz-movie-player').addEventListener('mousemove', () => { cxzShowMovieUI(); if (cxzActiveVideo) showMovieControls(); });
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if ((document.fullscreenElement || document.webkitFullscreenElement) === $('cxz-movie-player')) cxzShowMovieUI(); else $('cxz-movie-player').classList.remove('show-ui'); }));
 $('cxz-movie-player').addEventListener('touchstart', () => { if (cxzActiveVideo) showMovieControls(); }, { passive: true });
 
 /* =====================================================================
@@ -2933,6 +2952,7 @@ const OS = (() => {
     function open(id) {
         if (id === 'launchpad' || id === 'games') { Launchpad.open('games'); return; }
         if (id === 'admin' && !window.__cxzAdminUnlocked) { if (window.requestAdminAccess) requestAdminAccess(); return; }
+        if (id === 'movies' && window.NebulaAuth && !NebulaAuth.require('Movies', () => open(id))) return;
         const w = winEl(id);
         if (!w) return;
         // A window shown inside a Launchpad tab goes back to the desktop first.
@@ -3419,7 +3439,7 @@ byId('desktop').addEventListener('contextmenu', e => {
 /* ---------- Launchpad: the games library, with tabs for every app ---------- */
 const Launchpad = (() => {
     const TABS = [
-        ['gnmath', 'GN-Math', 'gamepad-2'], ['games', 'Games', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
+        ['games', 'Games', 'gamepad-2'], ['gnmath', 'GN-Math', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
         ['settings', 'Settings', 'settings'], ['partners', 'Partners', 'handshake'], ['suggest', 'Suggestions', 'lightbulb'], ['admin', 'Admin', 'shield']
     ];
     const VIEWS = [['all', 'All Games'], ['suggested', 'Suggested'], ['recent', 'Recently Played'], ['favorites', 'Favorites']];
@@ -3436,9 +3456,13 @@ const Launchpad = (() => {
             '<nav class="lp-tabs" role="tablist" aria-label="Apps">' + TABS.slice(2).map(([id, n, ic]) => '<button class="lp-tab" type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + icon(ic) + '<span>' + n + '</span></button>').join('') + '</nav>';
         document.body.appendChild(lp);
         const input = lp.querySelector('.lp-search input');
-        input.addEventListener('input', () => render());
+        let debounce = 0;
+        input.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(render, 120); });
+        const gridEl = lp.querySelector('.lp-grid');
+        gridEl.addEventListener('scroll', () => { if (gridEl._more && gridEl.scrollTop + gridEl.clientHeight > gridEl.scrollHeight - 700) gridEl._more(); }, { passive: true });
+        gridEl.addEventListener('error', e => { const img = e.target; if (img && img.tagName === 'IMG' && img.dataset.ph) { img.onerror = null; img.src = placeholderImg(img.dataset.ph); } }, true);
         lp.addEventListener('click', e => {
-            const t = e.target.closest('[data-tab]');
+            const t = e.target.closest('button[data-tab]'); /* buttons only: the Launchpad root also carries data-tab */
             if (t) { show(t.dataset.tab); return; }
             const v = e.target.closest('[data-view]');
             if (v) { setView(v.dataset.view); return; }
@@ -3493,16 +3517,19 @@ const Launchpad = (() => {
         if (view === 'suggested') { if (!picks.length) picks = pickRandom(sourceGames, 16); list = picks.filter(g => sourceGames.includes(g)); }
         else if (view === 'recent') list = recents().map(byTitle).filter(g => g && sourceGames.includes(g));
         else if (view === 'favorites') list = favs().map(byTitle).filter(g => g && sourceGames.includes(g));
-        else list = sourceGames.slice().sort((x, y) => x.title.localeCompare(y.title, undefined, { numeric: true }));
+        else { const coll = render._coll || (render._coll = new Intl.Collator(undefined, { numeric: true })); list = sourceGames.slice().sort((x, y) => coll.compare(x.title, y.title)); }
         if (q) list = list.filter(g => (g.title + ' ' + (g.tagline || '')).toLowerCase().includes(q));
-        const f = favs();
-        lp.querySelector('.lp-grid').innerHTML = list.map(g => {
-            const i = GAMES.indexOf(g), on = f.includes(g.title);
+        const f = new Set(favs()), idx = new Map(GAMES.map((g, n) => [g, n]));
+        const CHUNK = 90, grid = lp.querySelector('.lp-grid');
+        const tile = g => {
+            const i = idx.get(g), on = f.has(g.title);
             return '<div class="lp-app" role="button" tabindex="0" data-game="' + i + '" aria-label="Play ' + esc(g.title) + '" title="' + esc(g.title + (g.tagline ? ' — ' + g.tagline : '')) + '">' +
                 '<span class="tile img"><img src="' + esc(g.img || placeholderImg(g.title)) + '" alt="" loading="lazy" decoding="async" data-ph="' + esc(g.title) + '"></span>' +
                 '<button class="lp-fav" type="button" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + esc(g.title) + (on ? ' from' : ' to') + ' favorites">' + icon('heart') + '</button>' +
                 '<span class="lp-name">' + esc(g.title) + '</span></div>';
-        }).join('');
+        };
+        grid.innerHTML = list.slice(0, CHUNK).map(tile).join('');
+        grid._rest = list.slice(CHUNK); grid._tile = tile; grid._more = () => { if (!grid._rest.length) return; const next = grid._rest.splice(0, CHUNK); grid.insertAdjacentHTML('beforeend', next.map(grid._tile).join('')); };
         lp.querySelectorAll('.lp-grid img[data-ph]').forEach(img => { img.onerror = () => { img.onerror = null; img.src = placeholderImg(img.dataset.ph); }; });
         let msg = '';
         if (!GAMES.length) msg = icon('loader') + '<b>Loading games…</b>';
@@ -3538,6 +3565,7 @@ const Launchpad = (() => {
         if (!lp) build();
         if (!TABS.some(x => x[0] === t)) t = 'games';
         if (t === 'admin' && !window.__cxzAdminUnlocked) { requestAdminAccess(); return; }
+        if ((t === 'gnmath' || t === 'movies') && window.NebulaAuth && !NebulaAuth.require(t === 'gnmath' ? 'GN-Math games' : 'Movies', () => open(t))) t = (tab === 'gnmath' || tab === 'movies') ? 'games' : (tab || 'games');
         release();
         tab = t;
         lp.dataset.tab = t;
@@ -3685,6 +3713,7 @@ function gameByTitle(t) { return GAMES.find(g => g.title === t); }
 
 function openGame(g) {
     if (!g) return;
+    if (g.source === 'gn-math' && window.NebulaAuth && !NebulaAuth.require('GN-Math games', () => openGame(g))) return;
     const rec = recentList().filter(t => t !== g.title);
     rec.unshift(g.title);
     lsSet(RECENT_KEY, JSON.stringify(rec.slice(0, 20)));
@@ -4282,7 +4311,7 @@ window.CC = CC;
 
 /* ---------- Update notifier ---------- */
 (() => {
-    const CURRENT_VERSION = '2026.11.28.9';
+    const CURRENT_VERSION = '2026.11.28.12';
     const DISMISS_KEY = 'cxz-update-dismissed-version';
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
@@ -4316,6 +4345,7 @@ window.CC = CC;
 /* =====================================================================
    System Settings controller + saved-settings loader
    ===================================================================== */
+const AVATAR_COLORS = ['#0a84ff', '#bf5af2', '#ff375f', '#ff9f0a', '#30d158', '#64d2ff', '#ac8e68', '#8e8e93'];
 const Settings = (() => {
     const win = byId('settings');
     const titles = {};
@@ -4366,17 +4396,53 @@ const Settings = (() => {
         const a = window.NebulaAuth && NebulaAuth.account();
         const name = a ? (a.display || NebulaAuth.user()) : 'Guest';
         const ch = name.charAt(0).toUpperCase() || '?';
-        ['set-avatar', 'acct-pane-av'].forEach(id => { byId(id).textContent = ch; });
+        ['set-avatar', 'acct-pane-av'].forEach(id => paintAvatar(byId(id), a, name));
         byId('set-name').textContent = name;
         byId('acct-pane-name').textContent = name;
-        byId('acct-pane-sub').textContent = a ? '@' + NebulaAuth.user() + ' · local account on this browser' : 'Not signed in';
+        byId('acct-pane-sub').textContent = a ? '@' + NebulaAuth.user() + (a.status ? ' · ' + a.status : ' · local account on this browser') : 'Guest · not signed in';
         byId('acct-display').value = a ? (a.display || '') : '';
+        byId('acct-status').value = a ? (a.status || '') : '';
+        ['acct-display', 'acct-display-save', 'acct-status', 'acct-status-save', 'acct-pfp-up', 'acct-pfp-rm', 'acct-open'].forEach(id => { byId(id).disabled = !a; });
+        byId('acct-signin-row').hidden = !!a;
+        byId('acct-colors').querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(!!a && (a.color || '') === (b.dataset.c || ''))));
     }
     byId('acct-display-save').addEventListener('click', () => {
         const v = byId('acct-display').value.trim().slice(0, 24);
         if (!v) { showToast('Enter a display name'); return; }
         if (window.NebulaAuth && NebulaAuth.setDisplay(v)) { syncAccount(); showToast('Display name saved'); }
     });
+    byId('acct-status-save').addEventListener('click', () => {
+        if (window.NebulaAuth && NebulaAuth.setProfile({ status: byId('acct-status').value })) { syncAccount(); showToast('Status saved'); }
+    });
+    byId('acct-signin').addEventListener('click', () => { OS.close('settings'); setTimeout(() => NebulaAuth.showAuth(), 200); });
+    (function () {
+        const box = byId('acct-colors');
+        const auto = el('button', 'sw auto', 'A'); auto.type = 'button'; auto.title = 'Match accent color'; auto.dataset.c = '';
+        box.appendChild(auto);
+        AVATAR_COLORS.forEach(c => { const b = el('button', 'sw'); b.type = 'button'; b.style.background = c; b.dataset.c = c; b.title = c; b.setAttribute('aria-label', 'Avatar color ' + c); box.appendChild(b); });
+        box.addEventListener('click', e => {
+            const b = e.target.closest('.sw'); if (!b || !window.NebulaAuth || !NebulaAuth.user()) return;
+            NebulaAuth.setProfile({ color: b.dataset.c }); syncAccount();
+        });
+        const file = byId('acct-pfp-file');
+        byId('acct-pfp-up').addEventListener('click', () => file.click());
+        byId('acct-pfp-rm').addEventListener('click', () => { if (NebulaAuth.setProfile({ avatar: '' })) { syncAccount(); showToast('Profile picture removed'); } });
+        file.addEventListener('change', () => {
+            const f = file.files && file.files[0]; file.value = '';
+            if (!f) return;
+            if (!/^image\//.test(f.type) || f.size > 8 * 1024 * 1024) { showToast('Choose an image under 8 MB'); return; }
+            const url = URL.createObjectURL(f), img = new Image();
+            img.onload = () => {
+                const N = 160, c = document.createElement('canvas'); c.width = c.height = N;
+                const s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+                c.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, N, N);
+                URL.revokeObjectURL(url);
+                if (NebulaAuth.setProfile({ avatar: c.toDataURL('image/jpeg', 0.85) })) { syncAccount(); showToast('Profile picture updated'); }
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); showToast('Could not read that image'); };
+            img.src = url;
+        });
+    })();
     byId('acct-open').addEventListener('click', () => NebulaAuth.openAccount());
     byId('acct-tour').addEventListener('click', () => { OS.close('settings'); setTimeout(() => startTour(), 250); });
     byId('acct-signout').addEventListener('click', () => NebulaAuth.logout());
@@ -4451,6 +4517,16 @@ function loadAllSettings() {
 /* =====================================================================
    Local accounts: lock screen, recovery codes, onboarding, account sheet
    ===================================================================== */
+/* ---------- Profile avatars ---------- */
+function paintAvatar(node, a, name) {
+    if (!node) return;
+    const ch = (String(name || '?').charAt(0) || '?').toUpperCase();
+    const okImg = a && typeof a.avatar === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(a.avatar);
+    const okCol = a && typeof a.color === 'string' && /^#[0-9a-f]{6}$/i.test(a.color);
+    if (okImg) { node.textContent = ''; node.style.background = 'center / cover no-repeat url("' + a.avatar + '")'; }
+    else { node.textContent = ch; node.style.background = okCol ? a.color : ''; }
+}
+window.paintAvatar = paintAvatar;
 const NebulaAuth = (() => {
     const KEY = 'nebula_accounts', SES = 'nebula_session';
     const lock = byId('lock'), ob = byId('onboard-overlay'), form = byId('auth-form');
@@ -4497,7 +4573,7 @@ const NebulaAuth = (() => {
         names.forEach(n => {
             const a = accounts()[n], label = a.display || n;
             const b = el('button', 'lock-user'); b.type = 'button'; b.setAttribute('aria-pressed', String(n === sel));
-            b.append(el('span', 'lu-av', (label.charAt(0) || '?').toUpperCase()), el('span', '', label));
+            const av = el('span', 'lu-av', (label.charAt(0) || '?').toUpperCase()); paintAvatar(av, a, label); b.append(av, el('span', '', label));
             b.addEventListener('click', () => {
                 byId('auth-user').value = n; lsSet('nebula_last', n);
                 box.querySelectorAll('.lock-user').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -4523,7 +4599,7 @@ const NebulaAuth = (() => {
         byId('auth-pass').placeholder = reset ? 'New password' : login ? 'Enter Password' : 'Password';
         byId('lock-title').textContent = signup ? 'Create your account' : reset ? 'Reset your password' : 'Welcome back';
         byId('lock-title').hidden = login && has;
-        byId('auth-sub').textContent = signup ? 'Accounts are local to this browser.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
+        byId('auth-sub').textContent = signup ? 'Accounts are local to this browser. Or skip this and continue as a guest.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
         byId('auth-sub').hidden = login && has;
         byId('auth-submit').textContent = signup ? 'Create Account' : 'Reset Password';
         byId('auth-pass').autocomplete = (signup || reset) ? 'new-password' : 'current-password';
@@ -4542,6 +4618,7 @@ const NebulaAuth = (() => {
         form.reset(); byId('auth-keep').checked = true;
         if (preselect) { byId('auth-user').value = preselect; lsSet('nebula_last', preselect); }
         setMode(Object.keys(accounts()).length ? 'login' : 'signup');
+        byId('auth-guest').hidden = !!user;
         setTimeout(() => { (mode === 'login' && byId('auth-user').value ? byId('auth-pass') : byId('auth-user')).focus(); }, 40);
     }
     function err(msg) {
@@ -4637,10 +4714,20 @@ const NebulaAuth = (() => {
         ob.hidden = true; lock.hidden = true; setLocked(false);
         Settings.syncAccount();
         const a = accounts()[user];
-        if (!window.__cxzWelcomed) { window.__cxzWelcomed = true; showToast((a && a.onboarded ? 'Welcome back, ' : 'Welcome, ') + ((a && a.display) || user) + '.'); }
+        if (user && pendingResume) { const run = pendingResume; pendingResume = null; setTimeout(() => { try { run(); } catch (e) { console.warn('[CXZ] Could not resume after sign-in:', e); } }, 450); }
+        if (user && !window.__cxzWelcomed) { window.__cxzWelcomed = true; showToast((a && a.onboarded ? 'Welcome back, ' : 'Welcome, ') + ((a && a.display) || user) + '.'); }
         const urlTab = new URLSearchParams(location.search).get('tab');
         if (urlTab && !window.__cxzTabOpened) { window.__cxzTabOpened = true; switchTab(urlTab); }
     }
+    let pendingResume = null;
+    function requireAccount(what, resume) {
+        if (user) return true;
+        pendingResume = typeof resume === 'function' ? resume : null;
+        showToast((what || 'This') + ' needs an account. Sign in or create one.');
+        showAuth();
+        return false;
+    }
+    byId('auth-guest').addEventListener('click', () => { pendingResume = null; lock.hidden = true; form.reset(); enter(); });
     function lockScreen() {
         if (!user) { showAuth(); return; }
         const u = user;
@@ -4650,6 +4737,7 @@ const NebulaAuth = (() => {
         showAuth(u);
     }
     async function logout() {
+        if (!user) { showAuth(); return; }
         const ok = await Dialog.confirm('Are you sure you want to log out?', 'Open windows and games will be closed.', { okText: 'Log Out' });
         if (!ok) return;
         if (CXZPlayer.isOpen()) CXZPlayer.close();
@@ -4657,8 +4745,7 @@ const NebulaAuth = (() => {
         Launchpad.close(true);
         OS.closeAll();
         localStorage.removeItem(SES); sessionStorage.removeItem(SES);
-        const u = user; user = null;
-        showAuth(u);
+        user = null; enter(); showToast('Logged out. Sign in any time to use GN-Math and Movies.');
     }
 
     /* ---------- Onboarding for older accounts ---------- */
@@ -4740,14 +4827,22 @@ const NebulaAuth = (() => {
     function start() {
         user = sessionUser();
         if (user) { const a0 = accounts()[user]; if (a0.onboarded) enter(); else startOnboarding(); }
-        else if (Object.keys(accounts()).length || lsGet('nebula_setup', '') === '1') showAuth();
-        else Setup.start();
+        else if (lsGet('nebula_prompted', '') !== '1') { lsSet('nebula_prompted', '1'); showAuth(); }
+        else enter();
     }
     return {
-        start, showAuth, lock: lockScreen, logout, openAccount: openAcct, setLocked,
+        start, showAuth, require: requireAccount, lock: lockScreen, logout, openAccount: openAcct, setLocked,
         user: () => user,
         account: () => (user ? accounts()[user] : null),
-        setDisplay(v) { const a = accounts(); if (!a[user]) return false; a[user].display = v; save(a); return true; }
+        setDisplay(v) { const a = accounts(); if (!a[user]) return false; a[user].display = v; save(a); return true; },
+        setProfile(p) {
+            const a = accounts(); if (!a[user] || !p) return false;
+            if ('display' in p) a[user].display = String(p.display).trim().slice(0, 24) || a[user].display;
+            if ('status' in p) a[user].status = String(p.status).trim().slice(0, 40);
+            if ('color' in p) { if (p.color && /^#[0-9a-f]{6}$/i.test(p.color)) a[user].color = p.color; else delete a[user].color; }
+            if ('avatar' in p) { if (p.avatar && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.avatar) && p.avatar.length < 200000) a[user].avatar = p.avatar; else delete a[user].avatar; }
+            save(a); return true;
+        }
     };
 })();
 window.NebulaAuth = NebulaAuth;
