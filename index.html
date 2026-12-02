@@ -5008,36 +5008,7 @@ const NebulaTour = (() => {
         OS.openList().forEach(w => { if (w.id !== s.app) OS.close(w.id); });
         if (s.launch) Launchpad.open(s.launch); else Launchpad.close(true);
 if (s.app === 'browser') {
-    const tab = window.open('about:blank', '_blank');
-
-    if (tab) {
-        tab.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>404 not found!</title>
-                <style>
-                    html,body{
-                        margin:0;
-                        width:100%;
-                        height:100%;
-                        overflow:hidden;
-                    }
-                    iframe{
-                        width:100%;
-                        height:100%;
-                        border:none;
-                    }
-                </style>
-            </head>
-            <body>
-                <iframe src="./g/games/other/browser.html"></iframe>
-            </body>
-            </html>
-        `);
-        tab.document.close();
-    }
-
+    alert('Browser clicked');
     return;
 }
 
