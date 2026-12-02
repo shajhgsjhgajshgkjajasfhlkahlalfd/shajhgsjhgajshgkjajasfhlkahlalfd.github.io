@@ -18,6 +18,10 @@
     { name: 'Google', url: 'https://www.google.com/' },
     { name: 'YouTube', url: 'https://www.youtube.com/' }
   ];
+  // Games whose address is on one of these hosts open through the proxy
+  // (subdomains included). Example: ['blocked-games.example', 'cdn.example.net'].
+  // A single game can also opt in by ending its address with #proxy.
+  var PROXY_HOSTS = [];
   // --------------------------------------------------------------------------
 
   var cfg = window.CXZ_PROXY || null;
@@ -143,7 +147,11 @@
       .then(registerWorker)
       .then(function () {
         var conn = new window.BareMux.BareMuxConnection(base + 'baremux/worker.js');
-        return conn.setTransport(base + 'epoxy/index.mjs', [{ wisp: cfg.wisp }]);
+        if (cfg.transport === 'epoxy') {
+          return conn.setTransport(base + 'epoxy/index.mjs', [{ wisp: cfg.wisp }]);
+        }
+        // libcurl takes the address as "websocket" in newer versions, "wisp" in older ones.
+        return conn.setTransport(base + 'libcurl/index.mjs', [{ websocket: cfg.wisp, wisp: cfg.wisp }]);
       });
 
     ready.catch(function () { ready = null; }); // allow another try after a failure
@@ -207,6 +215,47 @@
     if (frame.hidden) { if (lastTarget) go(lastTarget); return; }
     try { frame.contentWindow.location.reload(); } catch (e) { go(lastTarget); }
   }
+
+  // ---- API for the game player --------------------------------------------
+
+  var PROXY_PREFIX = base + 'uv/service/';
+
+  function parseHttp(url) {
+    try {
+      var u = new URL(url, window.location.href);
+      return /^https?:$/.test(u.protocol) ? u : null;
+    } catch (e) { return null; }
+  }
+
+  // True when a game address should open through the proxy: it ends in #proxy,
+  // or its host is listed in PROXY_HOSTS. The site's own files never do.
+  function shouldProxy(url) {
+    if (!cfg) return false;
+    var u = parseHttp(url);
+    if (!u || u.origin === window.location.origin) return false;
+    if (/^#(cxz-)?proxy$/i.test(u.hash)) return true;
+    return PROXY_HOSTS.some(function (h) {
+      h = String(h).toLowerCase();
+      return u.hostname === h || u.hostname.endsWith('.' + h);
+    });
+  }
+
+  // Resolves to the proxied address to put in an iframe (sets the proxy up first if needed).
+  function frameURL(url) {
+    var u = parseHttp(url);
+    if (!u) return Promise.reject(new Error('Not an http(s) address.'));
+    if (/^#(cxz-)?proxy$/i.test(u.hash)) u.hash = '';
+    return init().then(function () {
+      var uv = window.__uv$config;
+      return uv.prefix + uv.encodeUrl(u.href);
+    });
+  }
+
+  window.CXZProxy = {
+    shouldProxy: shouldProxy,
+    frameURL: frameURL,
+    isProxied: function (url) { return String(url).indexOf(PROXY_PREFIX) === 0; }
+  };
 
   // ---- Wire up the UI -----------------------------------------------------
 
