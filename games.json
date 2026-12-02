@@ -245,10 +245,5 @@
     "tagline": "Drifting",
     "img": "https://ik.imagekit.io/nowebfilternovember/drift-boss-logo.png"
   },
-  {
-    "file": "GTA 3.html",
-    "title": "Grand Theft Auto 3",
-    "tagline": "Ported to Browser by Zach",
-    "img": "https://ik.imagekit.io/rckdebdbt/EE0_FEFXflkgVgdiHT0MUT4GRx40BDFYHjgfOgwXKAtfQjcEN1ISORMnFlw4Fx0OPgA3RQNjFzURV2RcB1x_BjxQ.png"
-  }
+  { "title": "Tag 2", "file": "https://joeriridder.nl/games/tag2/#proxy", "img": "img/tag.png",}
 ]
