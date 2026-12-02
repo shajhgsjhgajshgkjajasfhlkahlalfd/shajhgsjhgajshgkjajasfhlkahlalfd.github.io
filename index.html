@@ -154,6 +154,32 @@ body.dock-autohide.dock-right #dock-hot{top:0;left:auto;width:6px;height:auto}
 .t-games{background:linear-gradient(150deg,#a855f7,#ec4899 60%,#f97316)}
 .t-movies{background:linear-gradient(160deg,#1f2937,#000)}
 .t-movies svg{color:#ff375f}
+/* ---- Browser app ---- */
+.t-browser{background:linear-gradient(160deg,#5ac8fa,#0a84ff)}
+.t-browser svg{color:#fff}
+.cxz-br-bar{gap:8px}
+.cxz-br-nav{display:flex;gap:2px;flex:0 0 auto}
+.cxz-br-btn{width:28px;height:28px;border:0;padding:0;border-radius:7px;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
+.cxz-br-btn:hover{background:var(--fill)}
+.cxz-br-btn svg{width:16px;height:16px}
+.cxz-br-form{flex:1;min-width:0}
+.cxz-br-form .field{height:28px;min-height:28px;padding:0 14px;border-radius:14px;font-size:13px}
+.cxz-br-view{position:relative;flex:1;min-height:0;overflow:hidden}
+.cxz-br-view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.cxz-br-view iframe[hidden]{display:none}
+.cxz-br-start{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.cxz-br-start[hidden]{display:none}
+.cxz-br-start h2{margin:0;font-size:22px;font-weight:700}
+.cxz-br-search{display:flex;gap:8px;width:min(460px,100%)}
+.cxz-br-search .field{flex:1;min-width:0;height:34px}
+.cxz-br-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;width:min(460px,100%)}
+.cxz-br-tile{height:44px;padding:0 10px;border:.5px solid var(--line);border-radius:var(--r-md);background:var(--fill);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.cxz-br-tile:hover{border-color:var(--accent-color)}
+.cxz-br-msg{margin:0;min-height:18px;max-width:420px;font-size:12.5px;color:var(--ink-2)}
+.cxz-br-msg.err{color:#ff453a}
+#cxz-br-retry[hidden]{display:none}
+body.win-dragging .cxz-br-view iframe{pointer-events:none}
+@media (max-width:760px){.cxz-br-btn{width:26px}}
 .t-tools{background:linear-gradient(160deg,#e5e7eb,#9ca3af)}
 .t-tools svg{color:#374151;filter:none}
 .t-partners{background:linear-gradient(160deg,#fb923c,#ea580c)}
@@ -1063,6 +1089,35 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
       </div>
       <div class="sec-h"><h2>Library</h2></div>
       <div class="cinema-shelf" id="movies-grid" aria-live="polite"><p class="empty">Loading movies…</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="win nosidebar" id="browser" data-app="browser" aria-label="Browser">
+  <div class="win-main">
+    <div class="win-bar cxz-br-bar" data-drag>
+      <div class="cxz-br-nav">
+        <button class="cxz-br-btn" type="button" data-br="back" aria-label="Back"><i data-lucide="chevron-left"></i></button>
+        <button class="cxz-br-btn" type="button" data-br="forward" aria-label="Forward"><i data-lucide="chevron-right"></i></button>
+        <button class="cxz-br-btn" type="button" data-br="reload" aria-label="Reload"><i data-lucide="rotate-cw"></i></button>
+        <button class="cxz-br-btn" type="button" data-br="home" aria-label="Start page"><i data-lucide="house"></i></button>
+      </div>
+      <form class="cxz-br-form" id="cxz-br-form" autocomplete="off">
+        <input class="field" id="cxz-br-input" type="text" inputmode="url" placeholder="Search or enter address" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Address">
+      </form>
+    </div>
+    <div class="cxz-br-view">
+      <iframe id="cxz-br-frame" title="Browser page" referrerpolicy="no-referrer" allow="autoplay; fullscreen; clipboard-write" hidden></iframe>
+      <div class="cxz-br-start" id="cxz-br-start">
+        <h2>Browser</h2>
+        <form class="cxz-br-search" id="cxz-br-start-form" autocomplete="off">
+          <input class="field" id="cxz-br-start-input" type="text" placeholder="Search the web or enter an address" spellcheck="false" aria-label="Search or address">
+          <button class="btn" type="submit">Go</button>
+        </form>
+        <div class="cxz-br-tiles" id="cxz-br-tiles"></div>
+        <p class="cxz-br-msg" id="cxz-br-msg" role="status" aria-live="polite"></p>
+        <button class="btn" type="button" id="cxz-br-retry" hidden>Try again</button>
+      </div>
     </div>
   </div>
 </section>
@@ -2872,6 +2927,7 @@ $('cxz-movie-player').addEventListener('touchstart', () => { if (cxzActiveVideo)
    ===================================================================== */
 const APPS = {
     launchpad:{ name: 'Launchpad',      icon: 'layout-grid',  tile: 't-launch' },
+    browser:  { name: 'Browser',        icon: 'globe',        tile: 't-browser',  w: 1000, h: 680 },
     movies:   { name: 'Cinema',         icon: 'clapperboard', tile: 't-movies',   w: 980,  h: 660 },
     tools:    { name: 'Tools',          icon: 'wrench',       tile: 't-tools',    w: 780,  h: 560 },
     chat:     { name: 'Chat',           icon: 'message-circle', tile: 't-chat',   w: 820,  h: 600 },
@@ -3106,7 +3162,7 @@ const Dock = (() => {
     const ITEMS = [
         { id: 'desktop', name: 'Desktop', tile: 't-desktop', img: true },
         { id: 'launchpad', name: 'Launchpad', tile: 't-launch', icon: 'layout-grid' },
-        { id: 'movies' }, { id: 'tools' }, { id: 'chat' }, { id: 'partners' }, { id: 'suggest' }, { id: 'settings' }
+        { id: 'movies' }, { id: 'browser' }, { id: 'tools' }, { id: 'chat' }, { id: 'partners' }, { id: 'suggest' }, { id: 'settings' }
     ];
     let gameItem = null, sep2 = null;
     function render() {
@@ -5754,6 +5810,8 @@ loadMovies();
 refreshCXZIcons();
 
 </script>
+<script src="cxz-proxy-config.js"></script>
+<script src="cxz-browser.js" defer></script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" onload="refreshCXZIcons()" defer></script>
 </body>
 </html>
