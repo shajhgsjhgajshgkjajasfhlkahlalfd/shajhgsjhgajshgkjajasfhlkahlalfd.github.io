@@ -147,11 +147,11 @@
       .then(registerWorker)
       .then(function () {
         var conn = new window.BareMux.BareMuxConnection(base + 'baremux/worker.js');
-        if (cfg.transport === 'epoxy') {
-          return conn.setTransport(base + 'epoxy/index.mjs', [{ wisp: cfg.wisp }]);
+        if (cfg.transport === 'libcurl') {
+          // libcurl takes the address as "websocket" in newer versions, "wisp" in older ones.
+          return conn.setTransport(base + 'libcurl/index.mjs', [{ websocket: cfg.wisp, wisp: cfg.wisp }]);
         }
-        // libcurl takes the address as "websocket" in newer versions, "wisp" in older ones.
-        return conn.setTransport(base + 'libcurl/index.mjs', [{ websocket: cfg.wisp, wisp: cfg.wisp }]);
+        return conn.setTransport(base + 'epoxy/index.mjs', [{ wisp: cfg.wisp }]);
       });
 
     ready.catch(function () { ready = null; }); // allow another try after a failure
