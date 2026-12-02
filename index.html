@@ -157,21 +157,11 @@ body.dock-autohide.dock-right #dock-hot{top:0;left:auto;width:6px;height:auto}
 /* ---- Browser app ---- */
 .t-browser{background:linear-gradient(160deg,#5ac8fa,#0a84ff)}
 .t-browser svg{color:#fff}
-#browser .traffic{
-    top:20px;
-    left:20px;
-    z-index:1000;
-}
-
-#browser .win-bar{
-    padding-left:140px !important;
-}
-
-#browser iframe{
-    width:100%;
-    height:100%;
-    border:none;
-    display:block;
+#browser iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
 }
 .cxz-br-bar{gap:8px}
 .cxz-br-nav{display:flex;gap:2px;flex:0 0 auto}
@@ -1109,11 +1099,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
   </div>
 </section>
 
-<section class="win nosidebar" id="browser" data-app="browser" aria-label="Browser">
-  <iframe
-    src="./g/games/other/browser.html"></iframe>
-</section>
-
+<section class="win nosidebar" id="browser" data-app="browser" aria-label="Browser" hidden></section>
 <section class="win nosidebar" id="tools" data-app="tools" aria-label="Tools">
   <div class="win-main">
     <div class="win-bar" data-drag>
@@ -5021,7 +5007,13 @@ const NebulaTour = (() => {
         i = n; const s = STEPS[i];
         OS.openList().forEach(w => { if (w.id !== s.app) OS.close(w.id); });
         if (s.launch) Launchpad.open(s.launch); else Launchpad.close(true);
-        if (s.app) OS.open(s.app);
+if (s.app === 'browser') {
+    const tab = window.open('about:blank', '_blank');
+    if (tab) tab.location.href = './g/games/other/browser.html';
+    return;
+}
+
+if (s.app) OS.open(s.app);
         card.querySelector('.tour-count').textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length;
         card.querySelector('.tour-title').textContent = s.title;
         card.querySelector('.tour-body').textContent = s.body;
@@ -5802,8 +5794,25 @@ loadMovies();
 refreshCXZIcons();
 
 </script>
-<script src="cxz-proxy-config.js"></script>
-<script src="cxz-browser.js" defer></script>
+<script>
+
+function openBrowserTab() {
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) return;
+
+    fetch("./g/games/other/browser.html")
+        .then(r => r.text())
+        .then(html => {
+            tab.document.open();
+            tab.document.write(html);
+            tab.document.close();
+        })
+        .catch(() => {
+            tab.location.href = "./g/games/other/browser.html";
+        });
+}
+
+</script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" onload="refreshCXZIcons()" defer></script>
 </body>
 </html>
