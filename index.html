@@ -1094,8 +1094,34 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 </section>
 
 <section class="win nosidebar" id="browser" data-app="browser" aria-label="Browser">
-  <iframe src="./g/games/other/GUST.html"></iframe>
+  <div class="win-main">
+    <div class="win-bar cxz-br-bar" data-drag>
+      <div class="cxz-br-nav">
+        <button class="cxz-br-btn" type="button" data-br="back" aria-label="Back"><i data-lucide="chevron-left"></i></button>
+        <button class="cxz-br-btn" type="button" data-br="forward" aria-label="Forward"><i data-lucide="chevron-right"></i></button>
+        <button class="cxz-br-btn" type="button" data-br="reload" aria-label="Reload"><i data-lucide="rotate-cw"></i></button>
+        <button class="cxz-br-btn" type="button" data-br="home" aria-label="Start page"><i data-lucide="house"></i></button>
+      </div>
+      <form class="cxz-br-form" id="cxz-br-form" autocomplete="off">
+        <input class="field" id="cxz-br-input" type="text" inputmode="url" placeholder="Search or enter address" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Address">
+      </form>
+    </div>
+    <div class="cxz-br-view">
+      <iframe id="cxz-br-frame" title="Browser page" referrerpolicy="no-referrer" allow="autoplay; fullscreen; clipboard-write" hidden></iframe>
+      <div class="cxz-br-start" id="cxz-br-start">
+        <h2>Browser</h2>
+        <form class="cxz-br-search" id="cxz-br-start-form" autocomplete="off">
+          <input class="field" id="cxz-br-start-input" type="text" placeholder="Search the web or enter an address" spellcheck="false" aria-label="Search or address">
+          <button class="btn" type="submit">Go</button>
+        </form>
+        <div class="cxz-br-tiles" id="cxz-br-tiles"></div>
+        <p class="cxz-br-msg" id="cxz-br-msg" role="status" aria-live="polite"></p>
+        <button class="btn" type="button" id="cxz-br-retry" hidden>Try again</button>
+      </div>
+    </div>
+  </div>
 </section>
+
 <section class="win nosidebar" id="tools" data-app="tools" aria-label="Tools">
   <div class="win-main">
     <div class="win-bar" data-drag>
@@ -5003,12 +5029,7 @@ const NebulaTour = (() => {
         i = n; const s = STEPS[i];
         OS.openList().forEach(w => { if (w.id !== s.app) OS.close(w.id); });
         if (s.launch) Launchpad.open(s.launch); else Launchpad.close(true);
-if (s.app === 'browser') {
-    alert('Browser clicked');
-    return;
-}
-
-if (s.app) OS.open(s.app);
+        if (s.app) OS.open(s.app);
         card.querySelector('.tour-count').textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length;
         card.querySelector('.tour-title').textContent = s.title;
         card.querySelector('.tour-body').textContent = s.body;
@@ -5789,25 +5810,8 @@ loadMovies();
 refreshCXZIcons();
 
 </script>
-<script>
-
-function openBrowserTab() {
-    const tab = window.open("about:blank", "_blank");
-    if (!tab) return;
-
-    fetch("./g/games/other/browser.html")
-        .then(r => r.text())
-        .then(html => {
-            tab.document.open();
-            tab.document.write(html);
-            tab.document.close();
-        })
-        .catch(() => {
-            tab.location.href = "./g/games/other/browser.html";
-        });
-}
-
-</script>
+<script src="cxz-proxy-config.js"></script>
+<script src="cxz-browser.js" defer></script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" onload="refreshCXZIcons()" defer></script>
 </body>
 </html>
