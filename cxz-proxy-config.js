@@ -1,5 +1,5 @@
 window.CXZ_PROXY = {
-  "wisp": "wss://wisp.freewisp.org/",
+  "wisp": "wss://wisp.mercurywork.shop/",
   "base": "/",
   "transport": "epoxy"
 };
