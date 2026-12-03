@@ -933,7 +933,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         } else if (event.key === 'Backspace') {
             typed = typed.slice(0, -1);
             event.preventDefault();
-        } else if (event.key.length === 1) {
+        } else if (event.key && event.key.length === 1) {
             typed = '';
         }
     }, true);
@@ -1168,7 +1168,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
     <nav class="win-side" data-drag aria-label="Settings sections">
       <div class="side-search"><input type="search" id="settings-search" placeholder="Search" aria-label="Search settings"></div>
       <button class="side-user" type="button" data-pane="account"><span class="avatar" id="set-avatar">?</span><span><b id="set-name">Guest</b><small>Account</small></span></button>
-      <button class="side-i" data-pane="appearance" aria-current="true"><span class="ico" style="background:#1c1c1e"><i data-lucide="circle-half"></i></span>Appearance</button>
+      <button class="side-i" data-pane="appearance" aria-current="true"><span class="ico" style="background:#1c1c1e"><i data-lucide="contrast"></i></span>Appearance</button>
       <button class="side-i" data-pane="wallpaper"><span class="ico" style="background:#32ade6"><i data-lucide="image"></i></span>Wallpaper</button>
       <button class="side-i" data-pane="desktop"><span class="ico" style="background:#5e5ce6"><i data-lucide="dock"></i></span>Desktop &amp; Dock</button>
       <button class="side-i" data-pane="privacy"><span class="ico" style="background:#0a84ff"><i data-lucide="eye-off"></i></span>Privacy &amp; Cloaking</button>
@@ -1301,6 +1301,7 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
         <div class="pane" data-pane="gaming">
           <p class="group-h">Player</p>
           <div class="group">
+            <div class="row"><label for="proxy-gn">Proxy GN-Math games<small>Loads GN-Math games through the proxy. Turn off if a game doesn't run through it. Applies the next time a game opens.</small></label><input class="switch" type="checkbox" id="proxy-gn" onchange="toggleProxyGN(this.checked)"></div>
             <div class="row"><label for="open-games-blob">Open games in blob<small>Runs the game from a local blob document when the host allows it, otherwise uses the original URL</small></label><input class="switch" type="checkbox" id="open-games-blob" onchange="toggleGamesInBlob(this.checked)"></div>
             <div class="row"><label for="stretched-res-select">Stretched player<small>Use the whole screen for the game window</small></label><select class="field sm" id="stretched-res-select" onchange="toggleStretchedRes(this.value)"><option value="off">Off</option><option value="on">On</option></select></div>
           </div>
@@ -1851,6 +1852,11 @@ function downloadSVG() {
 function toggleGamesInBlob(checked) {
     lsSet(PRE + 'games_in_blob', String(checked));
     showToast(checked ? 'Games will open from a blob document' : 'Games will open from their original links');
+}
+function proxyGNEnabled() { return lsGet(PRE + 'proxy_gn', 'true') !== 'false'; }
+function toggleProxyGN(checked) {
+    lsSet(PRE + 'proxy_gn', String(checked));
+    showToast(checked ? 'GN-Math games will load through the proxy' : 'GN-Math games will load directly');
 }
 function interceptGameLinks() { return lsGet(PRE + 'games_in_blob', 'false') === 'true'; }
 
@@ -3704,7 +3710,7 @@ window.Launchpad = Launchpad;
 /* ---------- Spotlight ---------- */
 const Spotlight = (() => {
     let sp = null, rows = [], sel = 0;
-    const PANES = [['appearance', 'Appearance', 'circle-half'], ['wallpaper', 'Wallpaper', 'image'], ['desktop', 'Desktop & Dock', 'dock'], ['privacy', 'Privacy & Cloaking', 'eye-off'], ['startup', 'Startup', 'power'], ['sound', 'Sound', 'volume-2'], ['gaming', 'Gaming', 'crosshair'], ['launcher', 'Launcher & Backup', 'rocket'], ['account', 'Account', 'user'], ['about', 'About', 'info']];
+    const PANES = [['appearance', 'Appearance', 'contrast'], ['wallpaper', 'Wallpaper', 'image'], ['desktop', 'Desktop & Dock', 'dock'], ['privacy', 'Privacy & Cloaking', 'eye-off'], ['startup', 'Startup', 'power'], ['sound', 'Sound', 'volume-2'], ['gaming', 'Gaming', 'crosshair'], ['launcher', 'Launcher & Backup', 'rocket'], ['account', 'Account', 'user'], ['about', 'About', 'info']];
     function build() {
         sp = el('div'); sp.id = 'spotlight'; sp.hidden = true;
         sp.setAttribute('role', 'dialog'); sp.setAttribute('aria-label', 'Spotlight search');
@@ -3805,7 +3811,7 @@ function openGame(g) {
     lsSet(RECENT_KEY, JSON.stringify(rec.slice(0, 20)));
     if (window.Launchpad) Launchpad.close();
     if (window.Spotlight) Spotlight.close();
-    CXZPlayer.open(g.file, g.title, g.img, { proxy: g.source === 'gn-math' });
+    CXZPlayer.open(g.file, g.title, g.img, { proxy: g.source === 'gn-math' && proxyGNEnabled() });
     updateGameCounts();
 }
 window.openGame = openGame;
@@ -4596,6 +4602,7 @@ function loadAllSettings() {
     byId('crosshair-style').value = xst; byId('crosshair-color').value = xco; byId('crosshair-size').value = xsz;
     updateCrosshair();
     byId('open-games-blob').checked = interceptGameLinks();
+    byId('proxy-gn').checked = proxyGNEnabled();
     updateMuteButton();
     setAudioMuted(isMuted);
 }
