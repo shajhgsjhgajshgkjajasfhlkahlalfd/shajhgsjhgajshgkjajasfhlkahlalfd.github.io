@@ -15,7 +15,8 @@
   var SHORTCUTS = [
   { name: 'DuckDuckGo', url: 'https://duckduckgo.com/' },
   { name: 'Wikipedia', url: 'https://www.wikipedia.org/' },
-  { name: 'Bing', url: 'https://www.bing.com/' }
+  { name: 'Bing', url: 'https://www.bing.com/' },
+  { name: 'Duck AI', url: 'https://www.duck.ai/' }
 ];
   // Games whose address is on one of these hosts open through the proxy
   // (subdomains included). Example: ['blocked-games.example', 'cdn.example.net'].
