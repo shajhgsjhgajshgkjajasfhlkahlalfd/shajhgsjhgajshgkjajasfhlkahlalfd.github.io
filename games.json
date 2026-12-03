@@ -195,7 +195,7 @@
     "file": "bitlife/index.html",
     "title": "Bitlife",
     "tagline": "Roleplay as characters, create life, do whatever.",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/70.png"
+    "img": "./g/assets/bit.png"
   },
   {
     "file": "https://script.google.com/macros/s/AKfycbwNxCzUuQVmLRWTwYK2D4yTqpWg2O-qge8BwCkxhLmqWd1DtXynwJXPEDClPt7ERZr-/exec",
