@@ -2392,7 +2392,7 @@ function changeBackground(type, silent = false) {
    when "Open games in blob" is on) so relative asset paths keep working.
    ===================================================================== */
 const CXZPlayer = (() => {
-    let currentGame = '', currentTitle = '', currentHTML = '', currentBlobURL = '', currentImg = '';
+    let currentGame = '', currentTitle = '', currentHTML = '', currentBlobURL = '', currentImg = '', currentProxied = false;
     const savedVolume = Number(localStorage.getItem('cxz_game_volume'));
     let volumeLevel = Number.isFinite(savedVolume) && localStorage.getItem('cxz_game_volume') !== null ? Math.max(0, Math.min(100, savedVolume)) : 100;
     let progressTimer = null, loaderFailsafe = null, progress = 0, launchToken = 0;
@@ -2405,6 +2405,21 @@ const CXZPlayer = (() => {
         if (/^https?:\/\//i.test(raw)) return new URL(raw).href;
         if (raw.startsWith('blob:')) return raw;
         return new URL(raw, CXZ_GAME_BASE).href;
+    }
+    // Routes a URL through the proxy configured in cxz-proxy-config.js (window.CXZ_PROXY).
+    // Accepted shapes: a function(url) => string, { encode(url) }, { template: 'https://p/?u={url}' }
+    // or { prefix: 'https://p/service/' } (the target URL is appended, encoded unless encode:false).
+    function proxyURL(url) {
+        const cfg = window.CXZ_PROXY;
+        if (!cfg || /^blob:/i.test(url)) return null;
+        try {
+            if (typeof cfg === 'function') return cfg(url) || null;
+            if (typeof cfg.encode === 'function') return cfg.encode(url) || null;
+            const enc = cfg.encodeURIComponent === false ? url : encodeURIComponent(url);
+            if (typeof cfg.template === 'string' && cfg.template.includes('{url}')) return cfg.template.replace('{url}', enc);
+            if (typeof cfg.prefix === 'string' && cfg.prefix) return cfg.prefix + enc;
+        } catch (e) { log('[Proxy Error] ' + (e && e.message ? e.message : e)); }
+        return null;
     }
     function cacheBust(url) {
         try { const u = new URL(url); u.searchParams.set('cxz_version', Date.now().toString()); return u.href; } catch (e) { return url; }
@@ -2436,7 +2451,7 @@ const CXZPlayer = (() => {
         }, 80);
         loaderFailsafe = setTimeout(() => { if (token === launchToken) finishLoader(token); }, 15000);
     }
-    function setFrameURL(url, token) {
+    function setFrameURL(url, token, noBust) {
         const frame = $('cxz-game-frame');
         frame.onload = () => {
             if (token !== launchToken) return;
@@ -2455,7 +2470,7 @@ const CXZPlayer = (() => {
         };
         frame.removeAttribute('srcdoc');
         frame.src = 'about:blank';
-        const finalURL = url.startsWith('blob:') ? url : cacheBust(url);
+        const finalURL = (noBust || url.startsWith('blob:')) ? url : cacheBust(url);
         log('[Loading] ' + finalURL);
         requestAnimationFrame(() => { if (token === launchToken) frame.src = finalURL; });
     }
@@ -2536,6 +2551,11 @@ const CXZPlayer = (() => {
         }
     }
     function launchGame(url, token) {
+        if (currentProxied) {
+            const proxied = proxyURL(url);
+            if (proxied) { log('[Proxy] Loading through the proxy'); setFrameURL(proxied, token, true); return; }
+            log('[Proxy] No proxy is configured (window.CXZ_PROXY); loading directly instead.');
+        }
         if (isRemoteHTMLGame(url) || (interceptGameLinks() && !url.startsWith('blob:'))) loadBlobFrame(url, token);
         else setFrameURL(url, token);
     }
@@ -2545,7 +2565,7 @@ const CXZPlayer = (() => {
         p.classList.remove('minimized');
         p.setAttribute('aria-hidden', String(!open));
     }
-    function open(url, title, img) {
+    function open(url, title, img, opts) {
         if (window.cxzMusicPauseForGame) window.cxzMusicPauseForGame();
         launchToken++;
         const token = launchToken;
@@ -2553,6 +2573,7 @@ const CXZPlayer = (() => {
         currentTitle = title || 'Game';
         currentImg = img || '';
         currentHTML = '';
+        currentProxied = !!(opts && opts.proxy);
         $('cxz-game-title').textContent = currentTitle;
         setOpenState(true);
         const frame = $('cxz-game-frame');
@@ -2579,7 +2600,7 @@ const CXZPlayer = (() => {
         const frame = $('cxz-game-frame');
         frame.onload = null; frame.onerror = null; frame.removeAttribute('srcdoc'); frame.src = 'about:blank';
         if (currentBlobURL) { const old = currentBlobURL; currentBlobURL = ''; setTimeout(() => URL.revokeObjectURL(old), 1000); }
-        currentGame = ''; currentHTML = '';
+        currentGame = ''; currentHTML = ''; currentProxied = false;
         setOpenState(false);
         $('cxz-console').classList.remove('open');
         if (window.Dock) window.Dock.setGame(null);
@@ -2662,13 +2683,14 @@ const CXZPlayer = (() => {
         if (!currentGame) { showToast('No game is open'); return; }
         const win = window.open('about:blank', '_blank');
         if (!win) { popupBlocked(); return; }
-        if (isRemoteHTMLGame(currentGame) && currentHTML) {
+        const proxiedTarget = currentProxied ? proxyURL(currentGame) : null;
+        if (!proxiedTarget && isRemoteHTMLGame(currentGame) && currentHTML) {
             win.document.open(); win.document.write(prepareHTML(currentHTML, currentGame)); win.document.close();
             log('[About:Blank] Opened the game document in a new tab.');
             return;
         }
         const safeTitle = String(currentTitle).replace(/[<>&"]/g, '');
-        const targetURL = cacheBust(currentGame);
+        const targetURL = proxiedTarget || cacheBust(currentGame);
         win.document.open();
         win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>' + safeTitle + '</title>' +
             '<style>html,body,iframe{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;border:0}</style></head><body>' +
@@ -2680,7 +2702,7 @@ const CXZPlayer = (() => {
     async function download() {
         if (!currentGame) { showToast('No game is open'); return; }
         try {
-            const html = currentHTML || await fetchGameHTML(currentGame);
+            const html = currentHTML || await fetchGameHTML((currentProxied && proxyURL(currentGame)) || currentGame);
             triggerDownload(html, 'text/html', currentTitle.replace(/[^a-z0-9_-]/gi, '_') + '.html');
             showToast('Game HTML downloaded');
         } catch (error) { log('[Download Error] ' + error.message); showToast('Could not download this game'); }
@@ -3775,7 +3797,7 @@ function openGame(g) {
     lsSet(RECENT_KEY, JSON.stringify(rec.slice(0, 20)));
     if (window.Launchpad) Launchpad.close();
     if (window.Spotlight) Spotlight.close();
-    CXZPlayer.open(g.file, g.title, g.img);
+    CXZPlayer.open(g.file, g.title, g.img, { proxy: g.source === 'gn-math' });
     updateGameCounts();
 }
 window.openGame = openGame;
