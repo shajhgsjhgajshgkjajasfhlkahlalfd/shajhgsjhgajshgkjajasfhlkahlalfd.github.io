@@ -174,6 +174,7 @@
     input.value = target;
     showFrame(false);
     setMsg('Connecting\u2026', 'busy');
+    root.classList.add('cxz-br-loading');
 
     init().then(function () {
       var uv = window.__uv$config;
@@ -182,6 +183,7 @@
       frame.src = uv.prefix + uv.encodeUrl(target);
     }).catch(function (err) {
       showFrame(false);
+      root.classList.remove('cxz-br-loading');
       setMsg(err.message, 'err');
     });
   }
@@ -201,6 +203,7 @@
 
   function home() {
     frame.src = 'about:blank';
+    root.classList.remove('cxz-br-loading');
     showFrame(false);
     setMsg('', '');
     input.value = '';
@@ -273,16 +276,24 @@
     });
   });
 
+  var TILE_COLORS = ['linear-gradient(135deg,#ff9f0a,#ff6a3d)', 'linear-gradient(135deg,#5e5ce6,#8e7bff)', 'linear-gradient(135deg,#30d158,#0fa968)', 'linear-gradient(135deg,#0a84ff,#4cc2ff)'];
   SHORTCUTS.forEach(function (s) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'cxz-br-tile';
-    b.textContent = s.name;
+    var ico = document.createElement('span');
+    ico.className = 'cxz-br-ico';
+    ico.textContent = s.name.charAt(0);
+    ico.style.background = TILE_COLORS[SHORTCUTS.indexOf(s) % TILE_COLORS.length];
+    var label = document.createElement('span');
+    label.textContent = s.name;
+    b.appendChild(ico);
+    b.appendChild(label);
     b.addEventListener('click', function () { go(s.url); });
     tiles.appendChild(b);
   });
 
-  frame.addEventListener('load', syncAddress);
+  frame.addEventListener('load', function () { root.classList.remove('cxz-br-loading'); syncAddress(); });
   setInterval(syncAddress, 1000);
 
   input.addEventListener('focus', function () { input.select(); });
