@@ -2556,15 +2556,64 @@ const CXZPlayer = (() => {
         if (isRemoteHTMLGame(url) || (interceptGameLinks() && !url.startsWith('blob:'))) loadBlobFrame(url, token);
         else setFrameURL(url, token);
     }
+    // Unity WebGL games break under the proxy's script rewriting (their worker fails), so they load directly.
+    const unityCache = new Map();
+    function isUnityGame(url) {
+        if (unityCache.has(url)) return Promise.resolve(unityCache.get(url));
+        return fetchGameHTML(url).then(html => {
+            const unity = /UnityLoader|createUnityInstance|\.unityweb|unity-container|unity-canvas|UnityProgress|\.framework\.js|\.loader\.js/i.test(html);
+            unityCache.set(url, unity);
+            return unity;
+        }).catch(() => false);
+    }
     function launchGame(url, token) {
         if (!currentProxied) { launchDirect(url, token); return; }
         currentProxyFrame = '';
+        log('[Proxy] Checking the game...');
+        isUnityGame(url).then(unity => {
+            if (token !== launchToken) return;
+            if (unity) {
+                log('[Proxy] Unity game detected; loading it directly because Unity does not run through the proxy.');
+                launchDirect(url, token);
+                return;
+            }
+            launchProxied(url, token);
+        });
+    }
+    // Some games (Unity builds) pop up an alert() about the proxy's script rewriting even though they keep running.
+    // The proxied frame is same-origin, so those alerts are intercepted and written to the console instead.
+    let alertGuardTimer = null;
+    function guardProxyAlerts(token) {
+        clearInterval(alertGuardTimer);
+        const frame = $('cxz-game-frame');
+        const started = Date.now();
+        const patch = win => {
+            try {
+                if (!win) return;
+                if (!win.__cxzAlertGuard && typeof win.alert === 'function') {
+                    const original = win.alert;
+                    win.alert = function (message) {
+                        if (/__uv/.test(String(message))) { log('[Proxy] Hid a game error dialog: ' + String(message).slice(0, 300)); return; }
+                        return original.apply(this, arguments);
+                    };
+                    win.__cxzAlertGuard = true;
+                }
+                for (let i = 0; i < win.frames.length; i++) patch(win.frames[i]);
+            } catch (_) { /* cross-origin frame */ }
+        };
+        alertGuardTimer = setInterval(() => {
+            if (token !== launchToken || Date.now() - started > 45000) { clearInterval(alertGuardTimer); return; }
+            patch(frame.contentWindow);
+        }, 100);
+    }
+    function launchProxied(url, token) {
         log('[Proxy] Starting the proxy...');
         proxyFrameURL(url).then(proxied => {
             if (token !== launchToken) return;
             currentProxyFrame = proxied;
             log('[Proxy] Loading through the proxy');
             setFrameURL(proxied, token, true);
+            guardProxyAlerts(token);
         }).catch(error => {
             if (token !== launchToken) return;
             log('[Proxy Error] ' + (error && error.message ? error.message : error));
