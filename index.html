@@ -157,29 +157,51 @@ body.dock-autohide.dock-right #dock-hot{top:0;left:auto;width:6px;height:auto}
 /* ---- Browser app ---- */
 .t-browser{background:linear-gradient(160deg,#5ac8fa,#0a84ff)}
 .t-browser svg{color:#fff}
-.cxz-br-bar{gap:8px}
+.cxz-br-bar{gap:10px;position:relative}
+.cxz-br-bar::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:0;opacity:0;border-radius:2px;background:linear-gradient(90deg,var(--accent-color),var(--theme-secondary))}
+#browser.cxz-br-loading .cxz-br-bar::after{opacity:1;animation:cxzBrLoad 1.3s ease-in-out infinite}
+@keyframes cxzBrLoad{0%{left:0;width:0}50%{left:15%;width:60%}100%{left:100%;width:0}}
+@keyframes cxzBrSpin{to{transform:rotate(360deg)}}
+@keyframes cxzBrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .cxz-br-nav{display:flex;gap:2px;flex:0 0 auto}
-.cxz-br-btn{width:28px;height:28px;border:0;padding:0;border-radius:7px;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
-.cxz-br-btn:hover{background:var(--fill)}
-.cxz-br-btn svg{width:16px;height:16px}
-.cxz-br-form{flex:1;min-width:0}
-.cxz-br-form .field{height:28px;min-height:28px;padding:0 14px;border-radius:14px;font-size:13px}
+.cxz-br-btn{width:30px;height:30px;border:0;padding:0;border-radius:50%;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.cxz-br-btn:hover{background:var(--fill-2);color:var(--ink)}
+.cxz-br-btn:active{transform:scale(.9)}
+.cxz-br-btn svg{width:17px;height:17px}
+.cxz-br-form{position:relative;flex:1;min-width:0}
+.cxz-br-form::before{content:"";position:absolute;left:14px;top:50%;width:14px;height:14px;transform:translateY(-50%);background:var(--ink-3);pointer-events:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.cxz-br-form .field{width:100%;height:32px;min-height:32px;padding:0 16px 0 38px;border-radius:16px;font-size:13px;background:var(--fill);border:.5px solid var(--line);transition:background .15s,border-color .15s,box-shadow .15s}
+.cxz-br-form .field:hover{background:var(--fill-2)}
+.cxz-br-form .field:focus{outline:0;background:var(--win-solid);border-color:var(--accent-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-color) 28%,transparent)}
 .cxz-br-view{position:relative;flex:1;min-height:0;overflow:hidden}
 .cxz-br-view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .cxz-br-view iframe[hidden]{display:none}
-.cxz-br-start{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.cxz-br-start{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 24px;text-align:center;background:radial-gradient(60% 55% at 15% 0%,color-mix(in srgb,var(--accent-color) 24%,transparent),transparent 70%),radial-gradient(55% 50% at 95% 100%,color-mix(in srgb,var(--theme-secondary) 24%,transparent),transparent 70%),var(--win-solid)}
+.cxz-br-start>*{animation:cxzBrIn .45s cubic-bezier(.2,.8,.2,1) both}
+.cxz-br-start>:nth-child(2){animation-delay:.04s}.cxz-br-start>:nth-child(3){animation-delay:.08s}.cxz-br-start>:nth-child(4){animation-delay:.12s}.cxz-br-start>:nth-child(5){animation-delay:.16s}
 .cxz-br-start[hidden]{display:none}
-.cxz-br-start h2{margin:0;font-size:22px;font-weight:700}
-.cxz-br-search{display:flex;gap:8px;width:min(460px,100%)}
-.cxz-br-search .field{flex:1;min-width:0;height:34px}
-.cxz-br-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;width:min(460px,100%)}
-.cxz-br-tile{height:44px;padding:0 10px;border:.5px solid var(--line);border-radius:var(--r-md);background:var(--fill);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.cxz-br-tile:hover{border-color:var(--accent-color)}
-.cxz-br-msg{margin:0;min-height:18px;max-width:420px;font-size:12.5px;color:var(--ink-2)}
-.cxz-br-msg.err{color:#ff453a}
+.cxz-br-logo{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent-color),var(--theme-secondary));box-shadow:0 12px 32px color-mix(in srgb,var(--accent-color) 45%,transparent)}
+.cxz-br-logo svg{width:30px;height:30px}
+.cxz-br-start h2{margin:0;font-size:30px;font-weight:750;letter-spacing:-.025em}
+.cxz-br-sub{margin:-10px 0 4px;color:var(--ink-2);font-size:14px}
+.cxz-br-search{display:flex;gap:8px;width:min(540px,100%)}
+.cxz-br-search .field{flex:1;min-width:0;height:46px;padding:0 22px;border-radius:23px;font-size:15px;background:var(--fill-2);border:.5px solid var(--line-2);box-shadow:0 8px 28px rgba(0,0,0,.16);transition:border-color .15s,box-shadow .15s}
+.cxz-br-search .field:focus{outline:0;border-color:var(--accent-color);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-color) 28%,transparent),0 8px 28px rgba(0,0,0,.16)}
+.cxz-br-search .btn{height:46px;padding:0 24px;border-radius:23px;border-color:transparent;background:var(--accent-color);color:#fff;font-size:14px;font-weight:600;transition:filter .15s,transform .1s}
+.cxz-br-search .btn:hover{filter:brightness(1.1)}.cxz-br-search .btn:active{transform:scale(.97)}
+.cxz-br-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px;width:min(540px,100%)}
+.cxz-br-tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px 13px;border:.5px solid var(--line);border-radius:18px;background:var(--fill);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .18s cubic-bezier(.2,.8,.2,1),background .15s,border-color .15s,box-shadow .18s}
+.cxz-br-tile:hover{transform:translateY(-3px);background:var(--fill-2);border-color:var(--line-2);box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.cxz-br-tile:active{transform:translateY(-1px) scale(.98)}
+.cxz-br-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:19px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.22)}
+.cxz-br-msg{margin:0;max-width:460px;font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:8px}
+.cxz-br-msg:empty{display:none}
+.cxz-br-msg.busy::before{content:"";flex:0 0 auto;width:13px;height:13px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--accent-color);animation:cxzBrSpin .7s linear infinite}
+.cxz-br-msg.err{color:#ff6961;background:rgba(255,69,58,.12);border:.5px solid rgba(255,69,58,.3);border-radius:12px;padding:10px 14px;text-align:left;line-height:1.45}
 #cxz-br-retry[hidden]{display:none}
 body.win-dragging .cxz-br-view iframe{pointer-events:none}
-@media (max-width:760px){.cxz-br-btn{width:26px}}
+@media (max-width:760px){.cxz-br-btn{width:27px;height:27px}.cxz-br-start h2{font-size:24px}.cxz-br-search .btn{padding:0 18px}}
+@media (prefers-reduced-motion:reduce){.cxz-br-start>*{animation:none}#browser.cxz-br-loading .cxz-br-bar::after{animation:none;width:100%}}
 .t-tools{background:linear-gradient(160deg,#e5e7eb,#9ca3af)}
 .t-tools svg{color:#374151;filter:none}
 .t-partners{background:linear-gradient(160deg,#fb923c,#ea580c)}
@@ -1109,7 +1131,9 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
     <div class="cxz-br-view">
       <iframe id="cxz-br-frame" title="Browser page" referrerpolicy="no-referrer" allow="autoplay; fullscreen; clipboard-write" hidden></iframe>
       <div class="cxz-br-start" id="cxz-br-start">
+        <div class="cxz-br-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg></div>
         <h2>Browser</h2>
+        <p class="cxz-br-sub">Search the web or jump straight to a site.</p>
         <form class="cxz-br-search" id="cxz-br-start-form" autocomplete="off">
           <input class="field" id="cxz-br-start-input" type="text" placeholder="Search the web or enter an address" spellcheck="false" aria-label="Search or address">
           <button class="btn" type="submit">Go</button>
