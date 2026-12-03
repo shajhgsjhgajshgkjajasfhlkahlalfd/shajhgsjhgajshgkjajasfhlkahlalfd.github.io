@@ -13,11 +13,10 @@
   // ---- Settings you may want to change ------------------------------------
   var SEARCH_URL = 'https://duckduckgo.com/?q=';
   var SHORTCUTS = [
-    { name: 'DuckDuckGo', url: 'https://duckduckgo.com/' },
-    { name: 'Wikipedia', url: 'https://www.wikipedia.org/' },
-    { name: 'Google', url: 'https://www.google.com/' },
-    { name: 'YouTube', url: 'https://www.youtube.com/' }
-  ];
+  { name: 'DuckDuckGo', url: 'https://duckduckgo.com/' },
+  { name: 'Wikipedia', url: 'https://www.wikipedia.org/' },
+  { name: 'Bing', url: 'https://www.bing.com/' }
+];
   // Games whose address is on one of these hosts open through the proxy
   // (subdomains included). Example: ['blocked-games.example', 'cdn.example.net'].
   // A single game can also opt in by ending its address with #proxy.
