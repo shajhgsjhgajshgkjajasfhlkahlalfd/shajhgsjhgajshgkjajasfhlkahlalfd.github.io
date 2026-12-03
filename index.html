@@ -205,6 +205,9 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .t-tools{background:linear-gradient(160deg,#e5e7eb,#9ca3af)}
 .t-tools svg{color:#374151;filter:none}
 .t-partners{background:linear-gradient(160deg,#fb923c,#ea580c)}
+.t-apps{background:linear-gradient(160deg,#a78bfa,#6d28d9)}
+.app-art{display:grid;place-items:center}
+.app-ico{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;font-size:28px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 16px rgba(0,0,0,.25)}
 .t-suggest{background:linear-gradient(160deg,#fde047,#f59e0b)}
 .t-suggest svg{color:#78350f;filter:none}
 .t-settings{background:linear-gradient(160deg,#9ca3af,#52525b)}
@@ -1154,6 +1157,17 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
       <label class="win-search"><i data-lucide="search"></i><input type="search" data-filter="tools-grid" placeholder="Search" aria-label="Search tools"></label>
     </div>
     <div class="win-body wide"><div class="grid" id="tools-grid"></div></div>
+  </div>
+</section>
+
+<section class="win nosidebar" id="apps" data-app="apps" aria-label="Apps">
+  <div class="win-main">
+    <div class="win-bar" data-drag>
+      <div class="wt"><b>Apps</b><small>Web apps that open in the proxy browser</small></div>
+      <span class="grow"></span>
+      <label class="win-search"><i data-lucide="search"></i><input type="search" data-filter="apps-grid" placeholder="Search" aria-label="Search apps"></label>
+    </div>
+    <div class="win-body wide"><div class="grid" id="apps-grid"></div></div>
   </div>
 </section>
 
@@ -3039,6 +3053,7 @@ const APPS = {
     browser:  { name: 'Browser',        icon: 'globe',        tile: 't-browser',  w: 1000, h: 680 },
     movies:   { name: 'Cinema',         icon: 'clapperboard', tile: 't-movies',   w: 980,  h: 660 },
     tools:    { name: 'Tools',          icon: 'wrench',       tile: 't-tools',    w: 780,  h: 560 },
+    apps:     { name: 'Apps',           icon: 'app-window',   tile: 't-apps',     w: 780,  h: 560 },
     chat:     { name: 'Chat',           icon: 'message-circle', tile: 't-chat',   w: 820,  h: 600 },
     partners: { name: 'Partners',       icon: 'handshake',    tile: 't-partners', w: 760,  h: 540 },
     suggest:  { name: 'Suggest a Game', icon: 'lightbulb',    tile: 't-suggest',  w: 560,  h: 620 },
@@ -3271,7 +3286,7 @@ const Dock = (() => {
     const ITEMS = [
         { id: 'desktop', name: 'Desktop', tile: 't-desktop', img: true },
         { id: 'launchpad', name: 'Launchpad', tile: 't-launch', icon: 'layout-grid' },
-        { id: 'movies' }, { id: 'browser' }, { id: 'tools' }, { id: 'chat' }, { id: 'partners' }, { id: 'suggest' }, { id: 'settings' }
+        { id: 'movies' }, { id: 'browser' }, { id: 'apps' }, { id: 'tools' }, { id: 'chat' }, { id: 'partners' }, { id: 'suggest' }, { id: 'settings' }, { id: 'admin' }
     ];
     let gameItem = null, sep2 = null;
     function render() {
@@ -3559,7 +3574,7 @@ window.Popovers = Popovers;
 /* ---------- Desktop icons + context menu ---------- */
 const DeskIcons = (() => {
     const box = byId('desk-icons');
-    const LIST = ['launchpad', 'movies', 'tools', 'chat', 'partners', 'suggest', 'settings'];
+    const LIST = ['launchpad', 'movies', 'tools', 'apps', 'chat', 'partners', 'suggest', 'settings'];
     function render() {
         box.innerHTML = LIST.map(id => '<button class="desk-icon" type="button" data-app="' + id + '">' + tileHTML(id) + '<span>' + esc(APPS[id].name) + '</span></button>').join('');
         refreshCXZIcons();
@@ -3604,7 +3619,7 @@ byId('desktop').addEventListener('contextmenu', e => {
 /* ---------- Launchpad: the games library, with tabs for every app ---------- */
 const Launchpad = (() => {
     const TABS = [
-        ['games', 'Games', 'gamepad-2'], ['gnmath', 'GN-Math', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
+        ['games', 'Games', 'gamepad-2'], ['gnmath', 'GN-Math', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['apps', 'Apps', 'app-window'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
         ['settings', 'Settings', 'settings'], ['partners', 'Partners', 'handshake'], ['suggest', 'Suggestions', 'lightbulb'], ['admin', 'Admin', 'shield']
     ];
     const VIEWS = [['all', 'All Games'], ['suggested', 'Suggested'], ['recent', 'Recently Played'], ['favorites', 'Favorites']];
@@ -4000,6 +4015,30 @@ window.TOOLS = TOOLS;
     grid.addEventListener('click', e => { const c = e.target.closest('[data-ti]'); if (c) openTool(TOOLS[Number(c.dataset.ti)]); });
 })();
 
+
+/* ---------- Apps (open in the proxy browser) ---------- */
+const WEB_APPS = [
+    { name: 'Google', desc: 'Search the web', url: 'https://www.google.com/', c: ['#4285f4', '#34a853'] },
+    { name: 'DuckDuckGo', desc: 'Private search', url: 'https://duckduckgo.com/', c: ['#ff7a45', '#de5833'] },
+    { name: 'Wikipedia', desc: 'The free encyclopedia', url: 'https://www.wikipedia.org/', c: ['#6b7280', '#374151'] },
+    { name: 'YouTube', desc: 'Videos and music', url: 'https://www.youtube.com/', c: ['#ff4e45', '#c4170c'] },
+    { name: 'Reddit', desc: 'Communities and discussion', url: 'https://www.reddit.com/', c: ['#ff8a3d', '#ff4500'] },
+    { name: 'Discord', desc: 'Chat with friends', url: 'https://discord.com/app', c: ['#8e92ff', '#5865f2'] },
+    { name: 'Spotify', desc: 'Music and podcasts', url: 'https://open.spotify.com/', c: ['#3ddc84', '#128a43'] },
+    { name: 'Twitch', desc: 'Live streams', url: 'https://www.twitch.tv/', c: ['#a970ff', '#6441a5'] },
+    { name: 'GitHub', desc: 'Code and projects', url: 'https://github.com/', c: ['#4b5563', '#111827'] }
+];
+function openWebApp(a) {
+    if (!a) return;
+    if (window.CXZProxy && typeof CXZProxy.open === 'function') CXZProxy.open(a.url);
+    else window.open(a.url, '_blank', 'noopener');
+}
+window.openWebApp = openWebApp;
+(function renderApps() {
+    const grid = $('apps-grid');
+    grid.innerHTML = WEB_APPS.map((a, i) => '<button class="card" type="button" data-ai="' + i + '" aria-label="Open ' + esc(a.name) + '"><span class="art app-art"><span class="app-ico" style="background:linear-gradient(135deg,' + a.c[0] + ',' + a.c[1] + ')">' + esc(a.name.charAt(0)) + '</span></span><h3>' + esc(a.name) + '</h3><p>' + esc(a.desc) + '</p></button>').join('');
+    grid.addEventListener('click', e => { const c = e.target.closest('[data-ai]'); if (c) openWebApp(WEB_APPS[Number(c.dataset.ai)]); });
+})();
 
 /* ---------- Partners ---------- */
 const PARTNERS = [
