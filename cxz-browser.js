@@ -257,6 +257,7 @@
   window.CXZProxy = {
     shouldProxy: shouldProxy,
     frameURL: frameURL,
+    open: function (url) { if (window.OS && typeof window.OS.open === 'function') window.OS.open('browser'); go(url); },
     isProxied: function (url) { return String(url).indexOf(PROXY_PREFIX) === 0; }
   };
 
