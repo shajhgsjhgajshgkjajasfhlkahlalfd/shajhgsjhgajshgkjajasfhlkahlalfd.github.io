@@ -51,7 +51,7 @@
     "file": "escape-road.html",
     "title": "Escape Road",
     "tagline": "Driving Escape",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/264.png"
+    "img": "./g/assets/escape-road.png"
   },
   {
     "file": "gd.html",
@@ -69,13 +69,13 @@
     "file": "basket-random.html",
     "title": "Basket Random",
     "tagline": "Basketball",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/66.png"
+    "img": "./g/assets/basket-random.png"
   },
   {
     "file": "https://sems.neocities.org/gamesource/mc/",
     "title": "Minecraft",
     "tagline": "Open-Word Sandbox",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/181.png"
+    "img": "./g/assets/mc.png"
   },
   {
     "file": "tomb-of-the-mask.html",
@@ -105,79 +105,79 @@
     "file": "fnae.html",
     "title": "Five Nights at Epstein's",
     "tagline": "Survive Five Nights at Epstein's Island",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/710.png"
+    "img": "./g/assets/fnae.png"
   },
   {
     "file": "retro-bowl.html",
     "title": "Retro Bowl",
     "tagline": "An 8-bit version of the classic american football!",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/33.png"
+    "img": "./g/assets/retri.png"
   },
   {
     "file": "ipq.html",
     "title": "The Impossible Quiz",
     "tagline": "Useless skips, hand-made keyboards, Blue, red, blue, yellow, horrifying amounts of logic, it's all here!",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/507.png"
+    "img": "./g/assets/ipq.png"
   },
   {
     "file": "rooftop-snipers/index.html",
     "title": "Rooftop Snipers",
     "tagline": "Shoot your opponent off the building.",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/283.png"
+    "img": "./g/assets/roof.png"
   },
     {
     "file": "ovo.html",
     "title": "OvO",
     "tagline": "Precision Parkour Platformer",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/1.png"
+    "img": "./g/assets/ovo.png"
   },
   {
     "file": "jetpack-joyride.html",
     "title": "Jetpack Joyride",
     "tagline": "Jetpack Arcade Runner",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/7.png"
+    "img": "./g/assets/jet.png"
   },
   {
     "file": "stickman-hook.html",
     "title": "Stickman Hook",
     "tagline": "Swing Through Obstacle Courses",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/11.png"
+    "img": "./g/assets/stick.png"
   },
   {
     "file": "vex-7.html",
     "title": "Vex 7",
     "tagline": "Stickman Obstacle Platformer",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/52.png"
+    "img": "./g/assets/ve.png"
   },
   {
     "file": "cut-the-rope.html",
     "title": "Cut the Rope",
     "tagline": "Candy-Cutting Physics Puzzles",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/85.png"
+    "img": "./g/assets/cut.png"
   },
   {
     "file": "tiny-fishing.html",
     "title": "Tiny Fishing",
     "tagline": "Catch Fish and Upgrade Your Gear",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/108.png"
+    "img": "./g/assets/tin.png"
   },
   {
     "file": "snow-rider-3d.html",
     "title": "Snow Rider 3D",
     "tagline": "Downhill Sledding",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/119.png"
+    "img": "./g/assets/sled.png"
   },
   {
     "file": "poly-track.html",
     "title": "Poly Track",
     "tagline": "Low-Poly Stunt Racing",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/123.png"
+    "img": "./g/assets/poly.png"
   },
   {
     "file": "tunnel-rush.html",
     "title": "Tunnel Rush",
     "tagline": "High-Speed Tunnel Dodging",
-    "img": "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/206.png"
+    "img": "./g/assets/tun.png"
   },
 {
     "file": "drivemad.html",
