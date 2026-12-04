@@ -781,6 +781,65 @@ body.liquid-glass .btn,body.liquid-glass .chip{backdrop-filter:blur(8px);box-sha
 body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 :root[data-appearance="light"] body.liquid-glass .win{--win:rgba(250,250,252,.6)}
 
+/* ---------- Dock: liquid glass surface + glass icons ---------- */
+:root{--dock-gap:16px}
+body #dock{gap:var(--dock-gap);padding:11px 18px;border-radius:32px;overflow:visible;
+  background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.3);
+  backdrop-filter:blur(16px) saturate(1.9) brightness(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.9) brightness(1.1);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1.5px 1px -.5px rgba(255,255,255,.75),inset 0 -1.5px 1px -.5px rgba(255,255,255,.28),inset 0 0 24px rgba(255,255,255,.07),0 20px 50px rgba(0,0,0,.32),0 4px 14px rgba(0,0,0,.2)}
+body #dock.dock-glass-svg{backdrop-filter:url(#cxz-glass-filter) saturate(1.7) brightness(1.08)}
+:root[data-appearance="light"] body #dock{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.65);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4),inset 0 1.5px 1px -.5px rgba(255,255,255,.95),inset 0 -1.5px 1px -.5px rgba(255,255,255,.5),inset 0 0 24px rgba(255,255,255,.15),0 20px 50px rgba(0,0,0,.2),0 4px 14px rgba(0,0,0,.1)}
+body.performance-mode #dock{background:rgba(40,40,46,.96)}
+#dock-wrap{bottom:10px}
+.dock-sep{margin:8px 0;background:rgba(255,255,255,.28)}
+body.dock-left .dock-sep,body.dock-right .dock-sep{margin:0 8px}
+.dock-item::after{bottom:-7px;box-shadow:0 0 6px rgba(255,255,255,.7)}
+:root[data-appearance="light"] .dock-item::after{box-shadow:none}
+.dock-item .dock-tip{bottom:calc(100% + 20px);border:.5px solid rgba(255,255,255,.28);background:rgba(30,30,36,.5);color:#fff;backdrop-filter:blur(16px) saturate(1.8);-webkit-backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.3)}
+:root[data-appearance="light"] .dock-item .dock-tip{background:rgba(255,255,255,.55);color:#111}
+body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
+/* glass icon: coloured tilted back plate + frosted front pane */
+.gi{position:relative;display:block;width:100%;height:100%}
+.gi-back,.gi-front{position:absolute;inset:0;width:100%;height:100%;border-radius:25%;transition:transform .4s var(--spring),box-shadow .3s}
+.gi-back{transform-origin:100% 100%;transform:rotate(14deg);box-shadow:0 10px 16px -6px rgba(0,0,0,.4),inset 0 .5px 0 rgba(255,255,255,.5)}
+.gi-front{display:grid;place-items:center;color:#fff;overflow:hidden;
+  background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 55%,rgba(255,255,255,.14));
+  backdrop-filter:blur(10px) saturate(1.5);-webkit-backdrop-filter:blur(10px) saturate(1.5);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -8px 14px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.15)}
+.gi-front::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 25% 0%,rgba(255,255,255,.35),transparent 60%);pointer-events:none}
+.gi-front svg{width:50%;height:50%;stroke-width:1.9;position:relative;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.gi-front img{width:84%;height:84%;object-fit:cover;border-radius:50%;position:relative}
+.gi-front.gi-fill img{width:100%;height:100%;border-radius:0;opacity:.92}
+@media (hover:hover){
+  .dock-item:hover .gi-back{transform:rotate(25deg) translate(-5px,-5px)}
+  .dock-item:hover .gi-front{transform:translate(1px,1px) scale(1.02)}
+}
+.dock-item:active .gi{transform:scale(.9);transition:transform .12s var(--ease)}
+.dock-item:active .gi-back{transform:rotate(22deg) translate(-3px,-3px)}
+.dock-item{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
+.dock-item.bounce .gi{animation:bounce .9s var(--ease)}
+/* ---- Mobile / touch ---- */
+@media (max-width:760px){
+  :root{--dock-gap:12px;--dock-size:46px}
+  /* always a bottom dock on phones, always reachable (no hover to reveal it) */
+  body.dock-left #dock-wrap,body.dock-right #dock-wrap{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:0;right:0;flex-direction:row;align-items:flex-end;justify-content:center}
+  body.dock-autohide #dock-wrap,body.dock-autohide.dock-left #dock-wrap,body.dock-autohide.dock-right #dock-wrap{transform:none}
+  body.dock-autohide #dock-hot{display:none}
+  #dock-wrap{bottom:max(8px,env(safe-area-inset-bottom));padding:0 8px}
+  body #dock,body.dock-left #dock,body.dock-right #dock{flex-direction:row;align-items:flex-end;max-height:none;max-width:100%;
+    padding:14px 16px 12px;border-radius:28px;gap:var(--dock-gap);
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none}
+  #dock::-webkit-scrollbar{display:none}
+  body.dock-left .dock-item,body.dock-right .dock-item{align-items:flex-end;justify-content:center}
+  body.dock-left .dock-item::after,body.dock-right .dock-item::after{bottom:-8px;left:50%;right:auto;margin:0 0 0 -2px}
+  body.dock-left .dock-sep,body.dock-right .dock-sep,.dock-sep{width:1px;height:auto;margin:8px 0;align-self:stretch}
+  .dock-item::after{bottom:-9px}
+  .gi-back{transform:rotate(9deg)}
+  .dock-item:active .gi-back{transform:rotate(16deg) translate(-2px,-2px)}
+  body .lp-tabs{margin-bottom:calc(var(--dock-size) + 52px)}
+}
+
 /* ---------- Chat ---------- */
 #chat .win-main{min-height:0}
 .chat-status{display:flex;align-items:center;gap:7px;padding:4px 8px;font-size:12px;color:var(--ink-2)}
@@ -1423,6 +1482,20 @@ body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 
 <!-- Dock -->
 <div id="dock-hot"></div>
+<svg id="cxz-glass-defs" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs>
+  <filter id="cxz-glass-filter" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+    <feImage id="cxz-gf-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="-70" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+    <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="-78" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+    <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="-86" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+    <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
+    <feBlend in="red" in2="green" mode="screen" result="rg"/>
+    <feBlend in="rg" in2="blue" mode="screen" result="out"/>
+    <feGaussianBlur in="out" stdDeviation="0.7"/>
+  </filter>
+</defs></svg>
 <div id="dock-wrap"><nav id="dock" aria-label="Dock"></nav></div>
 
 <!-- Integrated game player -->
@@ -3289,6 +3362,10 @@ const Dock = (() => {
         { id: 'movies' }, { id: 'browser' }, { id: 'apps' }, { id: 'tools' }, { id: 'chat' }, { id: 'partners' }, { id: 'suggest' }, { id: 'settings' }, { id: 'admin' }
     ];
     let gameItem = null, sep2 = null;
+    // Glass icon: coloured back plate (the app's gradient) + frosted glass front pane
+    function glassIcon(tile, inner, cls) {
+        return '<span class="gi"><span class="tile gi-back ' + tile + '"></span><span class="gi-front' + (cls ? ' ' + cls : '') + '">' + inner + '</span></span>';
+    }
     function render() {
         dock.innerHTML = '';
         ITEMS.forEach(it => {
@@ -3296,7 +3373,7 @@ const Dock = (() => {
             const name = it.name || a.name, tile = it.tile || a.tile, ic = it.icon || a.icon;
             const b = el('button', 'dock-item');
             b.type = 'button'; b.dataset.id = it.id; b.setAttribute('aria-label', name);
-            b.innerHTML = '<span class="tile ' + tile + '">' + (it.img ? '<img src="' + esc(FAVICON_URL) + '" alt="">' : icon(ic)) + '</span><span class="dock-tip">' + esc(name) + '</span>';
+            b.innerHTML = glassIcon(tile, it.img ? '<img src="' + esc(FAVICON_URL) + '" alt="">' : icon(ic)) + '<span class="dock-tip">' + esc(name) + '</span>';
             dock.appendChild(b);
         });
         sep2 = el('div', 'dock-sep'); sep2.hidden = true; dock.appendChild(sep2);
@@ -3324,7 +3401,7 @@ const Dock = (() => {
     function setGame(g) {
         if (!gameItem) return;
         if (!g) { gameItem.hidden = true; sep2.hidden = true; return; }
-        gameItem.innerHTML = '<span class="tile t-game">' + (g.img ? '<img src="' + esc(g.img) + '" alt="">' : icon('gamepad-2')) + '</span><span class="dock-tip">' + esc(g.title) + '</span>';
+        gameItem.innerHTML = glassIcon('t-game', g.img ? '<img src="' + esc(g.img) + '" alt="">' : icon('gamepad-2'), g.img ? 'gi-fill' : '') + '<span class="dock-tip">' + esc(g.title) + '</span>';
         gameItem.setAttribute('aria-label', g.title);
         gameItem.hidden = false; sep2.hidden = false;
         refreshCXZIcons();
@@ -3353,7 +3430,7 @@ const Dock = (() => {
             const r = b.getBoundingClientRect();
             const c = vertical ? r.top + r.height / 2 : r.left + r.width / 2;
             const d = Math.abs((vertical ? e.clientY : e.clientX) - c);
-            const s = base * (1 + 0.6 * Math.max(0, 1 - d / (base * 2.6)));
+            const s = base * (1 + 0.6 * Math.max(0, 1 - d / (base * 3.2)));
             b.style.width = s + 'px'; b.style.height = s + 'px';
         });
     });
@@ -3379,6 +3456,36 @@ const Dock = (() => {
     return { render, sync, bounce, setGame, itemRect, reset, setAutohide, magnifyOn };
 })();
 window.Dock = Dock;
+
+/* ---------- Dock liquid glass: SVG refraction (Chromium); others fall back to blur ---------- */
+(() => {
+    const dock = byId('dock'), img = byId('cxz-gf-map');
+    const ua = navigator.userAgent;
+    if (!dock || !img || /Firefox/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg/.test(ua))) return;
+    const t = document.createElement('div');
+    t.style.backdropFilter = 'url(#cxz-glass-filter)';
+    if (!t.style.backdropFilter) return;
+    function update() {
+        const r = dock.getBoundingClientRect();
+        const w = Math.max(60, Math.round(r.width)), h = Math.max(60, Math.round(r.height));
+        const rad = parseFloat(getComputedStyle(dock).borderTopLeftRadius) || 32;
+        const e = Math.min(w, h) * 0.035;
+        const svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg"><defs>' +
+            '<linearGradient id="r" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="red"/></linearGradient>' +
+            '<linearGradient id="b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="blue"/></linearGradient></defs>' +
+            '<rect width="' + w + '" height="' + h + '" fill="black"/>' +
+            '<rect width="' + w + '" height="' + h + '" rx="' + rad + '" fill="url(#r)"/>' +
+            '<rect width="' + w + '" height="' + h + '" rx="' + rad + '" fill="url(#b)" style="mix-blend-mode:difference"/>' +
+            '<rect x="' + e + '" y="' + e + '" width="' + (w - e * 2) + '" height="' + (h - e * 2) + '" rx="' + rad + '" fill="hsl(0 0% 50% / .93)" style="filter:blur(11px)"/></svg>';
+        img.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(svg));
+    }
+    let timer = null;
+    const later = () => { clearTimeout(timer); timer = setTimeout(update, 120); };
+    update();
+    dock.classList.add('dock-glass-svg');
+    if (window.ResizeObserver) new ResizeObserver(later).observe(dock);
+    addEventListener('resize', later);
+})();
 
 /* ---------- Menus (menu bar + context menus) ---------- */
 const Menus = (() => {
