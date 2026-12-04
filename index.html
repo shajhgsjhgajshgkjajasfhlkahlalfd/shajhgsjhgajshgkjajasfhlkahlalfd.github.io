@@ -4006,7 +4006,7 @@ function openGame(g) {
     lsSet(RECENT_KEY, JSON.stringify(rec.slice(0, 20)));
     if (window.Launchpad) Launchpad.close();
     if (window.Spotlight) Spotlight.close();
-    CXZPlayer.open(g.file, g.title, g.img, { proxy: g.source === 'gn-math' && proxyGNEnabled() });
+    CXZPlayer.open(g.file, g.title, g.img, { proxy: !!g.proxy || (g.source === 'gn-math' && proxyGNEnabled()) });
     updateGameCounts();
 }
 window.openGame = openGame;
@@ -4041,13 +4041,20 @@ async function loadGames() {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error('games.json must contain a JSON array');
-        ownGames = data.filter(g => g && typeof g.file === 'string' && typeof g.title === 'string').map(g => ({
-            file: /^minecraft$/i.test(g.title.trim()) ? 'https://pub-1763a2786f0e41b7a680a5627d7a2ba8.r2.dev/minecraft.html' : g.file,
-            title: g.title.trim(),
-            tagline: typeof g.tagline === 'string' ? g.tagline : '',
-            img: absAsset(typeof g.img === 'string' ? g.img : ''),
-            source: 'cxz'
-        }));
+        // A "#proxy" suffix on a games.json link means: open this game through the proxy.
+        const PROXY_TAG = /#proxy$/i;
+        ownGames = data.filter(g => g && typeof g.file === 'string' && typeof g.title === 'string').map(g => {
+            const tagged = PROXY_TAG.test(g.file.trim());
+            const file = tagged ? g.file.trim().replace(PROXY_TAG, '') : g.file;
+            return {
+                file: /^minecraft$/i.test(g.title.trim()) ? 'https://pub-1763a2786f0e41b7a680a5627d7a2ba8.r2.dev/minecraft.html' : file,
+                title: g.title.trim(),
+                tagline: typeof g.tagline === 'string' ? g.tagline : '',
+                img: absAsset(typeof g.img === 'string' ? g.img : ''),
+                source: 'cxz',
+                proxy: tagged
+            };
+        });
     } catch (error) {
         console.warn('[CXZ] Could not load games.json:', error);
     }
