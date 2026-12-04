@@ -245,5 +245,5 @@
     "tagline": "Drifting",
     "img": "https://ik.imagekit.io/nowebfilternovember/drift-boss-logo.png"
   },
-  { "title": "Tag 2", "file": "tag2.html", "img": "./g/assets/tag.png"}
+  { "title": "Tag 2", "file": "https://joeririder.nl/games/tag2/#proxy", "img": "./g/assets/tag.png"}
 ]
