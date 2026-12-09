@@ -6274,11 +6274,17 @@ const SpotifyPlayer = (() => {
     async function search(q) {
         if (!q) { resultsBox.hidden = true; resultsBox.innerHTML = ''; emptyEl.hidden = false; return; }
         try {
-            const data = await api('/search?' + new URLSearchParams({ q, type: 'track', limit: '20' }));
+            // An app-only (Client Credentials) token has no listener attached to it, so Spotify
+            // can't infer a market and the request has to supply one itself. A logged-in user's
+            // token can use the special 'from_token' value instead. Spotify also caps `limit`
+            // at 10 as of the Feb 2026 Web API changes — asking for more now fails the call.
+            const market = connected() ? 'from_token' : 'US';
+            const data = await api('/search?' + new URLSearchParams({ q, type: 'track', limit: '10', market }));
             lastResults = (data.tracks && data.tracks.items) || [];
             renderResults();
         } catch (e) {
             if (e.message === 'no_token') { emptyEl.hidden = false; emptyEl.textContent = 'Search isn\'t set up yet — connect Spotify above, or add a Client Secret in the code.'; resultsBox.hidden = true; }
+            else if (e.message === 'api_403') { emptyEl.hidden = false; emptyEl.textContent = 'Spotify rejected that search (403) — double-check the Client ID/Secret match your Dashboard app exactly.'; resultsBox.hidden = true; }
             else showToast('Spotify search failed', 'Music');
         }
     }
