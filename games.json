@@ -247,7 +247,7 @@
   },
   { "title": "Tag 2", "file": "https://joeririder.nl/games/tag2/#proxy", "img": "./g/assets/tag.png"},
   {
-    "file": "people-playground.html",
+    "file": "people-playground/index.html",
     "title": "People Playground",
     "tagline": "Destroy dummies",
     "img": "./g/assets/194-m.png"
