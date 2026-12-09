@@ -987,12 +987,13 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
 /* ---- Music app (Spotify) ---- */
 .t-music{background:linear-gradient(160deg,#3ddc84,#1db954)}
 .music-body{display:flex;flex-direction:column;gap:18px;padding-bottom:110px}
-.music-connect{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:60px 24px;margin:auto}
-.music-connect-art{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#3ddc84,#1db954);box-shadow:0 12px 32px rgba(29,185,84,.35)}
-.music-connect-art svg{width:30px;height:30px}
-.music-connect h2{margin:0;font-size:22px;font-weight:750;letter-spacing:-.02em}
-.music-connect p{margin:0;max-width:420px;color:var(--ink-2);font-size:13.5px;line-height:1.5}
-.music-setup-hint{color:#ff9f0a!important;font-weight:600}
+.music-upsell{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,#1db954 18%,transparent),transparent);border:.5px solid color-mix(in srgb,#1db954 35%,var(--line))}
+.music-upsell>svg,.music-upsell>i{flex:0 0 auto;width:20px;height:20px;color:#1db954}
+.music-upsell-txt{flex:1;min-width:0;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.music-upsell-txt b{color:var(--ink)}
+.music-upsell-x{flex:0 0 auto;width:24px;height:24px;border:0;border-radius:50%;background:none;color:var(--ink-3);display:grid;place-items:center}
+.music-upsell-x:hover{background:var(--fill-2);color:var(--ink)}
+.music-setup-hint{color:#ff9f0a!important;font-weight:600;margin:0}
 .music-results{display:flex;flex-direction:column;gap:2px}
 .music-track{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:9px;border:0;background:none;width:100%;text-align:left;color:var(--ink)}
 .music-track:hover{background:var(--fill)}
@@ -1197,17 +1198,18 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
     <div class="win-bar" data-drag>
       <div class="wt"><b>Music</b><small id="music-sub">Not connected</small></div>
       <span class="grow"></span>
-      <label class="win-search"><i data-lucide="search"></i><input type="search" id="music-search" placeholder="Search Spotify" aria-label="Search Spotify" autocomplete="off" disabled></label>
+      <label class="win-search"><i data-lucide="search"></i><input type="search" id="music-search" placeholder="Search Spotify" aria-label="Search Spotify" autocomplete="off"></label>
       <button class="cxz-br-btn" type="button" id="music-setup-btn" aria-label="Spotify setup" title="Spotify setup"><i data-lucide="settings"></i></button>
     </div>
     <div class="win-body wide music-body" id="music-body">
-      <div class="music-connect" id="music-connect">
-        <div class="music-connect-art"><i data-lucide="music"></i></div>
-        <h2>Connect Spotify</h2>
-        <p>Log in with your Spotify account to search tracks and play them right here. Playback in the page needs Spotify Premium — free accounts can still search and get a preview player.</p>
-        <button class="btn primary" type="button" id="music-login">Connect Spotify</button>
-        <p class="music-setup-hint" id="music-setup-hint" hidden>No Spotify Client ID set yet — click the gear above to add one.</p>
+      <div class="music-upsell" id="music-connect">
+        <i data-lucide="music"></i>
+        <div class="music-upsell-txt"><b>Connect Spotify</b> for real in-page playback control (needs Premium). Search and track previews already work without it.</div>
+        <button class="btn primary" type="button" id="music-login">Connect</button>
+        <button class="music-upsell-x" type="button" id="music-dismiss" aria-label="Dismiss"><i data-lucide="x"></i></button>
       </div>
+      <p class="music-setup-hint" id="music-setup-hint" hidden>No Spotify Client ID set yet — click the gear above to add one.</p>
+      <p class="empty" id="music-empty">Search for a song to get started.</p>
       <div class="music-results" id="music-results" hidden></div>
       <div class="music-embed-wrap" id="music-embed-wrap" hidden></div>
     </div>
@@ -6113,27 +6115,37 @@ const Chat = (() => {
 window.Chat = Chat;
 
 /* =====================================================================
-   Music: Spotify Web API + Web Playback SDK, Authorization Code + PKCE.
-   Fully static — no server and no client secret, so it works as-is on
-   GitHub Pages. Each visitor plugs in their own free Spotify Client ID
-   (stored only in their browser) and adds this page's URL as a Redirect
-   URI on their app at developer.spotify.com/dashboard.
+   Music: Spotify Web API.
+   - Search works for every visitor with no login, using the Client
+     Credentials flow (app-only auth).
+   - Clicking a track always plays something: a logged-out visitor gets
+     Spotify's public embedded player (no auth needed at all); a visitor
+     who connects their own account gets real in-page playback via the
+     Web Playback SDK (needs Spotify Premium).
+   Fully static — no server required, so this works as-is on GitHub Pages.
    ===================================================================== */
 const SpotifyPlayer = (() => {
-    // Your Spotify app's Client ID. This is NOT a secret — Spotify's PKCE flow sends it
-    // in plain sight as part of the login URL, so baking it into this static file is fine.
-    // Create a free app at developer.spotify.com/dashboard, add this site's URL as a
-    // Redirect URI on it, then paste the Client ID below.
+    // Your Spotify app's Client ID. Not a secret — PKCE login sends it in plain
+    // sight as part of the URL anyway, so baking it into this static file is fine.
     const HARDCODED_CLIENT_ID = 'f1fd44cdfdd54223a89289b24fa3ca3d';
+    // Your Spotify app's Client Secret. ONLY needed so logged-out visitors can
+    // search. Unlike the Client ID, this IS normally private — Spotify expects it
+    // to live on a server. Putting it here means anyone can read it from this
+    // page's source and mint their own app-only tokens against your app's quota.
+    // Those tokens can only hit public catalog endpoints (search, tracks,
+    // artists...) — never anyone's account, playlists or data — so the worst
+    // case is your app's rate limit getting hammered, not an account compromise.
+    // Leave this as the placeholder to disable logged-out search entirely.
+    const HARDCODED_CLIENT_SECRET = 'f1369f24c80f42f0bff0fc506f8c36d3';
     const CLIENT_KEY = PRE + 'spotify_client_id';
     const TOKEN_KEY = PRE + 'spotify_token';
     const VERIFIER_KEY = PRE + 'spotify_verifier';
     const STATE_KEY = PRE + 'spotify_state';
     const SCOPES = 'streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
 
-    const win = byId('music'), sub = byId('music-sub'), connectBox = byId('music-connect'),
+    const win = byId('music'), sub = byId('music-sub'), connectBox = byId('music-connect'), dismissBtn = byId('music-dismiss'),
         setupHint = byId('music-setup-hint'), loginBtn = byId('music-login'), setupBtn = byId('music-setup-btn'),
-        searchInput = byId('music-search'), resultsBox = byId('music-results'), embedWrap = byId('music-embed-wrap'),
+        searchInput = byId('music-search'), resultsBox = byId('music-results'), embedWrap = byId('music-embed-wrap'), emptyEl = byId('music-empty'),
         bar = byId('music-bar'), nowArt = byId('music-now-art'), nowTitle = byId('music-now-title'),
         nowArtist = byId('music-now-artist'), playBtn = byId('music-playpause'), prevBtn = byId('music-prev'),
         nextBtn = byId('music-next'), seekEl = byId('music-seek'), timeEl = byId('music-time'),
@@ -6229,9 +6241,27 @@ const SpotifyPlayer = (() => {
         player = null; deviceId = null; stopPoll(); render();
     }
 
+    /* ---- Client Credentials (app-only token, no user login — search only) ---- */
+    const hasAppSecret = () => HARDCODED_CLIENT_SECRET && HARDCODED_CLIENT_SECRET !== 'YOUR_SPOTIFY_CLIENT_SECRET' && clientId();
+    let appToken = null;
+    async function getAppToken() {
+        if (appToken && Date.now() < appToken.expires_at) return appToken.access_token;
+        if (!hasAppSecret()) return null;
+        try {
+            const data = await exchangeToken({ grant_type: 'client_credentials', client_id: clientId(), client_secret: HARDCODED_CLIENT_SECRET });
+            appToken = { access_token: data.access_token, expires_at: Date.now() + (data.expires_in * 1000) - 30000 };
+            return appToken.access_token;
+        } catch (e) { return null; }
+    }
+    // Any usable token: the visitor's own (if connected) first, otherwise the app-only one.
+    async function anyToken() {
+        if (connected()) { const t = await getToken(); if (t) return t; }
+        return getAppToken();
+    }
+
     /* ---- Web API ---- */
     async function api(path, opts) {
-        const token = await getToken();
+        const token = await anyToken();
         if (!token) throw new Error('no_token');
         const o = Object.assign({}, opts);
         o.headers = Object.assign({ Authorization: 'Bearer ' + token }, opts && opts.body ? { 'Content-Type': 'application/json' } : {}, (opts && opts.headers) || {});
@@ -6242,12 +6272,20 @@ const SpotifyPlayer = (() => {
     }
 
     async function search(q) {
-        if (!q) { resultsBox.hidden = true; resultsBox.innerHTML = ''; return; }
-        try { const data = await api('/search?' + new URLSearchParams({ q, type: 'track', limit: '20' })); lastResults = (data.tracks && data.tracks.items) || []; renderResults(); }
-        catch (e) { showToast('Spotify search failed', 'Music'); }
+        if (!q) { resultsBox.hidden = true; resultsBox.innerHTML = ''; emptyEl.hidden = false; return; }
+        try {
+            const data = await api('/search?' + new URLSearchParams({ q, type: 'track', limit: '20' }));
+            lastResults = (data.tracks && data.tracks.items) || [];
+            renderResults();
+        } catch (e) {
+            if (e.message === 'no_token') { emptyEl.hidden = false; emptyEl.textContent = 'Search isn\'t set up yet — connect Spotify above, or add a Client Secret in the code.'; resultsBox.hidden = true; }
+            else showToast('Spotify search failed', 'Music');
+        }
     }
     function renderResults() {
         resultsBox.hidden = !lastResults.length;
+        emptyEl.hidden = !!lastResults.length;
+        emptyEl.textContent = lastResults.length ? '' : 'No results. Try a different search.';
         resultsBox.innerHTML = lastResults.map((t, i) => {
             const imgs = (t.album && t.album.images) || [];
             const art = (imgs[imgs.length - 1] || imgs[0] || {}).url || '';
@@ -6334,18 +6372,19 @@ const SpotifyPlayer = (() => {
     setupBtn.hidden = hasHardcodedId; // nothing to configure per-visitor once the ID is baked in
     setupBtn.addEventListener('click', promptClientId);
     loginBtn.addEventListener('click', login);
+    const DISMISS_KEY = PRE + 'spotify_upsell_dismissed';
+    dismissBtn.addEventListener('click', () => { lsSet(DISMISS_KEY, 'true'); render(); });
 
     function render() {
         const ok = connected();
-        connectBox.hidden = ok;
-        searchInput.disabled = !ok;
+        connectBox.hidden = ok || lsGet(DISMISS_KEY, '') === 'true';
         setupHint.hidden = hasHardcodedId || !!clientId();
-        sub.textContent = ok ? 'Connected' : (clientId() ? 'Ready to connect' : 'Needs setup');
+        sub.textContent = ok ? 'Connected' : 'Search works without logging in';
         if (ok) loadSdk();
-        else { resultsBox.hidden = true; resultsBox.innerHTML = ''; bar.hidden = true; embedWrap.hidden = true; embedWrap.innerHTML = ''; }
+        else { bar.hidden = true; embedWrap.hidden = true; embedWrap.innerHTML = ''; }
     }
 
-    win.addEventListener('win-open', () => { render(); if (connected() && !isMobile()) setTimeout(() => { try { searchInput.focus({ preventScroll: true }); } catch (e) {} }, 60); });
+    win.addEventListener('win-open', () => { render(); if (!isMobile()) setTimeout(() => { try { searchInput.focus({ preventScroll: true }); } catch (e) {} }, 60); });
     handleRedirect().then(render);
     render();
 
