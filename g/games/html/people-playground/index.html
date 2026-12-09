@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
@@ -58,17 +57,19 @@
       <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
       <div id="unity-warning"></div>
     </div>
+
     <script>
       window.fileMergerConfig = {
         files: [
-          { name: 'pggbog.data', parts: 7 },
-          { name: 'pggbog.wasm', parts: 3 }
+          { name: "pggbog.data", parts: 7 },
+          { name: "pggbog.wasm", parts: 3 }
         ],
-        basePath: 'Build/',
+        basePath: "Build/",
         debug: true
-      };  
-  </script>
-  <script src="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/merge.js"></script>
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/merge.js"></script>
+
     <script>
       window.addEventListener("load", function () {
         if ("serviceWorker" in navigator) {
@@ -84,20 +85,72 @@
 
       function unityShowBanner(msg, type) {
         function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
         }
-        var div = document.createElement('div');
+        var div = document.createElement("div");
         div.innerHTML = msg;
         warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        if (type == "error") div.style = "background: red; padding: 10px;";
         else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
+          if (type == "warning") div.style = "background: yellow; padding: 10px;";
+          setTimeout(function () {
             warningBanner.removeChild(div);
             updateBannerVisibility();
           }, 5000);
         }
         updateBannerVisibility();
+      }
+
+      async function stitchParts(prefix, count) {
+        var chunks = [];
+        var total = 0;
+        for (var i = 1; i <= count; i++) {
+          var res = await fetch(prefix + ".part" + i);
+          if (!res.ok) throw new Error("Failed chunk: " + prefix + ".part" + i + " (" + res.status + ")");
+          var buf = await res.arrayBuffer();
+          chunks.push(buf);
+          total += buf.byteLength;
+        }
+        var merged = new Uint8Array(total);
+        var offset = 0;
+        for (var j = 0; j < chunks.length; j++) {
+          merged.set(new Uint8Array(chunks[j]), offset);
+          offset += chunks[j].byteLength;
+        }
+        return merged;
+      }
+
+      function installWasmAndDataFallback() {
+        var origFetch = window.fetch.bind(window);
+        var dataPromise = null;
+        var wasmPromise = null;
+
+        window.fetch = async function (input, init) {
+          var url = typeof input === "string" ? input : (input && input.url) || "";
+          if (url.endsWith("pggbog.data") || url.endsWith("pggbog.data.br") || url.endsWith("pggbog.data.gz")) {
+            if (!dataPromise) dataPromise = stitchParts("Build/pggbog.data", 7);
+            var dataBytes = await dataPromise;
+            return new Response(dataBytes, { status: 200, headers: { "Content-Type": "application/octet-stream" } });
+          }
+          if (url.endsWith("build.wasm") || url.endsWith("pggbog.wasm") || url.endsWith("pggbog.wasm.br") || url.endsWith("pggbog.wasm.gz")) {
+            if (!wasmPromise) wasmPromise = stitchParts("Build/pggbog.wasm", 3);
+            var wasmBytes = await wasmPromise;
+            return new Response(wasmBytes, { status: 200, headers: { "Content-Type": "application/wasm" } });
+          }
+          return origFetch(input, init);
+        };
+      }
+
+      function waitForMergerReady(timeoutMs) {
+        return new Promise(function (resolve) {
+          var start = Date.now();
+          var timer = setInterval(function () {
+            if (window.fileMergerReady || window.mergedFiles || (Date.now() - start) >= timeoutMs) {
+              clearInterval(timer);
+              resolve();
+            }
+          }, 50);
+        });
       }
 
       var buildUrl = "Build";
@@ -114,26 +167,31 @@
       };
 
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
+        var meta = document.createElement("meta");
+        meta.name = "viewport";
+        meta.content = "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
+        document.getElementsByTagName("head")[0].appendChild(meta);
       }
 
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          var p = Math.round(progress * 100);
-          xpFill.style.width = p + "%";
-          xpText.textContent = p + "%";
-        }).then((unityInstance) => {
-          xpBox.style.display = "none";
-        }).catch((message) => {
-          alert(message);
-        });
-      };
-      document.body.appendChild(script);
+      window.addEventListener("DOMContentLoaded", async function () {
+        installWasmAndDataFallback();
+        await waitForMergerReady(2500);
+
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (progress) {
+            var p = Math.round(progress * 100);
+            xpFill.style.width = p + "%";
+            xpText.textContent = p + "%";
+          }).then(function (unityInstance) {
+            xpBox.style.display = "none";
+          }).catch(function (message) {
+            alert(message);
+          });
+        };
+        document.body.appendChild(script);
+      });
     </script>
   </body>
 </html>
