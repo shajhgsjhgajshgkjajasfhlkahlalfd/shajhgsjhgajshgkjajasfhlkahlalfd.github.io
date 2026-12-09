@@ -6120,6 +6120,11 @@ window.Chat = Chat;
    URI on their app at developer.spotify.com/dashboard.
    ===================================================================== */
 const SpotifyPlayer = (() => {
+    // Your Spotify app's Client ID. This is NOT a secret — Spotify's PKCE flow sends it
+    // in plain sight as part of the login URL, so baking it into this static file is fine.
+    // Create a free app at developer.spotify.com/dashboard, add this site's URL as a
+    // Redirect URI on it, then paste the Client ID below.
+    const HARDCODED_CLIENT_ID = 'f1fd44cdfdd54223a89289b24fa3ca3d';
     const CLIENT_KEY = PRE + 'spotify_client_id';
     const TOKEN_KEY = PRE + 'spotify_token';
     const VERIFIER_KEY = PRE + 'spotify_verifier';
@@ -6136,7 +6141,10 @@ const SpotifyPlayer = (() => {
 
     let player = null, deviceId = null, sdkLoading = false, embedMode = false, seeking = false, pollTimer = null, lastResults = [];
 
-    const clientId = () => (lsGet(CLIENT_KEY, '') || '').trim();
+    const clientId = () => {
+        if (HARDCODED_CLIENT_ID && HARDCODED_CLIENT_ID !== 'YOUR_SPOTIFY_CLIENT_ID') return HARDCODED_CLIENT_ID.trim();
+        return (lsGet(CLIENT_KEY, '') || '').trim();
+    };
     const redirectUri = () => location.origin + location.pathname;
     const fmt = ms => { const s = Math.max(0, Math.round((ms || 0) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
@@ -6322,6 +6330,8 @@ const SpotifyPlayer = (() => {
 
     let searchDebounce = null;
     searchInput.addEventListener('input', () => { clearTimeout(searchDebounce); const q = searchInput.value.trim(); searchDebounce = setTimeout(() => search(q), 350); });
+    const hasHardcodedId = HARDCODED_CLIENT_ID && HARDCODED_CLIENT_ID !== 'YOUR_SPOTIFY_CLIENT_ID';
+    setupBtn.hidden = hasHardcodedId; // nothing to configure per-visitor once the ID is baked in
     setupBtn.addEventListener('click', promptClientId);
     loginBtn.addEventListener('click', login);
 
@@ -6329,7 +6339,7 @@ const SpotifyPlayer = (() => {
         const ok = connected();
         connectBox.hidden = ok;
         searchInput.disabled = !ok;
-        setupHint.hidden = !!clientId();
+        setupHint.hidden = hasHardcodedId || !!clientId();
         sub.textContent = ok ? 'Connected' : (clientId() ? 'Ready to connect' : 'Needs setup');
         if (ok) loadSdk();
         else { resultsBox.hidden = true; resultsBox.innerHTML = ''; bar.hidden = true; embedWrap.hidden = true; embedWrap.innerHTML = ''; }
