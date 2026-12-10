@@ -6127,7 +6127,7 @@ window.Chat = Chat;
 const SpotifyPlayer = (() => {
     // Your Spotify app's Client ID. Not a secret — PKCE login sends it in plain
     // sight as part of the URL anyway, so baking it into this static file is fine.
-    const HARDCODED_CLIENT_ID = 'f1fd44cdfdd54223a89289b24fa3ca3d';
+    const HARDCODED_CLIENT_ID = '';
     // Your Spotify app's Client Secret. ONLY needed so logged-out visitors can
     // search. Unlike the Client ID, this IS normally private — Spotify expects it
     // to live on a server. Putting it here means anyone can read it from this
@@ -6136,7 +6136,7 @@ const SpotifyPlayer = (() => {
     // artists...) — never anyone's account, playlists or data — so the worst
     // case is your app's rate limit getting hammered, not an account compromise.
     // Leave this as the placeholder to disable logged-out search entirely.
-    const HARDCODED_CLIENT_SECRET = 'f1369f24c80f42f0bff0fc506f8c36d3';
+    const HARDCODED_CLIENT_SECRET = '';
     const CLIENT_KEY = PRE + 'spotify_client_id';
     const TOKEN_KEY = PRE + 'spotify_token';
     const VERIFIER_KEY = PRE + 'spotify_verifier';
