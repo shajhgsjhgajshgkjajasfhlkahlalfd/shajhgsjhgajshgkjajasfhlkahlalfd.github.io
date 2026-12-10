@@ -257,5 +257,11 @@
     "title": "Space Waves",
     "tagline": "Wave",
     "img": "./g/assets/117.png"
+  },
+  {
+    "file": "https://pizzaedition.com/embed/gunspin/#proxy",
+    "title": "Gunspin",
+    "tagline": "Spin a gun by shooting it",
+    "img": "./g/assets/91.png"
   }
 ]
