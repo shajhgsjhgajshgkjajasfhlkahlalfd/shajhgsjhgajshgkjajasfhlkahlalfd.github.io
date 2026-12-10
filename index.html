@@ -234,11 +234,14 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .widget.dragging{transform:scale(1.03);box-shadow:0 0 0 .5px rgba(255,255,255,.2) inset,0 24px 60px rgba(0,0,0,.4);z-index:5}
 .w-s{width:164px;height:164px}.w-m{width:344px;height:164px}
 .w-label{font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-2)}
-/* clock */
-.w-clock{display:grid;place-items:center;background:rgba(20,20,24,.55)}
-.w-clock svg{width:140px;height:140px}
-.w-clock .face{fill:#fff}
-:root[data-appearance="light"] .w-clock{background:rgba(255,255,255,.55)}
+/* Digital clock widget */
+.w-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:15px;background:linear-gradient(145deg,rgba(22,25,34,.94),rgba(10,12,18,.94));color:#f4f7ff;text-align:center}
+.w-clock .clk-label{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(220,230,255,.58)}
+.w-clock .clk-time{font:700 clamp(27px,3vw,36px)/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.055em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(111,190,255,.22);white-space:nowrap}
+.w-clock .clk-date{font-size:11px;color:rgba(220,230,255,.66);font-weight:500}
+:root[data-appearance="light"] .w-clock{background:linear-gradient(145deg,#fff,#e9eef8);color:#182033}
+:root[data-appearance="light"] .w-clock .clk-label,:root[data-appearance="light"] .w-clock .clk-date{color:#65718a}
+
 /* calendar */
 .w-cal{padding:14px 14px 10px;display:flex;flex-direction:column}
 .w-cal .cal-m{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ff453a}
@@ -886,7 +889,6 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
   #widgets{position:absolute;inset:0;overflow-y:auto;padding:14px 12px 110px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start;pointer-events:auto}
   .widget{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto;min-height:150px}
   .widget.w-m{grid-column:1/-1}
-  .w-clock svg{width:126px;height:126px}
   .win{left:0!important;top:var(--menubar-h)!important;width:100vw!important;height:calc(100vh - var(--menubar-h) - 72px)!important;border-radius:0 0 14px 14px}
   .win-row{flex-direction:column}
   .win-side{width:auto;flex-direction:row;overflow-x:auto;padding:46px 10px 8px;border-right:0;border-bottom:.5px solid var(--line);gap:4px}
@@ -1013,19 +1015,29 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
 .di-pb i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .15s}
 body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{transition:none}
 
-/* Digital timer widget */
-.w-timer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:#0b0d12!important;color:#7fe3ff!important}
-.w-timer .tm-top{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;align-self:stretch;text-align:center}
-.w-timer .tm-digits{font:700 34px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-shadow:0 0 12px rgba(127,227,255,.55);font-variant-numeric:tabular-nums}
-.w-timer.done .tm-digits{color:#ff6b6b;text-shadow:0 0 14px rgba(255,107,107,.6);animation:tmBlink 1s steps(2) infinite}
-@keyframes tmBlink{50%{opacity:.35}}
-.w-timer .tm-set{display:flex;gap:4px;align-items:center}
-.w-timer .tm-set input{width:44px;text-align:center;border:0;border-radius:8px;padding:5px 0;background:rgba(255,255,255,.1);color:inherit;font:600 13px ui-monospace,Consolas,monospace}
-.w-timer .tm-set input::placeholder{color:rgba(127,227,255,.4)}
-.w-timer .tm-btns{display:flex;gap:6px}
-.w-timer .tm-btns button{border:0;border-radius:9px;padding:6px 12px;background:rgba(255,255,255,.12);color:inherit;font:600 12px system-ui,sans-serif;cursor:pointer}
-.w-timer .tm-btns button:hover{background:rgba(255,255,255,.22)}
+/* Refined timer widget */
+.w-timer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:13px;background:linear-gradient(145deg,rgba(22,25,34,.96),rgba(9,12,19,.96))!important;color:#eef5ff!important;border:1px solid rgba(255,255,255,.09)}
+.w-timer .tm-top{font-size:10px;font-weight:750;letter-spacing:.18em;text-transform:uppercase;color:rgba(220,232,255,.62);align-self:stretch;text-align:center}
+.w-timer .tm-digits{font:750 29px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.045em;color:#a8e4ff;text-shadow:0 0 18px rgba(87,190,255,.28);font-variant-numeric:tabular-nums}
+.w-timer.done .tm-digits{color:#ff7777;text-shadow:0 0 14px rgba(255,107,107,.5);animation:tmBlink 1s steps(2) infinite}
+@keyframes tmBlink{50%{opacity:.4}}
+.w-timer .tm-set{display:flex;gap:6px;align-items:center;width:100%;justify-content:center}
+.w-timer .tm-set input{box-sizing:border-box;width:39px;text-align:center;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:7px 2px;background:rgba(255,255,255,.075);color:inherit;font:650 12px ui-monospace,Consolas,monospace;outline:none}
+.w-timer .tm-set input:focus{border-color:#7bcfff;box-shadow:0 0 0 2px rgba(123,207,255,.14)}
+.w-timer .tm-set input::placeholder{color:rgba(220,232,255,.38)}
+.w-timer .tm-btns{display:flex;gap:7px}
+.w-timer .tm-btns button{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 13px;background:rgba(255,255,255,.09);color:inherit;font:650 11px system-ui,sans-serif;cursor:pointer;transition:background .16s,transform .16s}
+.w-timer .tm-btns button[data-t="go"]{background:#d8f2ff;color:#102334;border-color:transparent}
+.w-timer .tm-btns button:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+.w-timer .tm-btns button[data-t="go"]:hover{background:#fff}
 .w-timer.running .tm-set{display:none}
+:root[data-appearance="light"] .w-timer{background:linear-gradient(145deg,#fff,#e9eef8)!important;color:#182033!important}
+:root[data-appearance="light"] .w-timer .tm-top,:root[data-appearance="light"] .w-timer .tm-set input::placeholder{color:#75819a}
+:root[data-appearance="light"] .w-timer .tm-digits{color:#17658a;text-shadow:none}
+:root[data-appearance="light"] .w-timer .tm-set input{background:#f1f4fa;border-color:#dce2ed;color:#182033}
+:root[data-appearance="light"] .w-timer .tm-btns button{background:#e9edf5;color:#253047;border-color:#dce2ed}
+:root[data-appearance="light"] .w-timer .tm-btns button[data-t="go"]{background:#183b55;color:#fff}
+
 </style>
 </head>
 <body data-win="desktop">
@@ -4380,26 +4392,14 @@ const NebulaWidgets = (() => {
     const box = byId('widgets');
     if (lsGet('nebula_widgets_hidden', '0') === '1') box.hidden = true;
     const svgNS = 'http://www.w3.org/2000/svg';
-    // Analog clock
-    const clock = el('div', 'widget w-clock w-s'); clock.setAttribute('aria-label', 'Clock');
-    let ticks = '';
-    for (let i = 0; i < 12; i++) {
-        const a = i * 30 * Math.PI / 180, r1 = i % 3 ? 40 : 37;
-        ticks += '<line x1="' + (50 + Math.sin(a) * r1).toFixed(2) + '" y1="' + (50 - Math.cos(a) * r1).toFixed(2) + '" x2="' + (50 + Math.sin(a) * 44).toFixed(2) + '" y2="' + (50 - Math.cos(a) * 44).toFixed(2) + '" stroke="#1c1c1e" stroke-width="' + (i % 3 ? 1.2 : 2.4) + '" stroke-linecap="round"/>';
-    }
-    let nums = '';
-    [12, 3, 6, 9].forEach((n, i) => { const a = i * 90 * Math.PI / 180; nums += '<text x="' + (50 + Math.sin(a) * 29).toFixed(1) + '" y="' + (50 - Math.cos(a) * 29 + 4.5).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="600" fill="#1c1c1e" font-family="-apple-system,Segoe UI,sans-serif">' + n + '</text>'; });
-    clock.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="face" cx="50" cy="50" r="48"/>' + ticks + nums +
-        '<line class="hh" x1="50" y1="50" x2="50" y2="28" stroke="#1c1c1e" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<line class="mh" x1="50" y1="50" x2="50" y2="14" stroke="#1c1c1e" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<line class="sh" x1="50" y1="58" x2="50" y2="10" stroke="#ff9f0a" stroke-width="1.1" stroke-linecap="round"/>' +
-        '<circle cx="50" cy="50" r="2.6" fill="#ff9f0a"/><circle cx="50" cy="50" r="1.1" fill="#fff"/></svg>';
-    const hh = clock.querySelector('.hh'), mh = clock.querySelector('.mh'), sh = clock.querySelector('.sh');
+    // Digital clock
+    const clock = el('div', 'widget w-clock w-s'); clock.setAttribute('aria-label', 'Digital clock');
+    clock.innerHTML = '<div class="clk-label">Local time</div><div class="clk-time">--:--:--</div><div class="clk-date">Loading date…</div>';
+    const clkTime = clock.querySelector('.clk-time'), clkDate = clock.querySelector('.clk-date');
     function tickClock() {
-        const n = new Date(), s = n.getSeconds(), m = n.getMinutes() + s / 60, h = (n.getHours() % 12) + m / 60;
-        hh.setAttribute('transform', 'rotate(' + (h * 30) + ' 50 50)');
-        mh.setAttribute('transform', 'rotate(' + (m * 6) + ' 50 50)');
-        sh.setAttribute('transform', 'rotate(' + (s * 6) + ' 50 50)');
+        const n = new Date();
+        clkTime.textContent = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        clkDate.textContent = n.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
     }
     // Calendar
     const cal = el('div', 'widget w-cal w-s'); cal.setAttribute('aria-label', 'Calendar');
