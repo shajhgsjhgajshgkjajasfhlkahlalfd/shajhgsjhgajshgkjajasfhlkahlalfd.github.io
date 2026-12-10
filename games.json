@@ -263,5 +263,11 @@
     "title": "Gunspin",
     "tagline": "Spin a gun by shooting it",
     "img": "./g/assets/91.png"
+  },
+    {
+    "file": "https://pizzaedition.com/embed/happyglass/#proxy",
+    "title": "Happy Glass",
+    "tagline": "Draw lines to fill the glass(es) with water!",
+    "img": "https://pizzaedition.com/tiles/94/happyglass.avif?v=2/#proxy"
   }
 ]
