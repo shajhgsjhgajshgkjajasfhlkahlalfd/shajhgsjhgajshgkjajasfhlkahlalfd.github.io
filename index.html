@@ -242,6 +242,23 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 :root[data-appearance="light"] .w-clock{background:linear-gradient(145deg,#fff,#e9eef8);color:#182033}
 :root[data-appearance="light"] .w-clock .clk-label,:root[data-appearance="light"] .w-clock .clk-date{color:#65718a}
 
+/* Clock fit fix: keep the complete 12-hour time (including AM/PM) inside the tile. */
+.w-clock{container-type:inline-size;padding:12px;min-width:0}
+.w-clock .clk-time{
+  display:block;
+  max-width:100%;
+  font-size:18px;
+  letter-spacing:-.075em;
+  line-height:1.12;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+@supports (font-size:1cqw){
+  .w-clock .clk-time{font-size:clamp(16px,12cqw,24px)}
+}
+.w-clock .clk-label,.w-clock .clk-date{max-width:100%;white-space:nowrap}
+
+
 /* calendar */
 .w-cal{padding:14px 14px 10px;display:flex;flex-direction:column}
 .w-cal .cal-m{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ff453a}
