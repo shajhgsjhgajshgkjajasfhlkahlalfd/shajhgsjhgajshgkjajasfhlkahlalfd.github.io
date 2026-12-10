@@ -251,5 +251,11 @@
     "title": "People Playground",
     "tagline": "Destroy dummies",
     "img": "./g/assets/194-m.png"
+  },
+  {
+    "file": "https://pizzaedition.com/embed/spacewaves",
+    "title": "Space Waves",
+    "tagline": "Wave",
+    "img": "./g/assets/117.png"
   }
 ]
