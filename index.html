@@ -233,6 +233,7 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 :root[data-appearance="light"] .widget:not(.w-wx):not(.w-notes){background:rgba(255,255,255,.5)}
 .widget.dragging{transform:scale(1.03);box-shadow:0 0 0 .5px rgba(255,255,255,.2) inset,0 24px 60px rgba(0,0,0,.4);z-index:5}
 .w-s{width:164px;height:164px}.w-m{width:344px;height:164px}
+.w-clock{width:164px;height:140px}.w-cal{width:100px;height:100px}.w-wx{width:260px;height:150px}.w-notes{width:260px;height:130px}.w-timer{width:164px;height:164px}
 .w-label{font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-2)}
 /* Digital clock widget */
 .w-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:15px;background:linear-gradient(145deg,rgba(22,25,34,.94),rgba(10,12,18,.94));color:#f4f7ff;text-align:center}
@@ -1069,6 +1070,55 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 .w-timer .tm-btns button:hover,.w-timer .tm-btns button[data-t="go"]:hover{background:var(--accent-light);color:#101216}
 :root[data-appearance="light"] .w-clock,:root[data-appearance="light"] .w-cal,:root[data-appearance="light"] .w-wx,:root[data-appearance="light"] .w-notes,:root[data-appearance="light"] .w-timer{color:#fff!important}
 :root[data-appearance="light"] .w-clock,:root[data-appearance="light"] .w-cal,:root[data-appearance="light"] .w-wx,:root[data-appearance="light"] .w-notes,:root[data-appearance="light"] .w-timer{filter:saturate(.92)}
+</style>
+
+
+<style id="reference-widget-layout">
+/* Compact, sculpted widget composition inspired by the supplied reference.
+   All surfaces continue to derive their color from the active theme variables. */
+.w-clock{
+  border-radius:38% 22% 36% 24% / 24% 32% 23% 34% !important;
+  padding:13px 10px !important; gap:1px !important;
+  justify-content:center !important; overflow:visible;
+}
+.w-clock .clk-label{font-size:9px;letter-spacing:.2em;margin-bottom:8px}
+.w-clock .clk-time{display:flex;flex-direction:column;align-items:center;gap:0;line-height:.78;font:800 42px/.78 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.07em}
+.w-clock .clk-hour,.w-clock .clk-minute{display:block}
+.w-clock .clk-date{display:none}
+.w-cal{
+  border-radius:50% !important;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px !important;text-align:center;gap:0
+}
+.w-cal .date-dow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.w-cal .date-day{font-size:34px;font-weight:750;line-height:1.02}
+.w-cal .date-month{font-size:11px;font-weight:650;margin-top:3px}
+.w-cal .cal-m,.w-cal .cal-grid{display:none!important}
+.w-wx{
+  border-radius:42px !important;padding:14px 18px 12px !important;
+  display:flex;flex-direction:column;justify-content:space-between
+}
+.w-wx .wx-city{font-size:11px;opacity:.9}
+.w-wx .wx-t{font-size:42px;font-weight:650;line-height:.95}
+.w-wx .wx-i svg{width:46px;height:46px}
+.w-wx .wx-c{font-size:12px}
+.w-wx .wx-hl{font-size:11px}
+.w-wx .wx-hours{margin-top:5px;font-size:10px}
+.w-wx .wx-hours svg{width:13px;height:13px}
+.w-wx .wx-hours small{font-size:9px}
+.w-notes{
+  border-radius:30px !important;padding:0 !important;min-height:130px;
+}
+.w-notes .n-head{padding:10px 12px 5px 14px;font-size:11px}
+.w-notes .n-btn{width:23px;height:23px}
+.w-notes textarea{padding:2px 14px 12px;font-size:12px}
+.w-timer{border-radius:25px !important}
+.w-timer .tm-digits{font-size:27px}
+@media(max-width:700px){
+ .w-clock{width:150px;height:132px}
+ .w-cal{width:88px;height:88px}
+ .w-wx{width:min(260px,calc(100vw - 24px));height:150px}
+ .w-notes{width:min(260px,calc(100vw - 24px));height:130px}
+}
 </style>
 
 </head>
@@ -2738,7 +2788,56 @@ const CXZPlayer = (() => {
         const inject = '<base href="' + baseHref + '"><script>(' + downloadedBannerGuard.toString() + ')(document,true);<\/script>';
         if (/<base\b[^>]*>/i.test(html)) html = html.replace(/<base\b[^>]*>/i, '');
         if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, m => m + inject);
-        return '<head>' + inject + '</head>' + html;
+        return '<head>' + inject + '
+<style id="reference-widget-layout">
+/* Compact, sculpted widget composition inspired by the supplied reference.
+   All surfaces continue to derive their color from the active theme variables. */
+.w-clock{
+  border-radius:38% 22% 36% 24% / 24% 32% 23% 34% !important;
+  padding:13px 10px !important; gap:1px !important;
+  justify-content:center !important; overflow:visible;
+}
+.w-clock .clk-label{font-size:9px;letter-spacing:.2em;margin-bottom:8px}
+.w-clock .clk-time{display:flex;flex-direction:column;align-items:center;gap:0;line-height:.78;font:800 42px/.78 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.07em}
+.w-clock .clk-hour,.w-clock .clk-minute{display:block}
+.w-clock .clk-date{display:none}
+.w-cal{
+  border-radius:50% !important;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px !important;text-align:center;gap:0
+}
+.w-cal .date-dow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.w-cal .date-day{font-size:34px;font-weight:750;line-height:1.02}
+.w-cal .date-month{font-size:11px;font-weight:650;margin-top:3px}
+.w-cal .cal-m,.w-cal .cal-grid{display:none!important}
+.w-wx{
+  border-radius:42px !important;padding:14px 18px 12px !important;
+  display:flex;flex-direction:column;justify-content:space-between
+}
+.w-wx .wx-city{font-size:11px;opacity:.9}
+.w-wx .wx-t{font-size:42px;font-weight:650;line-height:.95}
+.w-wx .wx-i svg{width:46px;height:46px}
+.w-wx .wx-c{font-size:12px}
+.w-wx .wx-hl{font-size:11px}
+.w-wx .wx-hours{margin-top:5px;font-size:10px}
+.w-wx .wx-hours svg{width:13px;height:13px}
+.w-wx .wx-hours small{font-size:9px}
+.w-notes{
+  border-radius:30px !important;padding:0 !important;min-height:130px;
+}
+.w-notes .n-head{padding:10px 12px 5px 14px;font-size:11px}
+.w-notes .n-btn{width:23px;height:23px}
+.w-notes textarea{padding:2px 14px 12px;font-size:12px}
+.w-timer{border-radius:25px !important}
+.w-timer .tm-digits{font-size:27px}
+@media(max-width:700px){
+ .w-clock{width:150px;height:132px}
+ .w-cal{width:88px;height:88px}
+ .w-wx{width:min(260px,calc(100vw - 24px));height:150px}
+ .w-notes{width:min(260px,calc(100vw - 24px));height:130px}
+}
+</style>
+
+</head>' + html;
     }
     async function loadBlobFrame(url, token) {
         try {
@@ -2964,7 +3063,56 @@ const CXZPlayer = (() => {
         const targetURL = proxiedTarget || cacheBust(currentGame);
         win.document.open();
         win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>' + safeTitle + '</title>' +
-            '<style>html,body,iframe{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;border:0}</style></head><body>' +
+            '<style>html,body,iframe{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;border:0}</style>
+<style id="reference-widget-layout">
+/* Compact, sculpted widget composition inspired by the supplied reference.
+   All surfaces continue to derive their color from the active theme variables. */
+.w-clock{
+  border-radius:38% 22% 36% 24% / 24% 32% 23% 34% !important;
+  padding:13px 10px !important; gap:1px !important;
+  justify-content:center !important; overflow:visible;
+}
+.w-clock .clk-label{font-size:9px;letter-spacing:.2em;margin-bottom:8px}
+.w-clock .clk-time{display:flex;flex-direction:column;align-items:center;gap:0;line-height:.78;font:800 42px/.78 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.07em}
+.w-clock .clk-hour,.w-clock .clk-minute{display:block}
+.w-clock .clk-date{display:none}
+.w-cal{
+  border-radius:50% !important;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px !important;text-align:center;gap:0
+}
+.w-cal .date-dow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.w-cal .date-day{font-size:34px;font-weight:750;line-height:1.02}
+.w-cal .date-month{font-size:11px;font-weight:650;margin-top:3px}
+.w-cal .cal-m,.w-cal .cal-grid{display:none!important}
+.w-wx{
+  border-radius:42px !important;padding:14px 18px 12px !important;
+  display:flex;flex-direction:column;justify-content:space-between
+}
+.w-wx .wx-city{font-size:11px;opacity:.9}
+.w-wx .wx-t{font-size:42px;font-weight:650;line-height:.95}
+.w-wx .wx-i svg{width:46px;height:46px}
+.w-wx .wx-c{font-size:12px}
+.w-wx .wx-hl{font-size:11px}
+.w-wx .wx-hours{margin-top:5px;font-size:10px}
+.w-wx .wx-hours svg{width:13px;height:13px}
+.w-wx .wx-hours small{font-size:9px}
+.w-notes{
+  border-radius:30px !important;padding:0 !important;min-height:130px;
+}
+.w-notes .n-head{padding:10px 12px 5px 14px;font-size:11px}
+.w-notes .n-btn{width:23px;height:23px}
+.w-notes textarea{padding:2px 14px 12px;font-size:12px}
+.w-timer{border-radius:25px !important}
+.w-timer .tm-digits{font-size:27px}
+@media(max-width:700px){
+ .w-clock{width:150px;height:132px}
+ .w-cal{width:88px;height:88px}
+ .w-wx{width:min(260px,calc(100vw - 24px));height:150px}
+ .w-notes{width:min(260px,calc(100vw - 24px));height:130px}
+}
+</style>
+
+</head><body>' +
             '<iframe id="game" allow="autoplay; fullscreen; gamepad; clipboard-write" title="' + safeTitle + '"></iframe>' +
             '<script>document.getElementById("game").src=' + JSON.stringify(targetURL) + ';<\/script></body></html>');
         win.document.close();
@@ -4426,11 +4574,12 @@ const NebulaWidgets = (() => {
     const svgNS = 'http://www.w3.org/2000/svg';
     // Digital clock
     const clock = el('div', 'widget w-clock w-s'); clock.setAttribute('aria-label', 'Digital clock');
-    clock.innerHTML = '<div class="clk-label">Local time</div><div class="clk-time">--:--:--</div><div class="clk-date">Loading date…</div>';
-    const clkTime = clock.querySelector('.clk-time'), clkDate = clock.querySelector('.clk-date');
+    clock.innerHTML = '<div class="clk-label">Local time</div><div class="clk-time"><span class="clk-hour">--</span><span class="clk-minute">--</span></div><div class="clk-date">Loading date…</div>';
+    const clkHour = clock.querySelector('.clk-hour'), clkMinute = clock.querySelector('.clk-minute'), clkDate = clock.querySelector('.clk-date');
     function tickClock() {
         const n = new Date();
-        clkTime.textContent = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        clkHour.textContent = n.toLocaleTimeString([], { hour: '2-digit', hour12: true }).replace(/\\s?(AM|PM)$/i, '');
+        clkMinute.textContent = n.toLocaleTimeString([], { minute: '2-digit' });
         clkDate.textContent = n.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
     }
     // Calendar
@@ -4438,11 +4587,7 @@ const NebulaWidgets = (() => {
     function renderCal() {
         const n = new Date(), y = n.getFullYear(), mo = n.getMonth();
         const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
-        let h = '<div class="cal-m">' + esc(n.toLocaleDateString([], { month: 'long' })) + '</div><div class="cal-grid">';
-        ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => { h += '<span class="dow">' + d + '</span>'; });
-        for (let i = 0; i < first; i++) h += '<span class="dim">0</span>';
-        for (let d = 1; d <= days; d++) h += '<span' + (d === n.getDate() ? ' class="today"' : '') + '>' + d + '</span>';
-        cal.innerHTML = h + '</div>';
+        cal.innerHTML = '<div class="date-dow">' + esc(n.toLocaleDateString([], { weekday: 'short' })) + '</div><div class="date-day">' + n.getDate() + '</div><div class="date-month">' + esc(n.toLocaleDateString([], { month: 'short' })) + '</div>';
     }
     // Weather (Open-Meteo, no key)
     const wx = el('div', 'widget w-wx w-m'); wx.setAttribute('aria-label', 'Weather');
@@ -4540,18 +4685,16 @@ const NebulaWidgets = (() => {
     });
     tm.querySelector('[data-t="reset"]').addEventListener('click', () => { tmStop(); tmLeft = 0; tmD.textContent = '00:00:00'; tmGo.textContent = 'Start'; tm.classList.remove('done'); });
 
-    const cards = [clock, cal, wx, nt, tm], NAMES = ['clock', 'calendar', 'weather', 'notes', 'timer'], KEY = 'cxz_widget_pos_v5';
+    const cards = [clock, cal, wx, nt, tm], NAMES = ['clock', 'calendar', 'weather', 'notes', 'timer'], KEY = 'cxz_widget_pos_v6';
     box.append(...cards);
     let saved = lsJSON(KEY, {}) || {};
     function defaults(i) {
-        const x = 20, y = 16, H = box.clientHeight || innerHeight;
-        // Short screens (Chromebooks): put Notes beside Weather instead of under it
-        const stack = y + 360 + 164 + 90 <= H;
-        if (i === 0) return { x, y };
-        if (i === 1) return { x: x + 180, y };
-        if (i === 2) return { x, y: y + 180 };
-        if (i === 4) return { x: x + 360, y };
-        return stack ? { x, y: y + 360 } : { x: x + 360, y: y + 180 };
+        const H = box.clientHeight || innerHeight, W = box.clientWidth || innerWidth;
+        if (i === 0) return { x: 8, y: 0 };                 // sculpted clock
+        if (i === 1) return { x: 180, y: 4 };               // circular date
+        if (i === 2) return { x: 8, y: 154 };               // weather capsule
+        if (i === 3) return { x: 8, y: 320 };               // notes panel
+        return { x: Math.max(8, W - 174), y: 0 };           // timer stays available at upper right
     }
     function clampPos(e, x, y) {
         const H = box.clientHeight || innerHeight;
