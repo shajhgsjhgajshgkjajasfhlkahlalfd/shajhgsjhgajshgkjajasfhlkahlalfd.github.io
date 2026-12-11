@@ -295,6 +295,37 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .w-notes .n-page{width:auto;padding:0 7px;border-radius:8px;font-size:11px;font-weight:600}
 .w-notes textarea{flex:1;border:0;background:transparent;resize:none;padding:2px 14px 12px;outline:none;font-size:13px;line-height:1.45;color:inherit}
 
+/* Reference-inspired dashboard widget styling */
+.w-s{width:164px;height:164px}.w-m{width:344px;height:164px}
+.w-clock{border-radius:34px;clip-path:polygon(0 12%,10% 8%,16% 0,28% 4%,38% 0,50% 5%,62% 0,74% 4%,86% 0,92% 9%,100% 14%,96% 28%,100% 42%,96% 58%,100% 72%,92% 88%,82% 92%,72% 100%,58% 96%,44% 100%,30% 96%,18% 100%,10% 91%,0 84%,4% 68%,0 52%,4% 36%);background:#41472c!important;color:#e8e9d9!important;gap:0;padding:15px 12px}
+.w-clock .clk-label{display:none}
+.w-clock .clk-time{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:800 48px/.88 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.08em;color:#e9eadb;text-shadow:none}
+.w-clock .clk-time span:first-child{color:#c9d987}
+.w-clock .clk-date{display:none}
+.w-cal{width:100px;height:100px;border-radius:50%;padding:12px 8px;background:#11150b!important;color:#e9eadb;display:flex;align-items:center;justify-content:center;text-align:center}
+.w-cal .cal-m{color:#d7dbc4;font-size:11px;letter-spacing:.14em}
+.w-cal .cal-grid{display:flex;flex-direction:column;align-items:center;gap:0;margin:0;font-size:30px;line-height:1;font-weight:700}
+.w-cal .cal-grid .dow,.w-cal .cal-grid .dim,.w-cal .cal-grid span:not(.today){display:none}
+.w-cal .cal-grid .today{background:none;color:#e9eadb;font-size:30px;height:auto;line-height:1.05}
+.w-cal:after{content:attr(data-month);position:absolute;bottom:17px;font-size:11px;font-weight:600;color:#c9cbb8}
+.w-wx{height:150px;border-radius:54px;background:#292b29!important;color:#eeeee6;padding:14px 22px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.w-wx.night{background:#292b29!important}
+.w-wx .wx-top{align-items:center}
+.w-wx .wx-city{font-size:11px;color:#d8d9d0;opacity:.8}
+.w-wx .wx-t{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.06em}
+.w-wx .wx-i svg{width:56px;height:56px;stroke-width:1.25}
+.w-wx .wx-c{font-size:12px}.w-wx .wx-hl{font-size:11px}
+.w-wx .wx-hours{margin-top:8px;font-weight:700;color:#dedfd4}
+.w-wx .wx-hours svg{width:15px;height:15px}.w-wx .wx-hours small{font-size:10px;color:#c5c7bb}
+.w-notes{width:270px;height:140px;border-radius:25px;background:rgba(27,30,15,.94)!important;color:#e4e5d9;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.w-notes .n-head{color:#e2e3d8;padding:9px 12px 4px;font-size:12px}
+.w-notes .n-btn{background:rgba(255,255,255,.07);color:#e4e5d9;opacity:1}
+.w-notes textarea{color:#e4e5d9;padding:5px 14px 12px;font-size:12px}
+.w-notes textarea::placeholder{color:rgba(228,229,217,.48)}
+:root[data-appearance="light"] .w-clock{background:#41472c!important;color:#e8e9d9!important}
+:root[data-appearance="light"] .w-cal{background:#11150b!important;color:#e9eadb!important}
+:root[data-appearance="light"] .w-notes{background:rgba(27,30,15,.94)!important;color:#e4e5d9!important}
+
 /* ---------- Windows ---------- */
 .win{position:fixed;display:flex;flex-direction:column;border-radius:var(--r-win);background:var(--win);color:var(--ink);box-shadow:var(--shadow-win);
   backdrop-filter:blur(50px) saturate(190%);-webkit-backdrop-filter:blur(50px) saturate(190%);overflow:hidden;min-width:320px;min-height:220px;outline:.5px solid var(--line-2);outline-offset:-.5px}
@@ -2318,15 +2349,15 @@ function changeBackground(type, silent = false) {
 
         // Starfield structures
         const stars = [];
-        const starCount = 50;
+        const starCount = 115;
 
         // Weather and ambient background structures
         const constellationStars = [];
         const rainDrops = [];
         const snowflakes = [];
-        const constellationCount = 46;
+        const constellationCount = 92;
         // Fewer droplets on low-end devices; the shape stays lightweight (one filled path per drop).
-        const rainDropCount = document.body.classList.contains('auto-lite') ? 180 : 320;
+        const rainDropCount = document.body.classList.contains('auto-lite') ? 360 : 680;
         const snowflakeCount = 85;
 
         // Ember structures
@@ -2343,9 +2374,9 @@ function changeBackground(type, silent = false) {
                 stars.push({
                     x: Math.random() * cw,
                     y: Math.random() * ch,
-                    size: Math.random() * 2 + 0.8,
+                    size: Math.random() * 2.4 + 1.1,
                     speed: Math.random() * 0.4 + 0.1,
-                    alpha: Math.random() * 0.8 + 0.2
+                    alpha: Math.random() * 0.42 + 0.48
                 });
             }
 
@@ -2369,7 +2400,7 @@ function changeBackground(type, silent = false) {
                     width: Math.random() * 1.25 + 1.05,
                     speed: Math.random() * 3.8 + 4.2,
                     drift: Math.random() * 0.16 + 0.08,
-                    alpha: Math.random() * 0.28 + 0.58
+                    alpha: Math.random() * 0.20 + 0.76
                 });
             }
 
@@ -2534,7 +2565,7 @@ function changeBackground(type, silent = false) {
                         const dy = a.y - b.y;
                         const distance = Math.sqrt(dx * dx + dy * dy);
                         if (distance < 118) {
-                            ctx.strokeStyle = `rgba(142, 179, 232, ${(1 - distance / 118) * 0.24})`;
+                            ctx.strokeStyle = `rgba(142, 179, 232, ${(1 - distance / 118) * 0.48})`;
                             ctx.lineWidth = 0.7;
                             ctx.beginPath();
                             ctx.moveTo(a.x, a.y);
@@ -4411,23 +4442,22 @@ const NebulaWidgets = (() => {
     const svgNS = 'http://www.w3.org/2000/svg';
     // Digital clock
     const clock = el('div', 'widget w-clock w-s'); clock.setAttribute('aria-label', 'Digital clock');
-    clock.innerHTML = '<div class="clk-label">Local time</div><div class="clk-time">--:--:--</div><div class="clk-date">Loading date…</div>';
+    clock.innerHTML = '<div class="clk-label">Local time</div><div class="clk-time"><span>--</span><span>--</span></div><div class="clk-date">Loading date…</div>'; 
     const clkTime = clock.querySelector('.clk-time'), clkDate = clock.querySelector('.clk-date');
     function tickClock() {
         const n = new Date();
-        clkTime.textContent = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        const parts = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }).split(':');
+        clkTime.innerHTML = '<span>' + esc(parts[0]) + '</span><span>' + esc(parts[1]) + '</span>'; 
         clkDate.textContent = n.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
     }
     // Calendar
     const cal = el('div', 'widget w-cal w-s'); cal.setAttribute('aria-label', 'Calendar');
     function renderCal() {
-        const n = new Date(), y = n.getFullYear(), mo = n.getMonth();
-        const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
-        let h = '<div class="cal-m">' + esc(n.toLocaleDateString([], { month: 'long' })) + '</div><div class="cal-grid">';
-        ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => { h += '<span class="dow">' + d + '</span>'; });
-        for (let i = 0; i < first; i++) h += '<span class="dim">0</span>';
-        for (let d = 1; d <= days; d++) h += '<span' + (d === n.getDate() ? ' class="today"' : '') + '>' + d + '</span>';
-        cal.innerHTML = h + '</div>';
+        const n = new Date();
+        const weekday = n.toLocaleDateString([], { weekday: 'short' }).toUpperCase();
+        const month = n.toLocaleDateString([], { month: 'short' });
+        cal.innerHTML = '<div class="cal-m">' + esc(weekday) + '</div><div class="cal-grid"><span class="today">' + n.getDate() + '</span></div>';
+        cal.dataset.month = month;
     }
     // Weather (Open-Meteo, no key)
     const wx = el('div', 'widget w-wx w-m'); wx.setAttribute('aria-label', 'Weather');
