@@ -1121,6 +1121,54 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 }
 </style>
 
+
+<style id="reference-widget-layout">
+/* Compact, sculpted widget composition inspired by the supplied reference.
+   All surfaces continue to derive their color from the active theme variables. */
+.w-clock{
+  border-radius:38% 22% 36% 24% / 24% 32% 23% 34% !important;
+  padding:13px 10px !important; gap:1px !important;
+  justify-content:center !important; overflow:visible;
+}
+.w-clock .clk-label{font-size:9px;letter-spacing:.2em;margin-bottom:8px}
+.w-clock .clk-time{display:flex;flex-direction:column;align-items:center;gap:0;line-height:.78;font:800 42px/.78 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.07em}
+.w-clock .clk-hour,.w-clock .clk-minute{display:block}
+.w-clock .clk-date{display:none}
+.w-cal{
+  border-radius:50% !important;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px !important;text-align:center;gap:0
+}
+.w-cal .date-dow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.w-cal .date-day{font-size:34px;font-weight:750;line-height:1.02}
+.w-cal .date-month{font-size:11px;font-weight:650;margin-top:3px}
+.w-cal .cal-m,.w-cal .cal-grid{display:none!important}
+.w-wx{
+  border-radius:42px !important;padding:14px 18px 12px !important;
+  display:flex;flex-direction:column;justify-content:space-between
+}
+.w-wx .wx-city{font-size:11px;opacity:.9}
+.w-wx .wx-t{font-size:42px;font-weight:650;line-height:.95}
+.w-wx .wx-i svg{width:46px;height:46px}
+.w-wx .wx-c{font-size:12px}
+.w-wx .wx-hl{font-size:11px}
+.w-wx .wx-hours{margin-top:5px;font-size:10px}
+.w-wx .wx-hours svg{width:13px;height:13px}
+.w-wx .wx-hours small{font-size:9px}
+.w-notes{
+  border-radius:30px !important;padding:0 !important;min-height:130px;
+}
+.w-notes .n-head{padding:10px 12px 5px 14px;font-size:11px}
+.w-notes .n-btn{width:23px;height:23px}
+.w-notes textarea{padding:2px 14px 12px;font-size:12px}
+.w-timer{border-radius:25px !important}
+.w-timer .tm-digits{font-size:27px}
+@media(max-width:700px){
+ .w-clock{width:150px;height:132px}
+ .w-cal{width:88px;height:88px}
+ .w-wx{width:min(260px,calc(100vw - 24px));height:150px}
+ .w-notes{width:min(260px,calc(100vw - 24px));height:130px}
+}
+</style>
 </head>
 <body data-win="desktop">
 
@@ -1783,6 +1831,7 @@ function refreshCXZIcons(root) {
         try { window.lucide.createIcons({ attrs: { 'stroke-width': 2 } }); } catch (e) { try { window.lucide.createIcons(); } catch (_) {} }
     }
 }
+window.refreshCXZIcons = refreshCXZIcons;
 function icon(name) { return '<i data-lucide="' + esc(name) + '"></i>'; }
 function isTyping(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
 
@@ -2788,56 +2837,7 @@ const CXZPlayer = (() => {
         const inject = '<base href="' + baseHref + '"><script>(' + downloadedBannerGuard.toString() + ')(document,true);<\/script>';
         if (/<base\b[^>]*>/i.test(html)) html = html.replace(/<base\b[^>]*>/i, '');
         if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, m => m + inject);
-        return '<head>' + inject + '
-<style id="reference-widget-layout">
-/* Compact, sculpted widget composition inspired by the supplied reference.
-   All surfaces continue to derive their color from the active theme variables. */
-.w-clock{
-  border-radius:38% 22% 36% 24% / 24% 32% 23% 34% !important;
-  padding:13px 10px !important; gap:1px !important;
-  justify-content:center !important; overflow:visible;
-}
-.w-clock .clk-label{font-size:9px;letter-spacing:.2em;margin-bottom:8px}
-.w-clock .clk-time{display:flex;flex-direction:column;align-items:center;gap:0;line-height:.78;font:800 42px/.78 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.07em}
-.w-clock .clk-hour,.w-clock .clk-minute{display:block}
-.w-clock .clk-date{display:none}
-.w-cal{
-  border-radius:50% !important;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:8px !important;text-align:center;gap:0
-}
-.w-cal .date-dow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
-.w-cal .date-day{font-size:34px;font-weight:750;line-height:1.02}
-.w-cal .date-month{font-size:11px;font-weight:650;margin-top:3px}
-.w-cal .cal-m,.w-cal .cal-grid{display:none!important}
-.w-wx{
-  border-radius:42px !important;padding:14px 18px 12px !important;
-  display:flex;flex-direction:column;justify-content:space-between
-}
-.w-wx .wx-city{font-size:11px;opacity:.9}
-.w-wx .wx-t{font-size:42px;font-weight:650;line-height:.95}
-.w-wx .wx-i svg{width:46px;height:46px}
-.w-wx .wx-c{font-size:12px}
-.w-wx .wx-hl{font-size:11px}
-.w-wx .wx-hours{margin-top:5px;font-size:10px}
-.w-wx .wx-hours svg{width:13px;height:13px}
-.w-wx .wx-hours small{font-size:9px}
-.w-notes{
-  border-radius:30px !important;padding:0 !important;min-height:130px;
-}
-.w-notes .n-head{padding:10px 12px 5px 14px;font-size:11px}
-.w-notes .n-btn{width:23px;height:23px}
-.w-notes textarea{padding:2px 14px 12px;font-size:12px}
-.w-timer{border-radius:25px !important}
-.w-timer .tm-digits{font-size:27px}
-@media(max-width:700px){
- .w-clock{width:150px;height:132px}
- .w-cal{width:88px;height:88px}
- .w-wx{width:min(260px,calc(100vw - 24px));height:150px}
- .w-notes{width:min(260px,calc(100vw - 24px));height:130px}
-}
-</style>
-
-</head>' + html;
+        return '<head>' + inject + '</head>' + html;
     }
     async function loadBlobFrame(url, token) {
         try {
