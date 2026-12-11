@@ -242,23 +242,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 :root[data-appearance="light"] .w-clock{background:linear-gradient(145deg,#fff,#e9eef8);color:#182033}
 :root[data-appearance="light"] .w-clock .clk-label,:root[data-appearance="light"] .w-clock .clk-date{color:#65718a}
 
-/* Clock fit fix: keep the complete 12-hour time (including AM/PM) inside the tile. */
-.w-clock{container-type:inline-size;padding:12px;min-width:0}
-.w-clock .clk-time{
-  display:block;
-  max-width:100%;
-  font-size:18px;
-  letter-spacing:-.075em;
-  line-height:1.12;
-  white-space:nowrap;
-  font-variant-numeric:tabular-nums;
-}
-@supports (font-size:1cqw){
-  .w-clock .clk-time{font-size:clamp(16px,12cqw,24px)}
-}
-.w-clock .clk-label,.w-clock .clk-date{max-width:100%;white-space:nowrap}
-
-
 /* calendar */
 .w-cal{padding:14px 14px 10px;display:flex;flex-direction:column}
 .w-cal .cal-m{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ff453a}
@@ -294,37 +277,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .w-notes .n-btn:hover{opacity:1;background:rgba(0,0,0,.08)}
 .w-notes .n-page{width:auto;padding:0 7px;border-radius:8px;font-size:11px;font-weight:600}
 .w-notes textarea{flex:1;border:0;background:transparent;resize:none;padding:2px 14px 12px;outline:none;font-size:13px;line-height:1.45;color:inherit}
-
-/* Reference-inspired dashboard widget styling */
-.w-s{width:164px;height:164px}.w-m{width:344px;height:164px}
-.w-clock{border-radius:34px;clip-path:polygon(0 12%,10% 8%,16% 0,28% 4%,38% 0,50% 5%,62% 0,74% 4%,86% 0,92% 9%,100% 14%,96% 28%,100% 42%,96% 58%,100% 72%,92% 88%,82% 92%,72% 100%,58% 96%,44% 100%,30% 96%,18% 100%,10% 91%,0 84%,4% 68%,0 52%,4% 36%);background:#41472c!important;color:#e8e9d9!important;gap:0;padding:15px 12px}
-.w-clock .clk-label{display:none}
-.w-clock .clk-time{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:800 48px/.88 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.08em;color:#e9eadb;text-shadow:none}
-.w-clock .clk-time span:first-child{color:#c9d987}
-.w-clock .clk-date{display:none}
-.w-cal{width:100px;height:100px;border-radius:50%;padding:12px 8px;background:#11150b!important;color:#e9eadb;display:flex;align-items:center;justify-content:center;text-align:center}
-.w-cal .cal-m{color:#d7dbc4;font-size:11px;letter-spacing:.14em}
-.w-cal .cal-grid{display:flex;flex-direction:column;align-items:center;gap:0;margin:0;font-size:30px;line-height:1;font-weight:700}
-.w-cal .cal-grid .dow,.w-cal .cal-grid .dim,.w-cal .cal-grid span:not(.today){display:none}
-.w-cal .cal-grid .today{background:none;color:#e9eadb;font-size:30px;height:auto;line-height:1.05}
-.w-cal:after{content:attr(data-month);position:absolute;bottom:17px;font-size:11px;font-weight:600;color:#c9cbb8}
-.w-wx{height:150px;border-radius:54px;background:#292b29!important;color:#eeeee6;padding:14px 22px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
-.w-wx.night{background:#292b29!important}
-.w-wx .wx-top{align-items:center}
-.w-wx .wx-city{font-size:11px;color:#d8d9d0;opacity:.8}
-.w-wx .wx-t{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.06em}
-.w-wx .wx-i svg{width:56px;height:56px;stroke-width:1.25}
-.w-wx .wx-c{font-size:12px}.w-wx .wx-hl{font-size:11px}
-.w-wx .wx-hours{margin-top:8px;font-weight:700;color:#dedfd4}
-.w-wx .wx-hours svg{width:15px;height:15px}.w-wx .wx-hours small{font-size:10px;color:#c5c7bb}
-.w-notes{width:270px;height:140px;border-radius:25px;background:rgba(27,30,15,.94)!important;color:#e4e5d9;box-shadow:0 12px 28px rgba(0,0,0,.28)}
-.w-notes .n-head{color:#e2e3d8;padding:9px 12px 4px;font-size:12px}
-.w-notes .n-btn{background:rgba(255,255,255,.07);color:#e4e5d9;opacity:1}
-.w-notes textarea{color:#e4e5d9;padding:5px 14px 12px;font-size:12px}
-.w-notes textarea::placeholder{color:rgba(228,229,217,.48)}
-:root[data-appearance="light"] .w-clock{background:#41472c!important;color:#e8e9d9!important}
-:root[data-appearance="light"] .w-cal{background:#11150b!important;color:#e9eadb!important}
-:root[data-appearance="light"] .w-notes{background:rgba(27,30,15,.94)!important;color:#e4e5d9!important}
 
 /* ---------- Windows ---------- */
 .win{position:fixed;display:flex;flex-direction:column;border-radius:var(--r-win);background:var(--win);color:var(--ink);box-shadow:var(--shadow-win);
@@ -1087,6 +1039,38 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 :root[data-appearance="light"] .w-timer .tm-btns button[data-t="go"]{background:#183b55;color:#fff}
 
 </style>
+<style id="theme-colored-widgets">
+/* Desktop widgets follow the active accent/theme palette. */
+.widget{border:1px solid color-mix(in srgb,var(--accent-color) 32%,rgba(255,255,255,.12));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent-color) 12%,transparent) inset,0 14px 38px rgba(0,0,0,.28)}
+.w-clock{background:linear-gradient(145deg,color-mix(in srgb,var(--accent-color) 38%,#202329),color-mix(in srgb,var(--accent-color) 19%,#101216))!important;color:#fff!important;border-color:color-mix(in srgb,var(--accent-light) 42%,transparent)}
+.w-clock .clk-label,.w-clock .clk-date{color:color-mix(in srgb,#fff 76%,var(--accent-light))!important}
+.w-clock .clk-time{color:#fff;text-shadow:0 0 22px color-mix(in srgb,var(--accent-light) 45%,transparent)}
+.w-cal{background:linear-gradient(145deg,color-mix(in srgb,var(--accent-color) 30%,#202329),color-mix(in srgb,var(--accent-color) 15%,#111318))!important;color:#fff}
+.w-cal .cal-m{color:var(--accent-light)}
+.w-cal .cal-grid .today{background:var(--accent-color);color:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent-light) 35%,transparent)}
+.w-wx,.w-wx.night{background:linear-gradient(135deg,color-mix(in srgb,var(--accent-color) 48%,#20242b),color-mix(in srgb,var(--theme-secondary) 30%,#11151b))!important;color:#fff;border-color:color-mix(in srgb,var(--accent-light) 40%,transparent)}
+.w-wx .wx-city,.w-wx .wx-t,.w-wx .wx-c,.w-wx .wx-i{color:#fff}
+.w-wx .wx-hl,.w-wx .wx-hours{color:rgba(255,255,255,.84)}
+.w-wx input{background:rgba(0,0,0,.2);border:1px solid color-mix(in srgb,var(--accent-light) 30%,transparent)}
+.w-wx button{background:var(--accent-color);color:#fff}
+.w-wx .wx-link{color:var(--accent-light)}
+.w-notes,:root:not([data-appearance="light"]) .w-notes{background:linear-gradient(145deg,color-mix(in srgb,var(--accent-color) 28%,#20231d),color-mix(in srgb,var(--accent-color) 13%,#11150f))!important;color:#f7f7f2;border-color:color-mix(in srgb,var(--accent-light) 32%,transparent)}
+.w-notes .n-head{color:var(--accent-light)!important}
+.w-notes .n-btn{background:color-mix(in srgb,var(--accent-color) 18%,transparent);color:#fff;opacity:1}
+.w-notes .n-btn:hover{background:var(--accent-color)}
+.w-notes textarea::placeholder{color:color-mix(in srgb,#fff 48%,var(--accent-light))}
+.w-timer{background:linear-gradient(145deg,color-mix(in srgb,var(--accent-color) 34%,#202329),color-mix(in srgb,var(--accent-color) 15%,#101216))!important;color:#fff!important;border-color:color-mix(in srgb,var(--accent-light) 42%,transparent)}
+.w-timer .tm-top{color:color-mix(in srgb,#fff 72%,var(--accent-light))}
+.w-timer .tm-digits{color:var(--accent-light);text-shadow:0 0 18px color-mix(in srgb,var(--accent-color) 45%,transparent)}
+.w-timer .tm-set input{background:color-mix(in srgb,var(--accent-color) 12%,rgba(0,0,0,.25));border-color:color-mix(in srgb,var(--accent-light) 30%,transparent);color:#fff}
+.w-timer .tm-set input:focus{border-color:var(--accent-light);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent-color) 28%,transparent)}
+.w-timer .tm-btns button{background:color-mix(in srgb,var(--accent-color) 22%,#222);border-color:color-mix(in srgb,var(--accent-light) 25%,transparent);color:#fff}
+.w-timer .tm-btns button[data-t="go"]{background:var(--accent-color);color:#fff}
+.w-timer .tm-btns button:hover,.w-timer .tm-btns button[data-t="go"]:hover{background:var(--accent-light);color:#101216}
+:root[data-appearance="light"] .w-clock,:root[data-appearance="light"] .w-cal,:root[data-appearance="light"] .w-wx,:root[data-appearance="light"] .w-notes,:root[data-appearance="light"] .w-timer{color:#fff!important}
+:root[data-appearance="light"] .w-clock,:root[data-appearance="light"] .w-cal,:root[data-appearance="light"] .w-wx,:root[data-appearance="light"] .w-notes,:root[data-appearance="light"] .w-timer{filter:saturate(.92)}
+</style>
+
 </head>
 <body data-win="desktop">
 
@@ -2349,15 +2333,15 @@ function changeBackground(type, silent = false) {
 
         // Starfield structures
         const stars = [];
-        const starCount = 115;
+        const starCount = 50;
 
         // Weather and ambient background structures
         const constellationStars = [];
         const rainDrops = [];
         const snowflakes = [];
-        const constellationCount = 92;
+        const constellationCount = 46;
         // Fewer droplets on low-end devices; the shape stays lightweight (one filled path per drop).
-        const rainDropCount = document.body.classList.contains('auto-lite') ? 360 : 680;
+        const rainDropCount = document.body.classList.contains('auto-lite') ? 180 : 320;
         const snowflakeCount = 85;
 
         // Ember structures
@@ -2374,9 +2358,9 @@ function changeBackground(type, silent = false) {
                 stars.push({
                     x: Math.random() * cw,
                     y: Math.random() * ch,
-                    size: Math.random() * 2.4 + 1.1,
+                    size: Math.random() * 2 + 0.8,
                     speed: Math.random() * 0.4 + 0.1,
-                    alpha: Math.random() * 0.42 + 0.48
+                    alpha: Math.random() * 0.8 + 0.2
                 });
             }
 
@@ -2400,7 +2384,7 @@ function changeBackground(type, silent = false) {
                     width: Math.random() * 1.25 + 1.05,
                     speed: Math.random() * 3.8 + 4.2,
                     drift: Math.random() * 0.16 + 0.08,
-                    alpha: Math.random() * 0.20 + 0.76
+                    alpha: Math.random() * 0.28 + 0.58
                 });
             }
 
@@ -2565,7 +2549,7 @@ function changeBackground(type, silent = false) {
                         const dy = a.y - b.y;
                         const distance = Math.sqrt(dx * dx + dy * dy);
                         if (distance < 118) {
-                            ctx.strokeStyle = `rgba(142, 179, 232, ${(1 - distance / 118) * 0.48})`;
+                            ctx.strokeStyle = `rgba(142, 179, 232, ${(1 - distance / 118) * 0.24})`;
                             ctx.lineWidth = 0.7;
                             ctx.beginPath();
                             ctx.moveTo(a.x, a.y);
@@ -4442,22 +4426,23 @@ const NebulaWidgets = (() => {
     const svgNS = 'http://www.w3.org/2000/svg';
     // Digital clock
     const clock = el('div', 'widget w-clock w-s'); clock.setAttribute('aria-label', 'Digital clock');
-    clock.innerHTML = '<div class="clk-label">Local time</div><div class="clk-time"><span>--</span><span>--</span></div><div class="clk-date">Loading date…</div>'; 
+    clock.innerHTML = '<div class="clk-label">Local time</div><div class="clk-time">--:--:--</div><div class="clk-date">Loading date…</div>';
     const clkTime = clock.querySelector('.clk-time'), clkDate = clock.querySelector('.clk-date');
     function tickClock() {
         const n = new Date();
-        const parts = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }).split(':');
-        clkTime.innerHTML = '<span>' + esc(parts[0]) + '</span><span>' + esc(parts[1]) + '</span>'; 
+        clkTime.textContent = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
         clkDate.textContent = n.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
     }
     // Calendar
     const cal = el('div', 'widget w-cal w-s'); cal.setAttribute('aria-label', 'Calendar');
     function renderCal() {
-        const n = new Date();
-        const weekday = n.toLocaleDateString([], { weekday: 'short' }).toUpperCase();
-        const month = n.toLocaleDateString([], { month: 'short' });
-        cal.innerHTML = '<div class="cal-m">' + esc(weekday) + '</div><div class="cal-grid"><span class="today">' + n.getDate() + '</span></div>';
-        cal.dataset.month = month;
+        const n = new Date(), y = n.getFullYear(), mo = n.getMonth();
+        const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+        let h = '<div class="cal-m">' + esc(n.toLocaleDateString([], { month: 'long' })) + '</div><div class="cal-grid">';
+        ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => { h += '<span class="dow">' + d + '</span>'; });
+        for (let i = 0; i < first; i++) h += '<span class="dim">0</span>';
+        for (let d = 1; d <= days; d++) h += '<span' + (d === n.getDate() ? ' class="today"' : '') + '>' + d + '</span>';
+        cal.innerHTML = h + '</div>';
     }
     // Weather (Open-Meteo, no key)
     const wx = el('div', 'widget w-wx w-m'); wx.setAttribute('aria-label', 'Weather');
