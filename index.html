@@ -1039,6 +1039,17 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 :root[data-appearance="light"] .w-timer .tm-btns button{background:#e9edf5;color:#253047;border-color:#dce2ed}
 :root[data-appearance="light"] .w-timer .tm-btns button[data-t="go"]{background:#183b55;color:#fff}
 
+/* Moderation */
+#mod-wall{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(8,8,12,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#f5f5f7;user-select:text}
+#mod-wall .mw-card{max-width:440px}
+#mod-wall h2{margin:0 0 10px;font-size:26px;letter-spacing:-.02em}
+#mod-wall p{margin:0;color:rgba(235,235,245,.72);font-size:15px;white-space:pre-wrap;word-break:break-word}
+#mod-msgs{position:fixed;top:calc(var(--menubar-h) + 10px);left:50%;transform:translateX(-50%);z-index:9400;display:grid;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none}
+.mod-msg{pointer-events:auto;padding:12px 14px;border-radius:12px;background:var(--menu);color:var(--ink);border:.5px solid var(--line-2);border-left:4px solid var(--accent-color);box-shadow:var(--shadow-pop);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);animation:menuIn .2s var(--ease)}
+.mod-msg.warn{border-left-color:#ff9f0a}.mod-msg.urgent{border-left-color:#ff453a}
+.mod-msg b{display:block}.mod-msg p{margin:3px 0 8px;white-space:pre-wrap;word-break:break-word}
+.admin-act{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.admin-act .btn{padding:2px 9px;font-size:11.5px}
+.suggest-reply{margin-top:5px;padding:6px 9px;border-radius:7px;background:var(--fill)}.suggest-reply small{display:block;color:var(--accent-light)}
 </style>
 <style id="theme-colored-widgets">
 /* Desktop widgets follow the active accent/theme palette. */
@@ -1658,6 +1669,39 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
         <div><p class="group-h">Suggestions <span id="admin-sugg-count"></span></p><div id="admin-suggestions" class="group admin-list"></div></div>
         <div><p class="group-h">Errors <span id="admin-err-count"></span></p><div id="admin-errors" class="group admin-list"></div></div>
         <div><p class="group-h">Site stats</p><div id="admin-stats" class="group"></div></div>
+      </div>
+      <p class="group-h" style="margin-top:22px">Moderation <small id="admin-mod-note" style="font-weight:400;color:var(--ink-3)"></small></p>
+      <div class="admin-cols">
+        <div>
+          <p class="group-h">Send a site-wide message</p>
+          <div class="group" style="padding:12px;display:grid;gap:8px">
+            <input class="field" id="admin-m-title" maxlength="80" placeholder="Title (optional)">
+            <textarea class="field" id="admin-m-text" maxlength="600" rows="3" placeholder="Message everyone will see"></textarea>
+            <div style="display:flex;gap:8px"><select class="field" id="admin-m-level"><option value="info">Info</option><option value="warn">Warning</option><option value="urgent">Urgent</option></select>
+            <select class="field" id="admin-m-hours"><option value="1">Expires in 1 hour</option><option value="24" selected>Expires in 1 day</option><option value="168">Expires in 1 week</option><option value="0">Never expires</option></select></div>
+            <button class="btn primary" type="button" data-modact="send-msg">Send to everyone</button>
+          </div>
+          <p class="group-h" style="margin-top:10px">Active messages</p><div id="admin-msgs" class="group admin-list"></div>
+        </div>
+        <div>
+          <p class="group-h">Bans &amp; suggestion blocks <span id="admin-ban-count"></span></p>
+          <div class="group" style="padding:12px;display:grid;gap:8px">
+            <input class="field" id="admin-u-name" maxlength="30" placeholder="Username">
+            <input class="field" id="admin-u-reason" maxlength="200" placeholder="Reason (shown to the user)">
+            <div style="display:flex;gap:8px"><button class="btn" type="button" data-modact="ban-name">Ban</button><button class="btn" type="button" data-modact="block-name">Block suggesting</button></div>
+            <small style="color:var(--ink-3)">You can also ban, block or reply straight from a suggestion.</small>
+          </div>
+          <div id="admin-bans" class="group admin-list" style="margin-top:10px"></div>
+        </div>
+        <div>
+          <p class="group-h">Site controls</p>
+          <div class="group" style="padding:12px;display:grid;gap:8px">
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="admin-f-maint"> Maintenance mode (locks everyone but you out)</label>
+            <input class="field" id="admin-f-text" maxlength="300" placeholder="Maintenance message">
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="admin-f-chat"> Turn chat off for everyone</label>
+            <button class="btn primary" type="button" data-modact="save-flags">Save site controls</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -4376,7 +4420,7 @@ function renderSuggestions() {
     const box = $('suggest-list');
     const list = loadSuggestions().slice(0, 5);
     if (!list.length) { box.innerHTML = '<div class="suggest-item"><span style="color:var(--ink-2)">None yet.</span></div>'; return; }
-    box.innerHTML = list.map(sg => '<div class="suggest-item">' + esc(sg.game) + ' <small>' + (sg.sent ? '(sent)' : '(saved)') + '</small></div>').join('');
+    box.innerHTML = list.map(sg => { const r = window.Mod && Mod.replyFor(sg.ts); return '<div class="suggest-item">' + esc(sg.game) + ' <small>' + (sg.sent ? '(sent)' : '(saved)') + '</small>' + (r ? '<div class="suggest-reply"><small>Reply from the admins</small>' + esc(r.text) + '</div>' : '') + '</div>'; }).join('');
 }
 async function submitSuggestion() {
     const status = msg => { $('suggest-status').textContent = msg; };
@@ -4386,11 +4430,12 @@ async function submitSuggestion() {
     if (!game) return status('Enter a game name first.');
     if (link && !/^https?:\/\/\S+$/i.test(link)) return status('The link must start with http:// or https://');
     const last = Number(lsGet(PRE + 'suggest_last', 0)) || 0;
+    if (window.Mod && Mod.blockedSuggest()) return status('Suggestions are turned off for your account.');
     if (Date.now() - last < SUGGEST_COOLDOWN_MS) return status('Please wait a few seconds before sending another one.');
     const btn = $('suggest-send'); btn.disabled = true; status('Sending…');
     const entry = { game, link, notes, ts: Date.now(), sent: false };
     try {
-        const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'suggestion', game, link, notes, ts: entry.ts, site: location.hostname }) });
+        const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'suggestion', game, link, notes, ts: entry.ts, site: location.hostname, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '' }) });
         entry.sent = res.ok;
     } catch (e) { entry.sent = false; }
     btn.disabled = false;
@@ -5638,7 +5683,7 @@ function renderAdminLive(ccu, totals) {
         + (ccu && ccu.peakAt ? '<div class="admin-tile admin-wide"><small>Peak reached</small><div>' + esc(fmtTime(ccu.peakAt)) + '</div></div>' : '');
 }
 function renderAdminSuggestions(server, local) {
-    const rows = server.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, tag: s.site ? 'from ' + s.site : 'received' }))
+    const rows = server.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, uid: s.uid, user: s.user, tag: (s.user ? s.user + ' · ' : '') + (s.site ? 'from ' + s.site : 'received') }))
         .concat(local.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, tag: s.sent ? 'sent from this device' : 'not sent (this device)' })));
     byId('admin-sugg-count').textContent = '(' + rows.length + ')';
     byId('admin-suggestions').innerHTML = rows.length ? rows.map(s => {
@@ -5646,7 +5691,7 @@ function renderAdminSuggestions(server, local) {
         return '<div class="suggest-item"><strong>' + esc(s.game) + '</strong>'
             + (s.link ? '<div>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(s.link) + '</a>' : esc(s.link)) + '</div>' : '')
             + (s.notes ? '<div>' + esc(s.notes) + '</div>' : '')
-            + '<small>' + esc(fmtTime(s.ts)) + ' · ' + esc(s.tag) + '</small></div>';
+            + '<small>' + esc(fmtTime(s.ts)) + ' · ' + esc(s.tag) + '</small>' + (window.Mod ? Mod.actionsHTML(s) : '') + '</div>';
     }).join('') : '<div class="suggest-item">No suggestions yet.</div>';
 }
 function renderAdminErrors(server, local, serverOk) {
@@ -5664,6 +5709,7 @@ function renderAdminStats(t) {
 }
 async function adminRefresh() {
     setAdminStatus('Loading…');
+    if (window.Mod) Mod.refresh().then(() => Mod.renderAdmin());
     const allSugg = adminReadJSON('cxz_suggestions'), localSugg = allSugg.filter(s => !s.sent), localErrs = adminReadJSON('cxz-errors');
     let data = null, failure = '';
     try { data = await adminFetch({ action: 'list' }); } catch (e) { failure = e.message || 'request failed'; }
@@ -5710,6 +5756,184 @@ function openAdminPanel() {
 window.adminRefresh = adminRefresh;
 window.startAdminLive = startAdminLive;
 window.adminClearErrors = adminClearErrors;
+
+/* =====================================================================
+   Moderation: bans, suggestion blocks, replies, site-wide messages, site controls.
+   Server (Apps Script) is the source of truth; if it can't be reached the
+   admin's changes are kept on this device only.
+   ===================================================================== */
+window.Mod = (() => {
+    const UID = (() => {
+        let v = lsGet('cxz_uid', '');
+        if (!v) { const a = new Uint8Array(10); crypto.getRandomValues(a); v = [...a].map(x => x.toString(16).padStart(2, '0')).join(''); lsSet('cxz_uid', v); }
+        return v;
+    })();
+    const blank = () => ({ bans: [], blocks: [], messages: [], replies: [], flags: {} });
+    let state = Object.assign(blank(), lsJSON('cxz_mod_cache', {}) || {});
+    let online = false, wallKey = '';
+    const uname = () => String((window.NebulaAuth && NebulaAuth.user()) || '').toLowerCase();
+    const isAdmin = () => !!window.__cxzAdminUnlocked;
+    const keyOf = d => d.id || String(d.name || '').trim().toLowerCase();
+    const hit = list => (list || []).some(x => x.id ? x.id === UID : (x.name && uname() && String(x.name).toLowerCase() === uname()));
+    const save = () => lsSet('cxz_mod_cache', JSON.stringify(state));
+
+    // Same rules as the server script, used when the server can't be reached.
+    function applyOp(s, op, d) {
+        s = Object.assign(blank(), JSON.parse(JSON.stringify(s))); const now = Date.now();
+        if (op === 'ban' || op === 'block') {
+            const k = op === 'ban' ? 'bans' : 'blocks', key = keyOf(d); if (!key) return s;
+            s[k] = s[k].filter(x => x.key !== key).concat([{ key, id: d.id || '', name: String(d.name || '').slice(0, 30), reason: String(d.reason || '').slice(0, 200), ts: now }]).slice(-200);
+        } else if (op === 'unban' || op === 'unblock') {
+            const k = op === 'unban' ? 'bans' : 'blocks'; s[k] = s[k].filter(x => x.key !== d.key);
+        } else if (op === 'message') {
+            const hrs = Number(d.hours) || 0;
+            s.messages = s.messages.concat([{ id: 'm' + now, title: String(d.title || '').slice(0, 80), text: String(d.text || '').slice(0, 600), level: ['info', 'warn', 'urgent'].includes(d.level) ? d.level : 'info', ts: now, expires: hrs ? now + hrs * 3600000 : 0 }]).slice(-10);
+        } else if (op === 'delmessage') {
+            s.messages = s.messages.filter(m => m.id !== d.id);
+        } else if (op === 'reply') {
+            s.replies = s.replies.filter(r => !(r.uid === d.uid && String(r.ts) === String(d.ts))).concat([{ uid: String(d.uid || ''), ts: d.ts, game: String(d.game || '').slice(0, 60), text: String(d.text || '').slice(0, 400), rts: now }]).slice(-150);
+        } else if (op === 'flags') {
+            s.flags = { maintenance: !!d.maintenance, maintenanceText: String(d.maintenanceText || '').slice(0, 300), chatOff: !!d.chatOff };
+        }
+        return s;
+    }
+
+    async function refresh() {
+        try {
+            const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'mod', action: 'state', uid: UID, key: isAdmin() ? adminKey : '' }) });
+            const data = await res.json();
+            if (!data || !data.state) throw new Error('no state');
+            state = Object.assign(blank(), data.state); online = true; save();
+        } catch (e) { online = false; }
+        apply();
+    }
+    async function adminOp(op, d) {
+        try {
+            const r = await adminFetch({ action: 'mod', op, data: d });
+            if (!r || !r.state) throw new Error('Server has no moderation support yet');
+            state = Object.assign(blank(), r.state); online = true; save();
+        } catch (e) {
+            state = applyOp(state, op, d); save();
+            showToast('Server unreachable (' + (e.message || 'error') + '). Saved on this device only.', 'Moderation');
+        }
+        apply(); renderAdmin();
+    }
+
+    /* ---------- Enforcement ---------- */
+    const WALLED = ['menubar', 'desktop', 'windows', 'dock-wrap', 'cxz-player', 'cxz-movie-player'];
+    let wallTimer = null;
+    function wall(title, text) {
+        let w = byId('mod-wall');
+        if (!title) {
+            if (w) { w.remove(); if (!document.body.classList.contains('locked')) WALLED.forEach(id => { const e = byId(id); if (e) e.inert = false; }); }
+            clearInterval(wallTimer); wallTimer = null; wallKey = ''; return;
+        }
+        const k = title + '|' + text;
+        if (!w) { w = document.createElement('div'); w.id = 'mod-wall'; w.setAttribute('role', 'alertdialog'); document.body.appendChild(w); }
+        if (k !== wallKey) { w.innerHTML = '<div class="mw-card"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>'; wallKey = k; }
+        const lock = () => WALLED.forEach(id => { const e = byId(id); if (e) e.inert = true; });
+        lock(); if (!wallTimer) wallTimer = setInterval(lock, 2000);
+    }
+    const seenIds = () => lsJSON('cxz_mod_seen', []).filter(x => typeof x === 'string');
+    function showMessages() {
+        let box = byId('mod-msgs');
+        if (!box) { box = document.createElement('div'); box.id = 'mod-msgs'; document.body.appendChild(box); }
+        const seen = seenIds(), now = Date.now();
+        box.querySelectorAll('.mod-msg').forEach(n => { const m = state.messages.find(x => x.id === n.dataset.id); if (!m || (m.expires && m.expires < now)) n.remove(); });
+        state.messages.forEach(m => {
+            if (seen.includes(m.id) || (m.expires && m.expires < now) || box.querySelector('[data-id="' + m.id + '"]')) return;
+            const n = document.createElement('div'); n.className = 'mod-msg ' + m.level; n.dataset.id = m.id;
+            n.innerHTML = '<b>' + esc(m.title || 'Message from the admins') + '</b><p>' + esc(m.text) + '</p>';
+            const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Dismiss';
+            b.onclick = () => { const s = seenIds(); s.push(m.id); lsSet('cxz_mod_seen', JSON.stringify(s.slice(-50))); n.remove(); };
+            n.appendChild(b); box.appendChild(n);
+        });
+    }
+    function notifyReplies() {
+        const seen = seenIds();
+        const fresh = state.replies.filter(r => r.uid === UID && !seen.includes('r' + r.uid + r.ts + '_' + r.rts));
+        if (!fresh.length) return;
+        const first = !lsGet('cxz_mod_replies_init', '');
+        lsSet('cxz_mod_replies_init', '1');
+        const s = seenIds(); fresh.forEach(r => s.push('r' + r.uid + r.ts + '_' + r.rts)); lsSet('cxz_mod_seen', JSON.stringify(s.slice(-50)));
+        if (!first || fresh.length) showToast('The admins replied to your suggestion' + (fresh[0].game ? ' “' + fresh[0].game + '”' : '') + '. Open Suggest a Game to read it.', 'Reply');
+    }
+    function apply() {
+        const f = state.flags || {};
+        if (!isAdmin() && hit(state.bans)) {
+            const b = state.bans.find(x => x.id ? x.id === UID : String(x.name).toLowerCase() === uname());
+            wall('You’ve been banned', (b && b.reason ? b.reason : 'An admin has removed your access to this site.'));
+        } else if (!isAdmin() && f.maintenance) {
+            wall('Down for maintenance', f.maintenanceText || 'We’ll be back shortly. Please check again in a bit.');
+        } else wall('');
+        showMessages(); notifyReplies();
+        if (typeof renderSuggestions === 'function') renderSuggestions();
+    }
+
+    /* ---------- Chat lock (site control) ---------- */
+    function chatBlocked(e) {
+        if (!(state.flags && state.flags.chatOff) || isAdmin()) return false;
+        e.preventDefault(); e.stopImmediatePropagation(); showToast('Chat is turned off by the admins right now.', 'Chat'); return true;
+    }
+    document.addEventListener('submit', e => { if (e.target && e.target.id === 'chat-form') chatBlocked(e); }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'chat-input') chatBlocked(e); }, true);
+
+    /* ---------- Admin UI ---------- */
+    const ago = t => fmtTime(t);
+    function renderAdmin() {
+        if (!byId('admin-msgs')) return;
+        const f = state.flags || {};
+        byId('admin-mod-note').textContent = online ? '· synced with server' : '· server unreachable, changes saved on this device only';
+        byId('admin-msgs').innerHTML = state.messages.length ? state.messages.slice().reverse().map(m =>
+            '<div class="suggest-item"><strong>' + esc(m.title || '(no title)') + '</strong> <small style="display:inline">· ' + esc(m.level) + (m.expires ? ' · until ' + esc(ago(m.expires)) : ' · no expiry') + '</small><div>' + esc(m.text) + '</div>'
+            + '<div class="admin-act"><button class="btn" type="button" data-modact="delmessage" data-id="' + esc(m.id) + '">Remove</button></div></div>').join('') : '<div class="suggest-item">No active messages.</div>';
+        const rows = state.bans.map(x => ['ban', x]).concat(state.blocks.map(x => ['block', x]));
+        byId('admin-ban-count').textContent = '(' + rows.length + ')';
+        byId('admin-bans').innerHTML = rows.length ? rows.map(([k, x]) =>
+            '<div class="suggest-item"><strong>' + esc(x.name || ('device ' + String(x.id).slice(0, 6))) + '</strong> <small style="display:inline">· ' + (k === 'ban' ? 'banned' : 'can’t suggest') + ' · ' + esc(ago(x.ts)) + '</small>'
+            + (x.reason ? '<div>' + esc(x.reason) + '</div>' : '')
+            + '<div class="admin-act"><button class="btn" type="button" data-modact="un' + k + '" data-key="' + esc(x.key) + '">' + (k === 'ban' ? 'Unban' : 'Unblock') + '</button></div></div>').join('') : '<div class="suggest-item">Nobody is banned or blocked.</div>';
+        const m = byId('admin-f-maint'), t = byId('admin-f-text'), c = byId('admin-f-chat');
+        if (document.activeElement !== t) { m.checked = !!f.maintenance; t.value = f.maintenanceText || ''; c.checked = !!f.chatOff; }
+    }
+    function actionsHTML(s) {
+        if (!s.uid && !s.user) return '';
+        const d = ' data-uid="' + esc(s.uid || '') + '" data-user="' + esc(s.user || '') + '" data-ts="' + esc(s.ts) + '" data-game="' + esc(s.game) + '"';
+        const r = state.replies.find(x => s.uid && x.uid === s.uid && String(x.ts) === String(s.ts));
+        return (r ? '<div style="margin-top:4px"><small>Your reply: ' + esc(r.text) + '</small></div>' : '')
+            + '<div class="admin-act">' + (s.uid ? '<button class="btn" type="button" data-modact="reply"' + d + '>' + (r ? 'Edit reply' : 'Reply') + '</button>' : '')
+            + '<button class="btn" type="button" data-modact="sgblock"' + d + '>Block suggesting</button><button class="btn" type="button" data-modact="sgban"' + d + '>Ban</button></div>';
+    }
+    async function reason(title, msg) { const r = await Dialog.prompt(title, msg, { placeholder: 'Reason (shown to the user)', okText: 'Confirm' }); return r; }
+    document.addEventListener('click', async e => {
+        const b = e.target.closest && e.target.closest('[data-modact]'); if (!b || !isAdmin()) return;
+        const a = b.dataset.modact, who = { id: b.dataset.uid || '', name: b.dataset.user || '' };
+        if (a === 'delmessage') adminOp('delmessage', { id: b.dataset.id });
+        else if (a === 'unban' || a === 'unblock') adminOp(a, { key: b.dataset.key });
+        else if (a === 'reply') {
+            const t = await Dialog.prompt('Reply to “' + b.dataset.game + '”', 'The user will see this under their suggestion.', { placeholder: 'Your reply', okText: 'Send reply' });
+            if (t && t.trim()) adminOp('reply', { uid: who.id, ts: Number(b.dataset.ts), game: b.dataset.game, text: t.trim() });
+        } else if (a === 'sgblock') {
+            if (await Dialog.confirm('Block ' + (who.name || 'this user') + ' from suggesting?', 'They can still use the rest of the site.', { okText: 'Block' })) adminOp('block', who);
+        } else if (a === 'sgban') {
+            const r = await reason('Ban ' + (who.name || 'this user') + '?', 'They’ll see a ban screen instead of the site.'); if (r !== null) adminOp('ban', Object.assign({ reason: r }, who));
+        } else if (a === 'send-msg') {
+            const text = byId('admin-m-text').value.trim(); if (!text) return showToast('Write a message first.', 'Broadcast');
+            await adminOp('message', { title: byId('admin-m-title').value.trim(), text, level: byId('admin-m-level').value, hours: byId('admin-m-hours').value });
+            byId('admin-m-title').value = ''; byId('admin-m-text').value = ''; showToast('Message sent to everyone.', 'Broadcast');
+        } else if (a === 'ban-name' || a === 'block-name') {
+            const name = byId('admin-u-name').value.trim(); if (!name) return showToast('Enter a username first.', 'Moderation');
+            await adminOp(a === 'ban-name' ? 'ban' : 'block', { name, reason: byId('admin-u-reason').value.trim() }); byId('admin-u-name').value = ''; byId('admin-u-reason').value = '';
+        } else if (a === 'save-flags') {
+            await adminOp('flags', { maintenance: byId('admin-f-maint').checked, maintenanceText: byId('admin-f-text').value.trim(), chatOff: byId('admin-f-chat').checked }); showToast('Site controls saved.', 'Moderation');
+        }
+    });
+
+    function start() { refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); }
+    return { start, refresh, renderAdmin, actionsHTML, uid: UID, user: uname,
+        blockedSuggest: () => !isAdmin() && (hit(state.blocks) || hit(state.bans)),
+        replyFor: ts => state.replies.find(r => r.uid === UID && String(r.ts) === String(ts)) };
+})();
 
 /* =====================================================================
    Chat: public real-time rooms + friends with end-to-end encrypted
@@ -6345,6 +6569,7 @@ loadMovies();
     if (window.__cxzBlockDone !== false) startLoadingScreen();
 })();
 refreshCXZIcons();
+Mod.start();
 
 </script>
 <script src="cxz-proxy-config.js"></script>
