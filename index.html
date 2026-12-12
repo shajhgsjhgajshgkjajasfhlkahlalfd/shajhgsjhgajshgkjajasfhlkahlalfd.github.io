@@ -4413,7 +4413,7 @@ document.querySelectorAll('[data-filter]').forEach(input => {
 });
 
 /* ---------- Game suggestions ---------- */
-const SUGGESTION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxbQQkP2z35H891sKSR_y0kfqhnirvex4P8FIrk6CNQmpLuYxYvuQAPtEQWrA7LQkqbYw/exec';
+const SUGGESTION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzLm6GTRBkVxamWZvEv6y9brc5yGXFF8-Sr75rq9jg28Ffoo60UPpwFk_UaRiWeZRY5-w/exec';
 const SUGGEST_KEY = PRE + 'suggestions';
 const SUGGEST_COOLDOWN_MS = 30000;
 function loadSuggestions() { return lsJSON(SUGGEST_KEY, []); }
@@ -5684,7 +5684,7 @@ function renderAdminLive(ccu, totals) {
         + (ccu && ccu.peakAt ? '<div class="admin-tile admin-wide"><small>Peak reached</small><div>' + esc(fmtTime(ccu.peakAt)) + '</div></div>' : '');
 }
 function renderAdminSuggestions(server, local) {
-    const rows = server.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, uid: s.uid, user: s.user, tag: (s.user ? s.user + ' · ' : '') + (s.site ? 'from ' + s.site : 'received') }))
+    const rows = server.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, cts: s.cts, uid: s.uid, user: s.user, tag: (s.user ? s.user + ' · ' : '') + (s.site ? 'from ' + s.site : 'received') }))
         .concat(local.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, tag: s.sent ? 'sent from this device' : 'not sent (this device)' })));
     byId('admin-sugg-count').textContent = '(' + rows.length + ')';
     byId('admin-suggestions').innerHTML = rows.length ? rows.map(s => {
@@ -5899,8 +5899,8 @@ window.Mod = (() => {
     }
     function actionsHTML(s) {
         if (!s.uid && !s.user) return '';
-        const d = ' data-uid="' + esc(s.uid || '') + '" data-user="' + esc(s.user || '') + '" data-ts="' + esc(s.ts) + '" data-game="' + esc(s.game) + '"';
-        const r = state.replies.find(x => s.uid && x.uid === s.uid && String(x.ts) === String(s.ts));
+        const d = ' data-uid="' + esc(s.uid || '') + '" data-user="' + esc(s.user || '') + '" data-ts="' + esc(s.cts || s.ts) + '" data-game="' + esc(s.game) + '"';
+        const r = state.replies.find(x => s.uid && x.uid === s.uid && String(x.ts) === String(s.cts || s.ts));
         return (r ? '<div style="margin-top:4px"><small>Your reply: ' + esc(r.text) + '</small></div>' : '')
             + '<div class="admin-act">' + (s.uid ? '<button class="btn" type="button" data-modact="reply"' + d + '>' + (r ? 'Edit reply' : 'Reply') + '</button>' : '')
             + '<button class="btn" type="button" data-modact="sgblock"' + d + '>Block suggesting</button><button class="btn" type="button" data-modact="sgban"' + d + '>Ban</button></div>';
