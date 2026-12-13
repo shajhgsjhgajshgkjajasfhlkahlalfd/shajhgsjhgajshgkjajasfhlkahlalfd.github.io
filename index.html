@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.11.28.12">
+<meta name="cxz-site-version" content="2026.12.12.1">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png">
@@ -1063,6 +1063,11 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 .chat-quick button{border:0;background:var(--fill);border-radius:8px;padding:2px 6px;cursor:pointer;font-size:14px}
 .an-row{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.an-row i{display:block;height:8px;border-radius:4px;background:var(--accent-color);min-width:2px}
 .an-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-new{background:linear-gradient(160deg,#a78bfa,#6d28d9)}
+.icon-btn.on{color:var(--accent-color);background:var(--fill)}
+#mw-appeal{width:100%;margin-top:18px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;resize:none}
+#mw-send{margin-top:8px;padding:8px 18px;border-radius:10px;border:0;background:#fff;color:#111;font-weight:600;cursor:pointer}
+#mw-note{display:block;margin-top:8px;color:rgba(235,235,245,.7)}
 </style>
 <style id="theme-colored-widgets">
 /* Desktop widgets follow the active accent/theme palette. */
@@ -1675,6 +1680,12 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
   </div>
 </section>
 
+<section class="win nosidebar" id="whatsnew" data-app="whatsnew" aria-label="What's New">
+  <div class="win-main">
+    <div class="win-bar" data-drag><div class="wt"><b>What’s New</b><small id="wn-ver"></small></div></div>
+    <div class="win-body" id="wn-body"></div>
+  </div>
+</section>
 <section class="win nosidebar" id="notes" data-app="notes" aria-label="Notes">
   <div class="win-main">
     <div class="win-bar" data-drag><div class="wt"><b>Notes</b><small>Saved on this device</small></div></div>
@@ -1800,6 +1811,8 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
       <div class="traffic"><button class="t-close" onclick="CXZPlayer.close()" aria-label="Close game"><i data-lucide="x"></i></button></div>
       <button class="icon-btn hide-m" onclick="CXZPlayer.openBlank()" title="Open in about:blank" aria-label="Open in about:blank"><i data-lucide="external-link"></i></button>
       <div class="cxz-volume"><i data-lucide="volume-2"></i><input id="cxz-volume-slider" class="range" type="range" min="0" max="100" value="100" aria-label="Game volume"><span id="cxz-volume-text">100%</span></div>
+      <button class="icon-btn" id="rate-up" title="I like this game" aria-label="Thumbs up"><i data-lucide="thumbs-up"></i></button>
+      <button class="icon-btn" id="rate-down" title="I don't like this game" aria-label="Thumbs down"><i data-lucide="thumbs-down"></i></button>
       <div class="cxz-title" id="cxz-game-title">Game</div>
       <button class="icon-btn hide-m" onclick="CXZPlayer.toggleConsole()" title="Console" aria-label="Console"><i data-lucide="terminal"></i></button>
       <button class="icon-btn" onclick="CXZPlayer.reload()" title="Reload" aria-label="Reload"><i data-lucide="rotate-cw"></i></button>
@@ -3431,6 +3444,7 @@ const APPS = {
     suggest:  { name: 'Suggest a Game', icon: 'lightbulb',    tile: 't-suggest',  w: 560,  h: 620 },
     settings: { name: 'System Settings', icon: 'settings',    tile: 't-settings', w: 860,  h: 620 },
     admin:    { name: 'Admin Dashboard', icon: 'shield',      tile: 't-admin',    w: 980,  h: 640 },
+    whatsnew: { name: 'What’s New',    icon: 'sparkles',     tile: 't-new',      w: 460,  h: 460 },
     notes:    { name: 'Notes',          icon: 'sticky-note',  tile: 't-notes',    w: 520,  h: 480 },
     calc:     { name: 'Calculator',     icon: 'calculator',   tile: 't-calc',     w: 320,  h: 480 },
     timer:    { name: 'Timer',          icon: 'timer',        tile: 't-timer',    w: 380,  h: 400 },
@@ -3984,7 +3998,7 @@ window.Popovers = Popovers;
 /* ---------- Desktop icons + context menu ---------- */
 const DeskIcons = (() => {
     const box = byId('desk-icons');
-    const LIST = ['launchpad', 'movies', 'tools', 'apps', 'chat', 'partners', 'suggest', 'notes', 'calc', 'timer', 'settings'];
+    const LIST = ['launchpad', 'movies', 'tools', 'apps', 'chat', 'partners', 'suggest', 'notes', 'calc', 'timer', 'whatsnew', 'settings'];
     function render() {
         box.innerHTML = LIST.map(id => '<button class="desk-icon" type="button" data-app="' + id + '">' + tileHTML(id) + '<span>' + esc(APPS[id].name) + '</span></button>').join('');
         refreshCXZIcons();
@@ -4475,7 +4489,7 @@ document.querySelectorAll('[data-filter]').forEach(input => {
 });
 
 /* ---------- Game suggestions ---------- */
-const SUGGESTION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwmM8PjeGeIRYUrGcS9O2xpZUZIDunwvOpQELIpwHH47hcSaFHJwbV-9TNT-Qa28RWbqw/exec';
+const SUGGESTION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyU1yaYw0ZiOL-jPM6JKodng9Pqon8vNkmwtaowkJsIhJ0RcNKhy649lq6HiUbydtZjJg/exec';
 const SUGGEST_KEY = PRE + 'suggestions';
 const SUGGEST_COOLDOWN_MS = 30000;
 function loadSuggestions() { return lsJSON(SUGGEST_KEY, []); }
@@ -4498,7 +4512,7 @@ async function submitSuggestion() {
     const btn = $('suggest-send'); btn.disabled = true; status('Sending…');
     const entry = { game, link, notes, ts: Date.now(), sent: false };
     try {
-        const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'suggestion', game, link, notes, ts: entry.ts, site: location.hostname, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '' }) });
+        const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'suggestion', game, link, notes, ts: entry.ts, site: location.hostname, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', token: window.Cloud ? Cloud.token() : '' }) });
         entry.sent = res.ok;
     } catch (e) { entry.sent = false; }
     btn.disabled = false;
@@ -4948,7 +4962,7 @@ window.CC = CC;
 
 /* ---------- Update notifier ---------- */
 (() => {
-    const CURRENT_VERSION = '2026.11.28.12';
+    const CURRENT_VERSION = '2026.12.12.1';
     const DISMISS_KEY = 'cxz-update-dismissed-version';
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
@@ -5237,7 +5251,7 @@ const NebulaAuth = (() => {
         byId('auth-pass').placeholder = reset ? 'New password' : login ? 'Enter Password' : 'Password';
         byId('lock-title').textContent = signup ? 'Create your account' : reset ? 'Reset your password' : 'Welcome back';
         byId('lock-title').hidden = login && has;
-        byId('auth-sub').textContent = signup ? 'Accounts are local to this browser. Or skip this and continue as a guest.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
+        byId('auth-sub').textContent = signup ? 'Your account is saved to the cloud so you can sign in on any device. Or skip this and continue as a guest.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
         byId('auth-sub').hidden = login && has;
         byId('auth-submit').textContent = signup ? 'Create Account' : 'Reset Password';
         byId('auth-pass').autocomplete = (signup || reset) ? 'new-password' : 'current-password';
@@ -5300,12 +5314,12 @@ const NebulaAuth = (() => {
             if (pw !== byId('auth-pass2').value) return err("Passwords don't match.");
             busy(true);
             const salt = randomSalt(), rsalt = randomSalt(), code = makeCode();
-            Promise.all([hashPw(pw, salt), hashPw(normCode(code), rsalt)]).then(h => {
+            Cloud.available(name).then(ok => { if (ok === false) throw new Error('taken'); return Promise.all([hashPw(pw, salt), hashPw(normCode(code), rsalt)]); }).then(h => {
                 const a = accounts();
                 a[name] = { salt, hash: h[0], rec: { salt: rsalt, hash: h[1] }, display: window.__setupName || name, created: Date.now(), onboarded: false };
-                save(a);
+                save(a); Cloud.attach(name, pw, a[name].display);
                 showRecovery(code, () => signIn(name, true));
-            }).catch(() => err('Could not create the account in this browser.')).then(() => busy(false));
+            }).catch(e => err(e && e.message === 'taken' ? 'That username is taken. Pick another.' : 'Could not create the account in this browser.')).then(() => busy(false));
         } else if (mode === 'reset') {
             const k = 'reset:' + name, lk = tooMany(k), acct = accts[name], bad = "That username and recovery code don't match, or the account has no recovery code.";
             if (lk) return err(lk);
@@ -5325,12 +5339,20 @@ const NebulaAuth = (() => {
         } else {
             const lk = 'login:' + name, lockMsg = tooMany(lk), acc = accts[name];
             if (lockMsg) return err(lockMsg);
-            if (!acc) { noteFail(lk); return err('No account with that username on this device.'); }
             if (!pw) return err('Enter your password.');
+            if (!acc) {   // not on this device: try the cloud account
+                busy(true);
+                Cloud.restore(name, pw).then(r => {
+                    if (!r) { noteFail(lk); return err('No account with that username, or the password is wrong.'); }
+                    const salt = randomSalt();
+                    return hashPw(pw, salt).then(h => { const a = accounts(); a[name] = { salt, hash: h, display: r.display || name, created: Date.now(), onboarded: true }; save(a); delete fails[lk]; signIn(name, false); });
+                }).catch(() => err('Could not sign in. Check your connection.')).then(() => busy(false));
+                return;
+            }
             busy(true);
             hashPw(pw, acc.salt, acc.hash.slice(0, 2)).then(h => {
                 if (h !== acc.hash) { noteFail(lk); byId('auth-pass').value = ''; return err('Incorrect password.'); }
-                delete fails[lk]; signIn(name, false);
+                delete fails[lk]; Cloud.attach(name, pw, acc.display); signIn(name, false);
             }).catch(() => err('Could not check the password in this browser.')).then(() => busy(false));
         }
     });
@@ -5383,7 +5405,7 @@ const NebulaAuth = (() => {
         Launchpad.close(true);
         OS.closeAll();
         localStorage.removeItem(SES); sessionStorage.removeItem(SES);
-        user = null; enter(); showToast('Logged out. Sign in any time to use GN-Math and Movies.');
+        Cloud.logout(); user = null; enter(); showToast('Logged out. Sign in any time to use GN-Math and Movies.');
     }
 
     /* ---------- Onboarding for older accounts ---------- */
@@ -5885,7 +5907,7 @@ window.Mod = (() => {
     /* ---------- Enforcement ---------- */
     const WALLED = ['menubar', 'desktop', 'windows', 'dock-wrap', 'cxz-player', 'cxz-movie-player'];
     let wallTimer = null;
-    function wall(title, text) {
+    function wall(title, text, appeal) {
         let w = byId('mod-wall');
         if (!title) {
             if (w) { w.remove(); if (!document.body.classList.contains('locked')) WALLED.forEach(id => { const e = byId(id); if (e) e.inert = false; }); }
@@ -5893,7 +5915,7 @@ window.Mod = (() => {
         }
         const k = title + '|' + text;
         if (!w) { w = document.createElement('div'); w.id = 'mod-wall'; w.setAttribute('role', 'alertdialog'); document.body.appendChild(w); }
-        if (k !== wallKey) { w.innerHTML = '<div class="mw-card"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>'; wallKey = k; }
+        if (k !== wallKey) { w.innerHTML = '<div class="mw-card"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + (appeal ? '<textarea id="mw-appeal" maxlength="400" rows="3" placeholder="Think this was a mistake? Tell the admins why."></textarea><button id="mw-send" type="button">Send appeal</button><small id="mw-note"></small>' : '') + '</div>'; wallKey = k; }
         const lock = () => WALLED.forEach(id => { const e = byId(id); if (e) e.inert = true; });
         lock(); if (!wallTimer) wallTimer = setInterval(lock, 2000);
     }
@@ -5925,7 +5947,7 @@ window.Mod = (() => {
         const f = state.flags || {};
         if (!isAdmin() && hit(state.bans)) {
             const b = state.bans.find(x => x.id ? x.id === UID : String(x.name).toLowerCase() === uname());
-            wall('You’ve been banned', (b && b.reason ? b.reason : 'An admin has removed your access to this site.'));
+            wall('You’ve been banned', (b && b.reason ? b.reason : 'An admin has removed your access to this site.'), true);
         } else if (!isAdmin() && f.maintenance) {
             wall('Down for maintenance', f.maintenanceText || 'We’ll be back shortly. Please check again in a bit.');
         } else wall('');
@@ -5946,8 +5968,8 @@ window.Mod = (() => {
     async function loadLogs() {
         if (!isAdmin() || !online || !byId('admin-reports')) return;
         try {
-            const [r, a, an] = await Promise.all([adminFetch({ action: 'reports' }), adminFetch({ action: 'audit' }), adminFetch({ action: 'analytics' })]);
-            renderAnalytics(an);
+            const [r, a, an, rt] = await Promise.all([adminFetch({ action: 'reports' }), adminFetch({ action: 'audit' }), adminFetch({ action: 'analytics' }), adminFetch({ action: 'ratings' })]);
+            renderAnalytics(an); renderRatings(rt);
             byId('admin-reports').innerHTML = (r.rows || []).length ? r.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.kind) + '</strong> <small style="display:inline">· ' + esc(x.user || 'guest') + ' · ' + esc(ago(x.ts)) + '</small><div>' + esc(x.text) + '</div></div>').join('') : '<div class="suggest-item">No reports.</div>';
             byId('admin-audit').innerHTML = (a.rows || []).length ? a.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.action) + '</strong> <small style="display:inline">· ' + esc(ago(x.ts)) + '</small><div>' + esc(x.details) + '</div></div>').join('') : '<div class="suggest-item">Nothing logged yet.</div>';
         } catch (e) {}
@@ -5962,6 +5984,10 @@ window.Mod = (() => {
             + '<p class="group-h" style="margin:10px 0 4px">Top apps</p>' + top(n.topApps, 6)
             + '<p class="group-h" style="margin:10px 0 4px">Activity per day</p>' + n.days.map(d => bar(d.d, d.games + d.apps, dm)).join('')
             + '<p class="group-h" style="margin:10px 0 4px">Busiest hour</p><div>' + (n.games + n.apps ? (peak % 12 || 12) + (peak < 12 ? ' AM' : ' PM') : 'n/a') + '</div>';
+    }
+    function renderRatings(rt) {
+        const box = byId('admin-analytics'); if (!box || !rt || !rt.rows) return;
+        box.insertAdjacentHTML('beforeend', '<p class="group-h" style="margin:10px 0 4px">Game ratings (👍 / 👎)</p>' + (rt.rows.length ? rt.rows.slice(0, 10).map(x => '<div class="an-row"><span title="' + esc(x.game) + '">' + esc(x.game) + '</span><span>👍 ' + x.up + '</span><span>👎 ' + x.down + '</span></div>').join('') : '<small>No ratings yet.</small>'));
     }
     async function checkLinks() {
         const btn = byId('lc-btn'), st = byId('lc-status'), out = byId('lc-results');
@@ -6110,7 +6136,7 @@ window.Mod = (() => {
         if (Date.now() - lastReport < 30000) { st.textContent = 'Please wait a bit before sending another report.'; return; }
         lastReport = Date.now(); st.textContent = 'Sending…';
         try {
-            await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: byId('report-kind').value, text, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', site: location.hostname }) });
+            await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: byId('report-kind').value, text, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', site: location.hostname, token: window.Cloud ? Cloud.token() : '' }) });
             byId('report-text').value = ''; st.textContent = 'Thanks, the admins will take a look.';
         } catch (e) { st.textContent = 'Couldn’t send. Check your connection and try again.'; lastReport = 0; }
     });
@@ -6127,6 +6153,108 @@ window.Track = (() => {
     setInterval(flush, 60000);
     addEventListener('pagehide', flush);
     return (k, n) => { if (window.__cxzAdminUnlocked) return; q.push({ k, n: String(n).slice(0, 60), t: Date.now() }); if (q.length >= 20) flush(); };
+})();
+
+/* =====================================================================
+   Cloud accounts (unique usernames, sign in on any device, synced favorites/recents/notes),
+   game ratings, ban appeals and the What's New window.
+   ===================================================================== */
+window.Cloud = (() => {
+    const K = 'cxz_cloud', enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    let tok = lsJSON(K, {}) || {};
+    const store = t => { tok = t; lsSet(K, JSON.stringify(t)); };
+    async function cred(name, pw) {   // passwords never leave the browser: only a slow salted hash does
+        if (!(window.crypto && crypto.subtle)) return '';
+        const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+        return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('cxz-cloud:' + name), iterations: 150000, hash: 'SHA-256' }, k, 256));
+    }
+    async function call(op, d) { const r = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'acct', op }, d)) }); return r.json(); }
+    function merge(d) {
+        try {
+            ['cxz_favorites', 'cxz_recent'].forEach(k => {
+                const loc = lsJSON(k, []).filter(x => typeof x === 'string'), rem = (d[k] || []).filter(x => typeof x === 'string');
+                lsSet(k, JSON.stringify([...new Set([...loc, ...rem])].slice(0, k === 'cxz_recent' ? 20 : 500)));
+            });
+            const ln = lsJSON('nebula_notes', null);
+            if (Array.isArray(d.nebula_notes) && d.nebula_notes.some(x => x) && (!Array.isArray(ln) || ln.every(x => !x))) lsSet('nebula_notes', JSON.stringify(d.nebula_notes));
+            if (typeof updateGameCounts === 'function') updateGameCounts();
+        } catch (e) {}
+    }
+    async function push() {
+        if (!tok.token || !window.NebulaAuth || NebulaAuth.user() !== tok.name) return;
+        const data = { cxz_favorites: lsJSON('cxz_favorites', []), cxz_recent: lsJSON('cxz_recent', []), nebula_notes: lsJSON('nebula_notes', []) };
+        if (JSON.stringify(data).length > 40000) delete data.nebula_notes;
+        try { const r = await call('sync', { name: tok.name, token: tok.token, data }); if (r.error === 'auth') store({}); } catch (e) {}
+    }
+    setInterval(push, 180000);
+    return {
+        token: () => tok.token || '',
+        async available(name) { try { const r = await call('check', { name }); return !r.taken; } catch (e) { return null; } },   // null = server unreachable
+        async attach(name, pw, display) {   // after a local sign-in: sign in to the cloud account, creating it the first time
+            try {
+                const c = await cred(name, pw); if (!c) return;
+                let r = await call('login', { name, cred: c });
+                if (r.error === 'noaccount') r = await call('register', { name, cred: c, display });
+                if (r.token) { store({ name, token: r.token }); if (r.data) merge(r.data); push(); }
+                else if (r.error === 'badpw' || r.error === 'taken') showToast('That username is already registered with a different password, so your progress won’t sync. Sign in with the original password or use another name.', 'Account');
+                else if (r.error === 'locked') showToast('Too many failed cloud sign-ins. Try again in a few minutes.', 'Account');
+            } catch (e) {}
+        },
+        async restore(name, pw) {   // signing in on a new device
+            try {
+                const c = await cred(name, pw); if (!c) return null;
+                const r = await call('login', { name, cred: c });
+                if (!r.token) return null;
+                store({ name, token: r.token }); if (r.data) merge(r.data); return { display: r.display };
+            } catch (e) { return null; }
+        },
+        logout() { push(); store({}); }
+    };
+})();
+
+// Game ratings (one vote per account, or per device for guests)
+(() => {
+    const RK = 'cxz_ratings', title = () => (byId('cxz-game-title').textContent || '').trim();
+    const mine = () => (lsJSON(RK, {}) || {})[title()] || 0;
+    const paint = () => { byId('rate-up').classList.toggle('on', mine() === 1); byId('rate-down').classList.toggle('on', mine() === -1); };
+    function rate(v) {
+        const t = title(); if (!t || t === 'Game') return;
+        const all = lsJSON(RK, {}) || {}, nv = all[t] === v ? 0 : v; all[t] = nv; lsSet(RK, JSON.stringify(all)); paint();
+        try { fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'rate', game: t, v: nv, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', token: Cloud.token() }) }).catch(() => {}); } catch (e) {}
+        showToast(nv ? 'Thanks for rating ' + t + '!' : 'Rating removed.', 'Ratings');
+    }
+    byId('rate-up').addEventListener('click', () => rate(1));
+    byId('rate-down').addEventListener('click', () => rate(-1));
+    new MutationObserver(paint).observe(byId('cxz-game-title'), { childList: true, characterData: true, subtree: true });
+})();
+
+// Ban appeals (the form is part of the ban screen)
+document.addEventListener('click', async e => {
+    if (!e.target || e.target.id !== 'mw-send') return;
+    const ta = byId('mw-appeal'), note = byId('mw-note'), text = ta.value.trim();
+    if (!text) { note.textContent = 'Write a short message first.'; return; }
+    if (Date.now() - Number(lsGet('cxz_appeal_at', '0')) < 600000) { note.textContent = 'You already sent an appeal. Please wait a while before sending another.'; return; }
+    try {
+        await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: 'Ban appeal', text, uid: Mod.uid, user: Mod.user(), site: location.hostname, token: Cloud.token() }) });
+        lsSet('cxz_appeal_at', String(Date.now())); ta.value = ''; note.textContent = 'Appeal sent. The admins will review it.';
+    } catch (err) { note.textContent = 'Couldn’t send. Check your connection and try again.'; }
+});
+
+// What's New (+ version): shown once after each update
+(() => {
+    const VER = '2026.12.12.1';
+    const LOG = [{ v: VER, d: 'December 12, 2026', items: [
+        'Real accounts: usernames are now unique, and you can sign in on any device. Favorites, recent games and notes follow you.',
+        'Rate games with 👍 / 👎 from the game window’s top bar.',
+        'Banned? You can now send the admins an appeal from the ban screen.',
+        'New Notes, Calculator and Timer apps in the dock (they replace the desktop widgets).',
+        'Emoji reactions in chat: hover (or tap) a message.',
+        'Report a problem from the Suggest a Game window.',
+        'Site-wide messages and maintenance notices from the admins.'] }];
+    byId('wn-ver').textContent = 'Version ' + VER;
+    byId('wn-body').innerHTML = LOG.map(r => '<p class="group-h">' + esc(r.d) + ' · ' + esc(r.v) + '</p><div class="group" style="padding:12px 16px"><ul style="margin:0;padding-left:18px;display:grid;gap:6px">' + r.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div>').join('');
+    const prev = lsGet('cxz_seen_ver', ''); lsSet('cxz_seen_ver', VER);
+    if (prev && prev !== VER) setTimeout(() => { if (document.body.classList.contains('locked')) showToast('Classroom-X-Zone was updated. Open What’s New to see what changed.', 'Updated'); else OS.open('whatsnew'); }, 2500);
 })();
 
 /* =====================================================================
