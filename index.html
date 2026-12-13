@@ -1771,6 +1771,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
       <div class="admin-cols" style="margin-top:14px">
         <div><p class="group-h">User reports</p><div id="admin-reports" class="group admin-list"></div></div>
         <div><p class="group-h">Audit log</p><div id="admin-audit" class="group admin-list"></div></div>
+        <div><p class="group-h">Admin notes (private)</p><div class="group" style="padding:12px;display:grid;gap:8px"><input class="field" id="admin-n-name" maxlength="30" placeholder="Username"><input class="field" id="admin-n-text" maxlength="300" placeholder="Note"><button class="btn" type="button" data-modact="note-save">Save note</button></div><div id="admin-notes" class="group admin-list" style="margin-top:10px"></div></div>
       </div>
     </div>
   </div>
@@ -4963,7 +4964,9 @@ window.CC = CC;
 /* ---------- Update notifier ---------- */
 (() => {
     const CURRENT_VERSION = '2026.12.12.2';
-    const DISMISS_KEY = 'cxz-update-dismissed-version';
+    const DISMISS_KEY = 'cxz-update-dismissed-version', APPLIED_KEY = 'cxz-update-applied-version';
+    // Only versions that are actually NEWER count (a stale cache or older deploy must never trigger the button).
+    const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
     const pop = el('section', 'popover'); pop.id = 'cxz-update-popover'; pop.hidden = true; pop.setAttribute('role', 'dialog');
@@ -4971,7 +4974,7 @@ window.CC = CC;
     document.body.appendChild(pop);
     btn.addEventListener('click', () => Popovers.toggle(pop, btn));
     pop.querySelector('#cxz-update-later').addEventListener('click', () => { lsSet(DISMISS_KEY, latest); Popovers.close(); btn.classList.remove('available'); });
-    pop.querySelector('#cxz-update-now').addEventListener('click', () => { const t = new URL(location.href); t.searchParams.set('cxz_refresh', Date.now().toString()); location.replace(t.href); });
+    pop.querySelector('#cxz-update-now').addEventListener('click', () => { lsSet(APPLIED_KEY, latest); lsSet(DISMISS_KEY, latest); btn.classList.remove('available'); Popovers.close(); const t = new URL(location.href); t.searchParams.set('cxz_refresh', Date.now().toString()); location.replace(t.href); });
     async function check() {
         if (busy || document.visibilityState === 'hidden' || !/^https?:$/.test(location.protocol)) return;
         busy = true;
@@ -4982,7 +4985,7 @@ window.CC = CC;
             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
             const meta = doc.querySelector('meta[name="cxz-site-version"]');
             const remote = meta && meta.content ? meta.content.trim() : '';
-            if (!remote || remote === CURRENT_VERSION || lsGet(DISMISS_KEY, '') === remote) return;
+            if (!remote || !newer(remote, CURRENT_VERSION) || lsGet(DISMISS_KEY, '') === remote || lsGet(APPLIED_KEY, '') === remote) { btn.classList.remove('available'); return; }
             latest = remote;
             btn.classList.add('available');
             btn.title = 'New version ' + remote + ' available';
@@ -5457,6 +5460,7 @@ const NebulaAuth = (() => {
             return hashPw(n, salt).then(h => {
                 const all = accounts(); if (!all[user]) return;
                 all[user].salt = salt; all[user].hash = h; save(all);
+                Cloud.changePw(user, byId('acct-cur').value, n);
                 ['acct-cur', 'acct-new', 'acct-new2'].forEach(id => { byId(id).value = ''; });
                 amsg('Password changed.', true);
             });
@@ -5475,6 +5479,7 @@ const NebulaAuth = (() => {
     byId('acct-delete').addEventListener('click', () => {
         if (!byId('acct-del-ack').checked) return amsg('Tick the box to confirm you want to delete this account.');
         verifyCurrent().then(() => {
+            Cloud.remove(user, byId('acct-cur').value);
             const all = accounts(); delete all[user]; save(all);
             localStorage.removeItem(SES); sessionStorage.removeItem(SES); user = null;
             acctEl.hidden = true;
@@ -5853,7 +5858,7 @@ window.Mod = (() => {
         if (!v) { const a = new Uint8Array(10); crypto.getRandomValues(a); v = [...a].map(x => x.toString(16).padStart(2, '0')).join(''); lsSet('cxz_uid', v); }
         return v;
     })();
-    const blank = () => ({ bans: [], blocks: [], messages: [], replies: [], flags: {} });
+    const blank = () => ({ bans: [], blocks: [], messages: [], replies: [], flags: {}, notes: [] });
     let state = Object.assign(blank(), lsJSON('cxz_mod_cache', {}) || {});
     let online = false, wallKey = '';
     const uname = () => String((window.NebulaAuth && NebulaAuth.user()) || '').toLowerCase();
@@ -5877,6 +5882,11 @@ window.Mod = (() => {
             s.messages = s.messages.filter(m => m.id !== d.id);
         } else if (op === 'reply') {
             s.replies = s.replies.filter(r => !(r.uid === d.uid && String(r.ts) === String(d.ts))).concat([{ uid: String(d.uid || ''), ts: d.ts, game: String(d.game || '').slice(0, 60), text: String(d.text || '').slice(0, 400), rts: now }]).slice(-150);
+        } else if (op === 'note') {
+            const key = keyOf(d); if (!key) return s;
+            s.notes = (s.notes || []).filter(x => x.key !== key).concat(String(d.text || '').trim() ? [{ key, id: d.id || '', name: String(d.name || '').slice(0, 30), text: String(d.text).slice(0, 300), ts: now }] : []).slice(-300);
+        } else if (op === 'delnote') {
+            s.notes = (s.notes || []).filter(x => x.key !== d.key);
         } else if (op === 'flags') {
             s.flags = { maintenance: !!d.maintenance, maintenanceText: String(d.maintenanceText || '').slice(0, 300), chatOff: !!d.chatOff };
         }
@@ -5965,12 +5975,13 @@ window.Mod = (() => {
 
     /* ---------- Admin UI ---------- */
     const ago = t => fmtTime(t);
+    const noteFor = (uid, user) => { const k = uid || String(user || '').toLowerCase(); const n = (state.notes || []).find(x => x.key === k); return n ? n.text : ''; };
     async function loadLogs() {
         if (!isAdmin() || !online || !byId('admin-reports')) return;
         try {
             const [r, a, an, rt] = await Promise.all([adminFetch({ action: 'reports' }), adminFetch({ action: 'audit' }), adminFetch({ action: 'analytics' }), adminFetch({ action: 'ratings' })]);
             renderAnalytics(an); renderRatings(rt);
-            byId('admin-reports').innerHTML = (r.rows || []).length ? r.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.kind) + '</strong> <small style="display:inline">· ' + esc(x.user || 'guest') + ' · ' + esc(ago(x.ts)) + '</small><div>' + esc(x.text) + '</div></div>').join('') : '<div class="suggest-item">No reports.</div>';
+            byId('admin-reports').innerHTML = (r.rows || []).length ? r.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.kind) + '</strong> <small style="display:inline">· ' + esc(x.user || 'guest') + ' · ' + esc(ago(x.ts)) + '</small><div>' + esc(x.text) + '</div>' + (noteFor(x.uid, x.user) ? '<div><small>📝 ' + esc(noteFor(x.uid, x.user)) + '</small></div>' : '') + '</div>').join('') : '<div class="suggest-item">No reports.</div>';
             byId('admin-audit').innerHTML = (a.rows || []).length ? a.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.action) + '</strong> <small style="display:inline">· ' + esc(ago(x.ts)) + '</small><div>' + esc(x.details) + '</div></div>').join('') : '<div class="suggest-item">Nothing logged yet.</div>';
         } catch (e) {}
     }
@@ -6009,6 +6020,8 @@ window.Mod = (() => {
     function renderAdmin() {
         if (!byId('admin-msgs')) return;
         loadLogs();
+        const nb = byId('admin-notes');
+        if (nb) nb.innerHTML = (state.notes || []).length ? state.notes.slice().reverse().map(n => '<div class="suggest-item"><strong>' + esc(n.name || ('device ' + String(n.id).slice(0, 6))) + '</strong> <small style="display:inline">· ' + esc(ago(n.ts)) + '</small><div>' + esc(n.text) + '</div><div class="admin-act"><button class="btn" type="button" data-modact="note-del" data-key="' + esc(n.key) + '">Remove</button></div></div>').join('') : '<div class="suggest-item">No notes yet.</div>';
         const f = state.flags || {};
         byId('admin-mod-note').textContent = online ? '· synced with server' : '· server unreachable, changes saved on this device only';
         byId('admin-msgs').innerHTML = state.messages.length ? state.messages.slice().reverse().map(m =>
@@ -6027,9 +6040,10 @@ window.Mod = (() => {
         if (!s.uid && !s.user) return '';
         const d = ' data-uid="' + esc(s.uid || '') + '" data-user="' + esc(s.user || '') + '" data-ts="' + esc(s.cts || s.ts) + '" data-game="' + esc(s.game) + '"';
         const r = state.replies.find(x => s.uid && x.uid === s.uid && String(x.ts) === String(s.cts || s.ts));
-        return (r ? '<div style="margin-top:4px"><small>Your reply: ' + esc(r.text) + '</small></div>' : '')
+        const nt = noteFor(s.uid, s.user);
+        return (nt ? '<div style="margin-top:4px"><small>📝 ' + esc(nt) + '</small></div>' : '') + (r ? '<div style="margin-top:4px"><small>Your reply: ' + esc(r.text) + '</small></div>' : '')
             + '<div class="admin-act">' + (s.uid ? '<button class="btn" type="button" data-modact="reply"' + d + '>' + (r ? 'Edit reply' : 'Reply') + '</button>' : '')
-            + '<button class="btn" type="button" data-modact="sgblock"' + d + '>Block suggesting</button><button class="btn" type="button" data-modact="sgban"' + d + '>Ban</button></div>';
+            + '<button class="btn" type="button" data-modact="sgblock"' + d + '>Block suggesting</button><button class="btn" type="button" data-modact="sgban"' + d + '>Ban</button><button class="btn" type="button" data-modact="note"' + d + '>Note</button></div>';
     }
     async function reason(title, msg) { const r = await Dialog.prompt(title, msg, { placeholder: 'Reason (shown to the user)', okText: 'Confirm' }); return r; }
     document.addEventListener('click', async e => {
@@ -6059,6 +6073,13 @@ window.Mod = (() => {
         } else if (a === 'ban-name' || a === 'block-name') {
             const name = byId('admin-u-name').value.trim(); if (!name) return showToast('Enter a username first.', 'Moderation');
             await adminOp(a === 'ban-name' ? 'ban' : 'block', { name, reason: byId('admin-u-reason').value.trim() }); byId('admin-u-name').value = ''; byId('admin-u-reason').value = '';
+        } else if (a === 'note') {
+            const t = await Dialog.prompt('Note about ' + (who.name || 'this user'), 'Only admins can see this. Leave empty to remove the note.', { placeholder: 'e.g. warned twice on Dec 12', okText: 'Save' });
+            if (t !== null) adminOp('note', { id: who.id, name: who.name, text: t.trim() });
+        } else if (a === 'note-save') {
+            const name = byId('admin-n-name').value.trim(), text = byId('admin-n-text').value.trim(); if (!name || !text) return showToast('Enter a username and a note.', 'Moderation');
+            await adminOp('note', { name, text }); byId('admin-n-name').value = ''; byId('admin-n-text').value = '';
+        } else if (a === 'note-del') { adminOp('delnote', { key: b.dataset.key });
         } else if (a === 'check-links') { checkLinks();
         } else if (a === 'an-refresh') { loadLogs();
         } else if (a === 'save-flags') {
@@ -6216,7 +6237,16 @@ window.Cloud = (() => {
                 store({ name, token: r.token }); if (r.data) merge(r.data); return { display: r.display };
             } catch (e) { return null; }
         },
-        logout() { push(); store({}); }
+        logout() { push(); store({}); },
+        async changePw(name, oldPw, newPw) {
+            try {
+                const [o, n] = await Promise.all([cred(name, oldPw), cred(name, newPw)]); if (!o || !n) return;
+                const r = await call('changepw', { name, cred: o, newcred: n });
+                if (r.token) store({ name, token: r.token });
+                else if (r.error === 'badpw') showToast('Password changed on this device, but the cloud account still has the old one.', 'Account');
+            } catch (e) {}
+        },
+        async remove(name, pw) { try { const c = await cred(name, pw); if (!c) return; await call('delete', { name, cred: c }); store({}); } catch (e) {} }
     };
 })();
 
@@ -6250,8 +6280,9 @@ document.addEventListener('click', async e => {
 
 // What's New (+ version): shown once after each update
 (() => {
-    const VER = '2026.12.12.1';
+    const VER = '2026.12.12.2';
     const LOG = [{ v: VER, d: 'December 12, 2026', items: [
+        'Chat reports: use ⚑ on any message to flag it to the admins. Changing your password or deleting your account now updates your cloud account too.',
         'Real accounts: usernames are now unique, and you can sign in on any device. Favorites, recent games and notes follow you.',
         'Rate games with 👍 / 👎 from the game window’s top bar.',
         'Banned? You can now send the admins an appeal from the ban screen.',
@@ -6429,9 +6460,23 @@ const Chat = (() => {
     function reactHTML(id, tally) {
         const t = tally[id] || {}, mine = me().u; let h = '<div class="chat-reacts">';
         for (const e in t) if (t[e].size) h += '<button type="button" class="chat-chip' + (t[e].has(mine) ? ' on' : '') + '" data-react="' + esc(e) + '" data-mid="' + esc(id) + '">' + esc(e) + ' ' + t[e].size + '</button>';
-        return h + '</div><div class="chat-quick">' + EMOJIS.map(e => '<button type="button" data-react="' + e + '" data-mid="' + esc(id) + '" aria-label="React ' + e + '">' + e + '</button>').join('') + '</div>';
+        return h + '</div><div class="chat-quick">' + EMOJIS.map(e => '<button type="button" data-react="' + e + '" data-mid="' + esc(id) + '" aria-label="React ' + e + '">' + e + '</button>').join('') + '<button type="button" data-report="' + esc(id) + '" title="Report this message" aria-label="Report message">⚑</button></div>';
     }
-    log.addEventListener('click', e => {
+    let lastChatReport = 0;
+    log.addEventListener('click', async e => {
+        const rp = e.target.closest('[data-report]');
+        if (rp) {
+            const m = (msgs[room] || []).find(x => x.id === rp.dataset.report); if (!m) return;
+            if (m.u === me().u) { showToast('You can’t report your own message.', 'Chat'); return; }
+            if (Date.now() - lastChatReport < 15000) { showToast('Please wait a moment before sending another report.', 'Chat'); return; }
+            if (!(await Dialog.confirm('Report this message?', 'It will be sent to the admins with the sender’s name.', { okText: 'Report' }))) return;
+            lastChatReport = Date.now();
+            try {
+                await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: 'Chat message', text: ('Room ' + room + ' · ' + m.n + ' (' + m.u + '): ' + m.t).slice(0, 400), uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', site: location.hostname, token: window.Cloud ? Cloud.token() : '' }) });
+                showToast('Thanks, the admins will take a look.', 'Report');
+            } catch (err) { showToast('Couldn’t send the report. Try again.', 'Report'); lastChatReport = 0; }
+            return;
+        }
         const b = e.target.closest('[data-react]');
         if (b) { if (window.Mod && Mod.chatOff()) { showToast('Chat is turned off by the admins right now.', 'Chat'); return; } send(RX + b.dataset.mid + ':' + b.dataset.react); return; }
         const bub = e.target.closest('.chat-bubble');
