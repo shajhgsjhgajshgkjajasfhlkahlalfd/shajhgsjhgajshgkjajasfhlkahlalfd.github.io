@@ -1051,6 +1051,18 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 .mod-msg b{display:block}.mod-msg p{margin:3px 0 8px;white-space:pre-wrap;word-break:break-word}
 .admin-act{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.admin-act .btn{padding:2px 9px;font-size:11.5px}
 .suggest-reply{margin-top:5px;padding:6px 9px;border-radius:7px;background:var(--fill)}.suggest-reply small{display:block;color:var(--accent-light)}
+.t-notes{background:linear-gradient(160deg,#fde68a,#f59e0b)}.t-notes svg{color:#78350f;filter:none}
+.t-calc{background:linear-gradient(160deg,#4b5563,#111827)}.t-timer{background:linear-gradient(160deg,#fb923c,#dc2626)}
+.calc-disp{font:600 40px/1.2 ui-monospace,Menlo,monospace;text-align:right;padding:12px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calc-grid button{padding:14px 0;font-size:18px;border-radius:12px;border:0;cursor:pointer;color:var(--ink);background:var(--fill)}
+.calc-grid button.op{background:var(--accent-color);color:#fff}.calc-grid button:active{filter:brightness(1.3)}
+#timer.done #tm-digits{color:#ff453a}
+.chat-reacts{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.chat-reacts:empty{display:none}
+.chat-chip{border:0;cursor:pointer;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--fill);color:var(--ink)}.chat-chip.on{background:color-mix(in srgb,var(--accent-color) 40%,transparent);outline:1px solid var(--accent-color)}
+.chat-quick{display:none;gap:2px;margin-top:3px}.chat-msg:hover .chat-quick,.chat-msg.show-quick .chat-quick{display:flex}
+.chat-quick button{border:0;background:var(--fill);border-radius:8px;padding:2px 6px;cursor:pointer;font-size:14px}
+.an-row{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.an-row i{display:block;height:8px;border-radius:4px;background:var(--accent-color);min-width:2px}
+.an-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style id="theme-colored-widgets">
 /* Desktop widgets follow the active accent/theme palette. */
@@ -1461,6 +1473,12 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
       </div>
       <p class="group-h" style="margin-top:22px">Your recent suggestions</p>
       <div class="group suggest-list" id="suggest-list"></div>
+      <p class="group-h" style="margin-top:22px">Report a problem</p>
+      <div class="group">
+        <div class="row stack"><label for="report-kind">What’s wrong?</label><select class="field" id="report-kind"><option>A game or link is broken</option><option>A bug on the site</option><option>Inappropriate chat message or user</option><option>Something else</option></select></div>
+        <div class="row stack"><label for="report-text">Details</label><textarea class="field" id="report-text" maxlength="400" rows="3" placeholder="Which game or user? What happened?"></textarea></div>
+      </div>
+      <div class="btns" style="justify-content:space-between;align-items:center"><span class="help" id="report-status" role="status" style="margin:0"></span><button class="btn" type="button" id="report-send">Send report</button></div>
     </div>
   </div>
 </section>
@@ -1657,6 +1675,36 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
   </div>
 </section>
 
+<section class="win nosidebar" id="notes" data-app="notes" aria-label="Notes">
+  <div class="win-main">
+    <div class="win-bar" data-drag><div class="wt"><b>Notes</b><small>Saved on this device</small></div></div>
+    <div class="win-body" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;gap:8px"><select class="field" id="notes-sel" aria-label="Choose note" style="flex:1"></select><button class="btn" type="button" id="notes-add">New</button><button class="btn" type="button" id="notes-del">Delete</button></div>
+      <textarea class="field" id="notes-text" placeholder="Start typing…" style="flex:1;min-height:200px;resize:none"></textarea>
+    </div>
+  </div>
+</section>
+<section class="win nosidebar" id="calc" data-app="calc" aria-label="Calculator">
+  <div class="win-main">
+    <div class="win-bar" data-drag><div class="wt"><b>Calculator</b></div></div>
+    <div class="win-body">
+      <div class="calc-disp" id="calc-disp" aria-live="polite">0</div>
+      <div class="calc-grid" id="calc-grid"></div>
+    </div>
+  </div>
+</section>
+<section class="win nosidebar" id="timer" data-app="timer" aria-label="Timer">
+  <div class="win-main">
+    <div class="win-bar" data-drag><div class="wt"><b>Timer</b></div></div>
+    <div class="win-body" style="text-align:center">
+      <div class="calc-disp" id="tm-digits" style="font-size:54px">00:00:00</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin:10px 0"><input class="field" type="number" min="0" max="99" placeholder="hh" id="tm-h" style="width:70px"><input class="field" type="number" min="0" max="59" placeholder="mm" id="tm-m" style="width:70px"><input class="field" type="number" min="0" max="59" placeholder="ss" id="tm-s" style="width:70px"></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px"><button class="btn" type="button" data-preset="60">1 min</button><button class="btn" type="button" data-preset="300">5 min</button><button class="btn" type="button" data-preset="600">10 min</button><button class="btn" type="button" data-preset="1500">25 min</button></div>
+      <div class="btns" style="justify-content:center"><button class="btn primary" type="button" id="tm-go">Start</button><button class="btn" type="button" id="tm-reset">Reset</button></div>
+    </div>
+  </div>
+</section>
+
 <section class="win nosidebar" id="admin" data-app="admin" aria-label="Admin Dashboard">
   <div class="win-main">
     <div class="win-bar" data-drag>
@@ -1680,6 +1728,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
             <textarea class="field" id="admin-m-text" maxlength="600" rows="3" placeholder="Message everyone will see"></textarea>
             <div style="display:flex;gap:8px"><select class="field" id="admin-m-level"><option value="info">Info</option><option value="warn">Warning</option><option value="urgent">Urgent</option></select>
             <select class="field" id="admin-m-hours"><option value="1">Expires in 1 hour</option><option value="24" selected>Expires in 1 day</option><option value="168">Expires in 1 week</option><option value="0">Never expires</option></select></div>
+            <label style="display:grid;gap:4px"><small style="color:var(--ink-3)">Send at (optional, leave empty to send now)</small><input class="field" type="datetime-local" id="admin-m-at"></label>
             <button class="btn primary" type="button" data-modact="send-msg">Send to everyone</button>
           </div>
           <p class="group-h" style="margin-top:10px">Active messages</p><div id="admin-msgs" class="group admin-list"></div>
@@ -1703,6 +1752,14 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
             <button class="btn primary" type="button" data-modact="save-flags">Save site controls</button>
           </div>
         </div>
+      </div>
+      <div class="admin-cols" style="margin-top:14px">
+        <div><p class="group-h">Analytics · last 7 days <button class="btn" type="button" data-modact="an-refresh" style="margin-left:6px;padding:1px 8px;font-size:11px">Refresh</button></p><div id="admin-analytics" class="group" style="padding:12px"><small>Loading…</small></div></div>
+        <div><p class="group-h">Broken link checker</p><div class="group" style="padding:12px;display:grid;gap:8px"><button class="btn primary" type="button" id="lc-btn" data-modact="check-links">Check all game links</button><small id="lc-status" style="color:var(--ink-3)">Tests every game link from the server and lists the ones that fail.</small></div><div id="lc-results" class="group admin-list" style="margin-top:10px"></div></div>
+      </div>
+      <div class="admin-cols" style="margin-top:14px">
+        <div><p class="group-h">User reports</p><div id="admin-reports" class="group admin-list"></div></div>
+        <div><p class="group-h">Audit log</p><div id="admin-audit" class="group admin-list"></div></div>
       </div>
     </div>
   </div>
@@ -3374,6 +3431,9 @@ const APPS = {
     suggest:  { name: 'Suggest a Game', icon: 'lightbulb',    tile: 't-suggest',  w: 560,  h: 620 },
     settings: { name: 'System Settings', icon: 'settings',    tile: 't-settings', w: 860,  h: 620 },
     admin:    { name: 'Admin Dashboard', icon: 'shield',      tile: 't-admin',    w: 980,  h: 640 },
+    notes:    { name: 'Notes',          icon: 'sticky-note',  tile: 't-notes',    w: 520,  h: 480 },
+    calc:     { name: 'Calculator',     icon: 'calculator',   tile: 't-calc',     w: 320,  h: 480 },
+    timer:    { name: 'Timer',          icon: 'timer',        tile: 't-timer',    w: 380,  h: 400 },
     about:    { name: 'About Classroom-X-Zone', icon: 'info', tile: 't-desktop',  w: 340,  h: 300 }
 };
 function tileHTML(id, extraCls) {
@@ -3445,6 +3505,7 @@ const OS = (() => {
         if (window.Dock) Dock.sync();
     }
     function open(id) {
+        if (id !== 'admin' && window.Track) Track('app', id);
         if (id === 'launchpad' || id === 'games') { Launchpad.open('games'); return; }
         if (id === 'admin' && !window.__cxzAdminUnlocked) { if (window.requestAdminAccess) requestAdminAccess(); return; }
         if (id === 'movies' && window.NebulaAuth && !NebulaAuth.require('Movies', () => open(id))) return;
@@ -3923,7 +3984,7 @@ window.Popovers = Popovers;
 /* ---------- Desktop icons + context menu ---------- */
 const DeskIcons = (() => {
     const box = byId('desk-icons');
-    const LIST = ['launchpad', 'movies', 'tools', 'apps', 'chat', 'partners', 'suggest', 'settings'];
+    const LIST = ['launchpad', 'movies', 'tools', 'apps', 'chat', 'partners', 'suggest', 'notes', 'calc', 'timer', 'settings'];
     function render() {
         box.innerHTML = LIST.map(id => '<button class="desk-icon" type="button" data-app="' + id + '">' + tileHTML(id) + '<span>' + esc(APPS[id].name) + '</span></button>').join('');
         refreshCXZIcons();
@@ -4243,6 +4304,7 @@ function gameByTitle(t) { return GAMES.find(g => g.title === t); }
 function openGame(g) {
     if (!g) return;
     if (g.source === 'gn-math' && window.NebulaAuth && !NebulaAuth.require('GN-Math games', () => openGame(g))) return;
+    if (window.Track) Track('game', g.title);
     const rec = recentList().filter(t => t !== g.title);
     rec.unshift(g.title);
     lsSet(RECENT_KEY, JSON.stringify(rec.slice(0, 20)));
@@ -4413,7 +4475,7 @@ document.querySelectorAll('[data-filter]').forEach(input => {
 });
 
 /* ---------- Game suggestions ---------- */
-const SUGGESTION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzLm6GTRBkVxamWZvEv6y9brc5yGXFF8-Sr75rq9jg28Ffoo60UPpwFk_UaRiWeZRY5-w/exec';
+const SUGGESTION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwmM8PjeGeIRYUrGcS9O2xpZUZIDunwvOpQELIpwHH47hcSaFHJwbV-9TNT-Qa28RWbqw/exec';
 const SUGGEST_KEY = PRE + 'suggestions';
 const SUGGEST_COOLDOWN_MS = 30000;
 function loadSuggestions() { return lsJSON(SUGGEST_KEY, []); }
@@ -4683,7 +4745,7 @@ const NebulaWidgets = (() => {
     });
     tm.querySelector('[data-t="reset"]').addEventListener('click', () => { tmStop(); tmLeft = 0; tmD.textContent = '00:00:00'; tmGo.textContent = 'Start'; tm.classList.remove('done'); });
 
-    const cards = [clock, cal, wx, nt, tm], NAMES = ['clock', 'calendar', 'weather', 'notes', 'timer'], KEY = 'cxz_widget_pos_v6';
+    const cards = [clock, cal, wx], NAMES = ['clock', 'calendar', 'weather'], KEY = 'cxz_widget_pos_v6';
     box.append(...cards);
     let saved = lsJSON(KEY, {}) || {};
     function defaults(i) {
@@ -5502,7 +5564,7 @@ const Setup = (() => {
 const NebulaTour = (() => {
     const STEPS = [
         { sel: '#desk-icons', title: 'Your desktop', body: 'These icons open your apps. Double-click one to open it in its own window — drag windows by their title bar, resize them from the edges, and keep several open at once.' },
-        { sel: '#widgets', title: 'Widgets', body: 'A clock, calendar, weather and notes live on your desktop. Drag them anywhere. Right-click the desktop to hide them or reset their layout.' },
+        { sel: '#widgets', title: 'Widgets', body: 'A clock, calendar and weather live on your desktop. Drag them anywhere. Right-click the desktop to hide them or reset their layout.' },
         { sel: '#dock', title: 'The Dock', body: 'Open apps from here. A dot means the app is running; click it again to hide its window. A running game also appears here when you minimize it.' },
         { sel: '.mb-logo', title: 'The Classroom-X-Zone menu', body: 'System Settings, Launchpad, Lock Screen and Log Out are all here. The other menus change depending on the window you are using.' },
         { sel: '#mb-spot', title: 'Spotlight', body: 'Search games, apps, tools and settings instantly. Press Ctrl + K (or ⌘ K) from anywhere.' },
@@ -5788,7 +5850,7 @@ window.Mod = (() => {
             const k = op === 'unban' ? 'bans' : 'blocks'; s[k] = s[k].filter(x => x.key !== d.key);
         } else if (op === 'message') {
             const hrs = Number(d.hours) || 0;
-            s.messages = s.messages.concat([{ id: 'm' + now, title: String(d.title || '').slice(0, 80), text: String(d.text || '').slice(0, 600), level: ['info', 'warn', 'urgent'].includes(d.level) ? d.level : 'info', ts: now, expires: hrs ? now + hrs * 3600000 : 0 }]).slice(-10);
+            s.messages = s.messages.concat([{ id: 'm' + now, title: String(d.title || '').slice(0, 80), text: String(d.text || '').slice(0, 600), level: ['info', 'warn', 'urgent'].includes(d.level) ? d.level : 'info', ts: now, start: Number(d.start) > now ? Number(d.start) : 0, expires: hrs ? (Number(d.start) > now ? Number(d.start) : now) + hrs * 3600000 : 0 }]).slice(-10);
         } else if (op === 'delmessage') {
             s.messages = s.messages.filter(m => m.id !== d.id);
         } else if (op === 'reply') {
@@ -5842,7 +5904,7 @@ window.Mod = (() => {
         const seen = seenIds(), now = Date.now();
         box.querySelectorAll('.mod-msg').forEach(n => { const m = state.messages.find(x => x.id === n.dataset.id); if (!m || (m.expires && m.expires < now)) n.remove(); });
         state.messages.forEach(m => {
-            if (seen.includes(m.id) || (m.expires && m.expires < now) || box.querySelector('[data-id="' + m.id + '"]')) return;
+            if (seen.includes(m.id) || (m.start && m.start > now) || (m.expires && m.expires < now) || box.querySelector('[data-id="' + m.id + '"]')) return;
             const n = document.createElement('div'); n.className = 'mod-msg ' + m.level; n.dataset.id = m.id;
             n.innerHTML = '<b>' + esc(m.title || 'Message from the admins') + '</b><p>' + esc(m.text) + '</p>';
             const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Dismiss';
@@ -5881,12 +5943,50 @@ window.Mod = (() => {
 
     /* ---------- Admin UI ---------- */
     const ago = t => fmtTime(t);
+    async function loadLogs() {
+        if (!isAdmin() || !online || !byId('admin-reports')) return;
+        try {
+            const [r, a, an] = await Promise.all([adminFetch({ action: 'reports' }), adminFetch({ action: 'audit' }), adminFetch({ action: 'analytics' })]);
+            renderAnalytics(an);
+            byId('admin-reports').innerHTML = (r.rows || []).length ? r.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.kind) + '</strong> <small style="display:inline">· ' + esc(x.user || 'guest') + ' · ' + esc(ago(x.ts)) + '</small><div>' + esc(x.text) + '</div></div>').join('') : '<div class="suggest-item">No reports.</div>';
+            byId('admin-audit').innerHTML = (a.rows || []).length ? a.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.action) + '</strong> <small style="display:inline">· ' + esc(ago(x.ts)) + '</small><div>' + esc(x.details) + '</div></div>').join('') : '<div class="suggest-item">Nothing logged yet.</div>';
+        } catch (e) {}
+    }
+    const bar = (l, v, max) => '<div class="an-row"><span title="' + esc(l) + '">' + esc(l) + '</span><span><i style="width:' + Math.round(v / Math.max(max, 1) * 100) + '%"></i></span><span>' + v + '</span></div>';
+    function renderAnalytics(n) {
+        const box = byId('admin-analytics'); if (!box || !n) return;
+        const top = (arr, k) => arr.length ? arr.slice(0, k).map(x => bar(x[0], x[1], arr[0][1])).join('') : '<small>No data yet.</small>';
+        const dm = Math.max(1, ...n.days.map(d => d.games + d.apps)), hm = Math.max(1, ...n.hours), peak = n.hours.indexOf(hm);
+        box.innerHTML = '<div><b>' + n.games + '</b> game plays · <b>' + n.apps + '</b> app opens · <b>' + n.uniques + '</b> unique visitors</div>'
+            + '<p class="group-h" style="margin:10px 0 4px">Top games</p>' + top(n.topGames, 8)
+            + '<p class="group-h" style="margin:10px 0 4px">Top apps</p>' + top(n.topApps, 6)
+            + '<p class="group-h" style="margin:10px 0 4px">Activity per day</p>' + n.days.map(d => bar(d.d, d.games + d.apps, dm)).join('')
+            + '<p class="group-h" style="margin:10px 0 4px">Busiest hour</p><div>' + (n.games + n.apps ? (peak % 12 || 12) + (peak < 12 ? ' AM' : ' PM') : 'n/a') + '</div>';
+    }
+    async function checkLinks() {
+        const btn = byId('lc-btn'), st = byId('lc-status'), out = byId('lc-results');
+        const items = (typeof GAMES !== 'undefined' ? GAMES : []).filter(g => g.file).map(g => { let u = ''; try { u = new URL(g.file, CXZ_ORIGIN).href; } catch (e) {} return { t: g.title, u }; }).filter(x => /^https?:/.test(x.u));
+        if (!items.length) { st.textContent = 'No games loaded yet.'; return; }
+        const bad = []; btn.disabled = true; out.innerHTML = '';
+        for (let i = 0; i < items.length; i += 12) {
+            const part = items.slice(i, i + 12); st.textContent = 'Checking ' + Math.min(i + 12, items.length) + ' of ' + items.length + '…';
+            try {
+                const r = await adminFetch({ action: 'check_links', urls: part.map(x => x.u) });
+                if (!r || !r.results) throw new Error((r && r.error) || 'no response, is the server script updated?');
+                r.results.forEach((x, j) => { if (x.err || x.code >= 400) bad.push({ t: part[j].t, u: part[j].u, why: x.err || ('HTTP ' + x.code) }); });
+            } catch (e) { st.textContent = 'Check failed: ' + (e.message || e); btn.disabled = false; return; }
+        }
+        st.textContent = 'Checked ' + items.length + ' links: ' + bad.length + ' problem' + (bad.length === 1 ? '' : 's') + '. (403/429 can just mean the site blocks checkers.)';
+        out.innerHTML = bad.length ? bad.map(x => '<div class="suggest-item"><strong>' + esc(x.t) + '</strong> <small style="display:inline">· ' + esc(x.why) + '</small><div style="word-break:break-all"><small>' + esc(x.u) + '</small></div></div>').join('') : '<div class="suggest-item">All links responded.</div>';
+        btn.disabled = false;
+    }
     function renderAdmin() {
         if (!byId('admin-msgs')) return;
+        loadLogs();
         const f = state.flags || {};
         byId('admin-mod-note').textContent = online ? '· synced with server' : '· server unreachable, changes saved on this device only';
         byId('admin-msgs').innerHTML = state.messages.length ? state.messages.slice().reverse().map(m =>
-            '<div class="suggest-item"><strong>' + esc(m.title || '(no title)') + '</strong> <small style="display:inline">· ' + esc(m.level) + (m.expires ? ' · until ' + esc(ago(m.expires)) : ' · no expiry') + '</small><div>' + esc(m.text) + '</div>'
+            '<div class="suggest-item"><strong>' + esc(m.title || '(no title)') + '</strong> <small style="display:inline">· ' + esc(m.level) + (m.start > Date.now() ? ' · sends ' + esc(ago(m.start)) : '') + (m.expires ? ' · until ' + esc(ago(m.expires)) : ' · no expiry') + '</small><div>' + esc(m.text) + '</div>'
             + '<div class="admin-act"><button class="btn" type="button" data-modact="delmessage" data-id="' + esc(m.id) + '">Remove</button></div></div>').join('') : '<div class="suggest-item">No active messages.</div>';
         const rows = state.bans.map(x => ['ban', x]).concat(state.blocks.map(x => ['block', x]));
         byId('admin-ban-count').textContent = '(' + rows.length + ')';
@@ -5920,11 +6020,13 @@ window.Mod = (() => {
             const r = await reason('Ban ' + (who.name || 'this user') + '?', 'They’ll see a ban screen instead of the site.'); if (r !== null) adminOp('ban', Object.assign({ reason: r }, who));
         } else if (a === 'send-msg') {
             const text = byId('admin-m-text').value.trim(); if (!text) return showToast('Write a message first.', 'Broadcast');
-            await adminOp('message', { title: byId('admin-m-title').value.trim(), text, level: byId('admin-m-level').value, hours: byId('admin-m-hours').value });
+            await adminOp('message', { title: byId('admin-m-title').value.trim(), text, level: byId('admin-m-level').value, hours: byId('admin-m-hours').value, start: byId('admin-m-at').value ? new Date(byId('admin-m-at').value).getTime() : 0 });
             byId('admin-m-title').value = ''; byId('admin-m-text').value = ''; showToast('Message sent to everyone.', 'Broadcast');
         } else if (a === 'ban-name' || a === 'block-name') {
             const name = byId('admin-u-name').value.trim(); if (!name) return showToast('Enter a username first.', 'Moderation');
             await adminOp(a === 'ban-name' ? 'ban' : 'block', { name, reason: byId('admin-u-reason').value.trim() }); byId('admin-u-name').value = ''; byId('admin-u-reason').value = '';
+        } else if (a === 'check-links') { checkLinks();
+        } else if (a === 'an-refresh') { loadLogs();
         } else if (a === 'save-flags') {
             await adminOp('flags', { maintenance: byId('admin-f-maint').checked, maintenanceText: byId('admin-f-text').value.trim(), chatOff: byId('admin-f-chat').checked }); showToast('Site controls saved.', 'Moderation');
         }
@@ -5932,8 +6034,99 @@ window.Mod = (() => {
 
     function start() { refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); }
     return { start, refresh, renderAdmin, actionsHTML, uid: UID, user: uname,
+        chatOff: () => !isAdmin() && !!(state.flags || {}).chatOff,
         blockedSuggest: () => !isAdmin() && (hit(state.blocks) || hit(state.bans)),
         replyFor: ts => state.replies.find(r => r.uid === UID && String(r.ts) === String(ts)) };
+})();
+
+/* =====================================================================
+   Apps: Notes, Calculator, Timer, and problem reports
+   ===================================================================== */
+(() => {
+    // Notes (same storage as the old widget, so nothing is lost)
+    let notes = lsJSON('nebula_notes', null); if (!Array.isArray(notes) || !notes.length) notes = [lsGet('nebula_note', '')];
+    let idx = 0; const ta = byId('notes-text'), sel = byId('notes-sel');
+    const saveN = () => lsSet('nebula_notes', JSON.stringify(notes));
+    const ttl = t => (String(t).trim().split('\n')[0] || 'Empty note').slice(0, 30);
+    function fill() { sel.innerHTML = notes.map((t, i) => '<option value="' + i + '">' + esc(ttl(t)) + '</option>').join(''); sel.value = idx; ta.value = notes[idx] || ''; }
+    ta.addEventListener('input', () => { notes[idx] = ta.value; saveN(); sel.options[idx].textContent = ttl(ta.value); });
+    sel.addEventListener('change', () => { idx = +sel.value; ta.value = notes[idx] || ''; });
+    byId('notes-add').addEventListener('click', () => { notes.push(''); idx = notes.length - 1; saveN(); fill(); ta.focus(); });
+    byId('notes-del').addEventListener('click', async () => {
+        if (notes[idx] && !(await Dialog.confirm('Delete this note?', 'This can’t be undone.', { okText: 'Delete' }))) return;
+        notes.splice(idx, 1); if (!notes.length) notes = ['']; idx = Math.min(idx, notes.length - 1); saveN(); fill();
+    });
+    fill();
+
+    // Calculator (no eval: plain left-to-right with a small state machine)
+    const disp = byId('calc-disp'); let cur = '0', acc = null, op = null, fresh = true;
+    const keys = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '⌫', '='];
+    byId('calc-grid').innerHTML = keys.map(k => '<button type="button" data-k="' + k + '"' + (/[÷×−+=]/.test(k) ? ' class="op"' : '') + (k === '0' ? '' : '') + '>' + k + '</button>').join('');
+    const calc = (a, o, b) => o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : o === '÷' ? (b === 0 ? NaN : a / b) : b;
+    const show = () => { disp.textContent = cur === 'NaN' ? 'Error' : cur; };
+    function press(k) {
+        if (/\d/.test(k)) { cur = (fresh || cur === '0') ? k : cur + k; fresh = false; }
+        else if (k === '.') { if (fresh) { cur = '0.'; fresh = false; } else if (!cur.includes('.')) cur += '.'; }
+        else if (k === 'AC') { cur = '0'; acc = null; op = null; fresh = true; }
+        else if (k === '⌫') { cur = cur.length > 1 && !fresh ? cur.slice(0, -1) : '0'; }
+        else if (k === '±') { cur = cur.startsWith('-') ? cur.slice(1) : (cur === '0' ? cur : '-' + cur); }
+        else if (k === '%') { cur = String(+cur / 100); fresh = true; }
+        else {
+            if (op && !fresh) { acc = calc(acc, op, +cur); cur = String(+acc.toFixed(10)); } else acc = +cur;
+            op = k === '=' ? null : k; fresh = true;
+        }
+        show();
+    }
+    byId('calc-grid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); });
+    byId('calc').addEventListener('keydown', e => {
+        const m = { '*': '×', '/': '÷', '-': '−', '+': '+', 'Enter': '=', '=': '=', 'Backspace': '⌫', 'Escape': 'AC', '.': '.', '%': '%' };
+        const k = /^\d$/.test(e.key) ? e.key : m[e.key]; if (k) { e.preventDefault(); press(k); }
+    });
+
+    // Timer
+    const tmD = byId('tm-digits'), tmGo = byId('tm-go'), tmW = byId('timer'); let left = 0, end = 0, run = false, iv = null;
+    const p2 = n => String(n).padStart(2, '0'), fmt = s => p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s % 3600 / 60)) + ':' + p2(s % 60);
+    const stop = () => { clearInterval(iv); run = false; };
+    function done() { stop(); left = 0; tmGo.textContent = 'Start'; tmW.classList.add('done'); if (window.islandNotify) islandNotify('Timer', 'Time is up!', 5000); showToast('Time is up!', 'Timer'); setTimeout(() => tmW.classList.remove('done'), 8000); }
+    function start(sec) {
+        tmW.classList.remove('done');
+        if (sec) left = sec;
+        if (!run) {
+            if (left <= 0) left = (+byId('tm-h').value || 0) * 3600 + (+byId('tm-m').value || 0) * 60 + (+byId('tm-s').value || 0);
+            if (left <= 0) return;
+            end = Date.now() + left * 1000; run = true; tmGo.textContent = 'Pause'; tmD.textContent = fmt(left);
+            iv = setInterval(() => { left = Math.max(0, Math.round((end - Date.now()) / 1000)); tmD.textContent = fmt(left); if (!left) done(); }, 250);
+        } else { stop(); tmGo.textContent = 'Resume'; }
+    }
+    tmGo.addEventListener('click', () => start());
+    byId('tm-reset').addEventListener('click', () => { stop(); left = 0; tmD.textContent = '00:00:00'; tmGo.textContent = 'Start'; tmW.classList.remove('done'); });
+    tmW.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { stop(); start(+b.dataset.preset); }));
+
+    // Problem reports
+    let lastReport = 0;
+    byId('report-send').addEventListener('click', async () => {
+        const st = byId('report-status'), text = byId('report-text').value.trim();
+        if (!text) { st.textContent = 'Add a few details first.'; return; }
+        if (Date.now() - lastReport < 30000) { st.textContent = 'Please wait a bit before sending another report.'; return; }
+        lastReport = Date.now(); st.textContent = 'Sending…';
+        try {
+            await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: byId('report-kind').value, text, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', site: location.hostname }) });
+            byId('report-text').value = ''; st.textContent = 'Thanks, the admins will take a look.';
+        } catch (e) { st.textContent = 'Couldn’t send. Check your connection and try again.'; lastReport = 0; }
+    });
+})();
+
+/* Usage tracking (batched, anonymous: app opens and game plays) */
+window.Track = (() => {
+    const q = [];
+    const flush = () => {
+        if (!q.length) return;
+        const events = q.splice(0, 50);
+        try { fetch(SUGGESTION_ENDPOINT, { method: 'POST', keepalive: true, body: JSON.stringify({ type: 'event', uid: window.Mod ? Mod.uid : '', events }) }).catch(() => {}); } catch (e) {}
+    };
+    setInterval(flush, 60000);
+    addEventListener('pagehide', flush);
+    return (k, n) => { if (window.__cxzAdminUnlocked) return; q.push({ k, n: String(n).slice(0, 60), t: Date.now() }); if (q.length >= 20) flush(); };
 })();
 
 /* =====================================================================
@@ -6086,12 +6279,34 @@ const Chat = (() => {
         if (d.toDateString() === y.toDateString()) return 'Yesterday';
         return d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
     }
+    // Emoji reactions travel as hidden chat messages ("\u200bR:<message id>:<emoji>") so they work in every room and in DMs.
+    const RX = '\u200bR:', isReact = t => typeof t === 'string' && t.startsWith(RX), EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+    function reactTally(list) {
+        const by = {};
+        list.filter(m => isReact(m.t)).sort((a, b) => a.ts - b.ts).forEach(m => {
+            const p = m.t.slice(RX.length).split(':'); if (!p[0] || !p[1]) return;
+            const o = by[p[0]] = by[p[0]] || {}, s = o[p[1]] = o[p[1]] || new Set();
+            s.has(m.u) ? s.delete(m.u) : s.add(m.u);
+        });
+        return by;
+    }
+    function reactHTML(id, tally) {
+        const t = tally[id] || {}, mine = me().u; let h = '<div class="chat-reacts">';
+        for (const e in t) if (t[e].size) h += '<button type="button" class="chat-chip' + (t[e].has(mine) ? ' on' : '') + '" data-react="' + esc(e) + '" data-mid="' + esc(id) + '">' + esc(e) + ' ' + t[e].size + '</button>';
+        return h + '</div><div class="chat-quick">' + EMOJIS.map(e => '<button type="button" data-react="' + e + '" data-mid="' + esc(id) + '" aria-label="React ' + e + '">' + e + '</button>').join('') + '</div>';
+    }
+    log.addEventListener('click', e => {
+        const b = e.target.closest('[data-react]');
+        if (b) { if (window.Mod && Mod.chatOff()) { showToast('Chat is turned off by the admins right now.', 'Chat'); return; } send(RX + b.dataset.mid + ':' + b.dataset.react); return; }
+        const bub = e.target.closest('.chat-bubble');
+        if (bub) { const m = bub.parentElement; log.querySelectorAll('.chat-msg.show-quick').forEach(x => x !== m && x.classList.remove('show-quick')); m.classList.toggle('show-quick'); }
+    });
     function render() {
         if (room === 'friends') { renderFriends(); return; }
         const near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
         const mine = me().u, mute = muted(), dm = isDM(room);
         const myCode = ident && ident.code;
-        const list = (msgs[room] || []).filter(m => dm || !mute.includes(m.u));
+        const rawList = (msgs[room] || []).filter(m => dm || !mute.includes(m.u)), list = rawList.filter(m => !isReact(m.t)), tally = reactTally(rawList);
         let html = '', prev = null, day = '';
         if (!list.length) html = dm
             ? '<div class="chat-empty">' + icon('lock') + '<b>Private chat with ' + esc(label(room)) + '</b><span>Only the two of you can read these messages.</span></div>'
@@ -6103,7 +6318,7 @@ const Chat = (() => {
             const grouped = prev && prev.u === m.u && prev.n === m.n && m.ts - prev.ts < 5 * 60e3;
             html += '<div class="chat-msg' + (own ? ' me' : '') + (grouped ? ' grouped' : '') + '" data-id="' + esc(m.id) + '">' +
                 (grouped || own || dm ? '' : '<button class="chat-name" type="button" data-user="' + esc(m.u) + '" data-name="' + esc(m.n) + '"' + (m.c ? ' data-code="' + esc(m.c) + '"' : '') + ' style="--h:' + hue(m.u) + '">' + esc(m.n) + '</button>') +
-                '<div class="chat-bubble" title="' + esc(fmt(m.ts)) + '">' + linkify(m.t) + '</div></div>';
+                '<div class="chat-bubble" title="' + esc(fmt(m.ts)) + '">' + linkify(m.t) + '</div>' + reactHTML(m.id, tally) + '</div>';
             prev = m;
         });
         log.innerHTML = html;
@@ -6194,6 +6409,7 @@ const Chat = (() => {
         list.sort((a, b) => a.ts - b.ts);
         if (list.length > MAX_KEEP) list.splice(0, list.length - MAX_KEEP);
         saveCache();
+        if (isReact(m.t)) { if (r === room && visible()) render(); return; }
         const fromMe = m.s === sid || (isDM(r) && ident && m.c === ident.code);
         if (r === room && visible()) render();
         else if (live && !fromMe && (isDM(r) || !muted().includes(m.u))) {
