@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="cxz-site-version" content="2026.12.12.1">
+<meta name="cxz-site-version" content="2026.12.12.2">
 <meta name="color-scheme" content="dark light">
 <title>Classroom-X-Zone</title>
 <link id="favicon" rel="icon" href="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png">
@@ -1726,7 +1726,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
     <div class="win-body">
       <div id="admin-live" class="admin-live"></div>
       <div class="admin-cols">
-        <div><p class="group-h">Suggestions <span id="admin-sugg-count"></span></p><div id="admin-suggestions" class="group admin-list"></div></div>
+        <div><p class="group-h">Suggestions <span id="admin-sugg-count"></span> <button class="btn" type="button" data-modact="clearsugg" style="margin-left:6px;padding:1px 8px;font-size:11px">Clear all</button></p><div id="admin-suggestions" class="group admin-list"></div></div>
         <div><p class="group-h">Errors <span id="admin-err-count"></span></p><div id="admin-errors" class="group admin-list"></div></div>
         <div><p class="group-h">Site stats</p><div id="admin-stats" class="group"></div></div>
       </div>
@@ -5768,7 +5768,7 @@ function renderAdminLive(ccu, totals) {
         + (ccu && ccu.peakAt ? '<div class="admin-tile admin-wide"><small>Peak reached</small><div>' + esc(fmtTime(ccu.peakAt)) + '</div></div>' : '');
 }
 function renderAdminSuggestions(server, local) {
-    const rows = server.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, cts: s.cts, uid: s.uid, user: s.user, tag: (s.user ? s.user + ' · ' : '') + (s.site ? 'from ' + s.site : 'received') }))
+    const rows = server.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, cts: s.cts, uid: s.uid, user: s.user, srv: true, tag: (s.user ? s.user + ' · ' : '') + (s.site ? 'from ' + s.site : 'received') }))
         .concat(local.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, tag: s.sent ? 'sent from this device' : 'not sent (this device)' })));
     byId('admin-sugg-count').textContent = '(' + rows.length + ')';
     byId('admin-suggestions').innerHTML = rows.length ? rows.map(s => {
@@ -5776,7 +5776,7 @@ function renderAdminSuggestions(server, local) {
         return '<div class="suggest-item"><strong>' + esc(s.game) + '</strong>'
             + (s.link ? '<div>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(s.link) + '</a>' : esc(s.link)) + '</div>' : '')
             + (s.notes ? '<div>' + esc(s.notes) + '</div>' : '')
-            + '<small>' + esc(fmtTime(s.ts)) + ' · ' + esc(s.tag) + '</small>' + (window.Mod ? Mod.actionsHTML(s) : '') + '</div>';
+            + '<small>' + esc(fmtTime(s.ts)) + ' · ' + esc(s.tag) + '</small>' + (window.Mod ? Mod.actionsHTML(s) : '') + (s.srv ? '<div class="admin-act"><button class="btn" type="button" data-modact="delsugg" data-ts="' + esc(s.ts) + '" data-game="' + esc(s.game) + '">Delete suggestion</button></div>' : '') + '</div>';
     }).join('') : '<div class="suggest-item">No suggestions yet.</div>';
 }
 function renderAdminErrors(server, local, serverOk) {
@@ -6035,7 +6035,15 @@ window.Mod = (() => {
     document.addEventListener('click', async e => {
         const b = e.target.closest && e.target.closest('[data-modact]'); if (!b || !isAdmin()) return;
         const a = b.dataset.modact, who = { id: b.dataset.uid || '', name: b.dataset.user || '' };
-        if (a === 'delmessage') adminOp('delmessage', { id: b.dataset.id });
+        if (a === 'delsugg' || a === 'clearsugg') {
+            const all = a === 'clearsugg';
+            if (!(await Dialog.confirm(all ? 'Delete ALL suggestions?' : 'Delete “' + b.dataset.game + '”?', all ? 'Every suggestion will be removed from the sheet. This can’t be undone.' : 'This removes it from the sheet. This can’t be undone.', { okText: 'Delete' }))) return;
+            try {
+                const r = await adminFetch(all ? { action: 'clear_suggestions' } : { action: 'delete_suggestion', ts: Number(b.dataset.ts), game: b.dataset.game });
+                if (!r || !r.ok) throw new Error((r && r.error) || 'server script needs updating');
+                showToast(all ? 'All suggestions deleted.' : 'Suggestion deleted.', 'Moderation'); adminRefresh();
+            } catch (err) { showToast('Couldn’t delete: ' + (err.message || err), 'Moderation'); }
+        } else if (a === 'delmessage') adminOp('delmessage', { id: b.dataset.id });
         else if (a === 'unban' || a === 'unblock') adminOp(a, { key: b.dataset.key });
         else if (a === 'reply') {
             const t = await Dialog.prompt('Reply to “' + b.dataset.game + '”', 'The user will see this under their suggestion.', { placeholder: 'Your reply', okText: 'Send reply' });
