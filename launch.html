@@ -13,105 +13,79 @@
       --muted: #9aa3b2;
     }
     * { box-sizing: border-box; }
-    html, body {
-      width: 100%;
-      height: 100%;
+    body {
+      min-height: 100vh;
       margin: 0;
-      overflow: hidden;
-      background: var(--bg);
-      color: white;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #090c13, #131926);
+      color: #fff;
       font-family: Inter, system-ui, sans-serif;
     }
-    .toolbar {
-      height: 52px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 16px;
-      background: var(--panel);
-      border-bottom: 1px solid #263044;
-    }
-    .brand { font-weight: 700; }
-    .status {
-      margin-left: auto;
-      color: var(--muted);
-      font-size: .85rem;
-    }
-    .reload {
+    main { width: min(560px, 100%); text-align: center; }
+    h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: 0; }
+    p { color: var(--muted); line-height: 1.5; }
+    button {
+      margin-top: 16px;
       border: 0;
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 12px;
+      padding: 14px 24px;
       background: var(--accent);
       color: #111;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
       cursor: pointer;
     }
-    .site-frame {
-      display: block;
-      width: 100%;
-      height: calc(100% - 52px);
-      border: 0;
-      background: var(--bg);
-    }
-    .fallback {
-      position: fixed;
-      inset: 52px 0 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      color: var(--muted);
-      background: var(--bg);
-    }
-    .fallback a { color: var(--accent); }
+    button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    #status { min-height: 1.5em; margin-top: 18px; font-size: .9rem; }
   </style>
 </head>
 <body>
-  <header class="toolbar">
-    <div class="brand">Classroom-X-Zone</div>
-    <div class="status" id="status">Loading site…</div>
-    <button class="reload" id="reload" type="button">Reload</button>
-  </header>
+  <main>
+    <h1>Classroom-X-Zone</h1>
+    <p>Launch the site in a new blank tab.</p>
+    <button id="launch" type="button">Launch Classroom-X-Zone</button>
+    <p id="status" aria-live="polite">Ready</p>
+  </main>
 
+  <script>
+    const SITE_URL = "https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/";
+
+    document.getElementById("launch").addEventListener("click", () => {
+      const tab = window.open("about:blank", "_blank");
+
+      if (!tab) {
+        document.getElementById("status").textContent =
+          "Popup blocked. Allow popups for this launcher and try again.";
+        return;
+      }
+
+      const safeUrl = SITE_URL.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+      tab.document.open();
+      tab.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 not found!</title>
+  <style>
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#0a0d14; }
+    iframe { display:block; width:100%; height:100%; border:0; }
+  </style>
+</head>
+<body>
   <iframe
-    class="site-frame"
-    id="siteFrame"
-    src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/"
+    src="${safeUrl}"
     title="Classroom-X-Zone"
     allow="fullscreen; autoplay; gamepad"
     allowfullscreen
     referrerpolicy="strict-origin-when-cross-origin">
   </iframe>
-
-  <div class="fallback" id="fallback">
-    <p>
-      The site could not be displayed in this frame.
-      <br><br>
-      <a href="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/" target="_blank" rel="noopener">
-        Open Classroom-X-Zone in a new tab
-      </a>
-    </p>
-  </div>
-
-  <script>
-    const frame = document.getElementById("siteFrame");
-    const status = document.getElementById("status");
-    const fallback = document.getElementById("fallback");
-
-    frame.addEventListener("load", () => {
-      status.textContent = "Site loaded";
-    });
-
-    frame.addEventListener("error", () => {
-      status.textContent = "Could not load site";
-      fallback.style.display = "flex";
-    });
-
-    document.getElementById("reload").addEventListener("click", () => {
-      status.textContent = "Reloading…";
-      fallback.style.display = "none";
-      frame.src = frame.src;
+</body>
+</html>`);
+      tab.document.close();
+      document.getElementById("status").textContent = "Opened in a blank tab.";
     });
   </script>
 </body>
