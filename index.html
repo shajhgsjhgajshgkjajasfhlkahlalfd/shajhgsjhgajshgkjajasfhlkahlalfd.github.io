@@ -1721,7 +1721,8 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
     <div class="win-bar" data-drag>
       <div class="wt"><b>Admin Dashboard</b><small id="admin-status" role="status" aria-live="polite">Not loaded yet</small></div>
       <span class="grow"></span>
-      <div class="btns"><button class="btn" type="button" onclick="adminRefresh()">Refresh</button><button class="btn" type="button" onclick="adminClearErrors()">Clear Errors</button></div>
+      <small style="color:var(--ink-3);margin-right:8px">Signed in as <b id="admin-whoami" style="color:var(--ink)">—</b></small>
+      <div class="btns"><button class="btn" type="button" onclick="adminRefresh()">Refresh</button><button class="btn" type="button" onclick="adminClearErrors()">Clear Errors</button><button class="btn" type="button" data-modact="acct-logout">Log out</button></div>
     </div>
     <div class="win-body">
       <div id="admin-live" class="admin-live"></div>
@@ -1772,6 +1773,28 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
         <div><p class="group-h">User reports</p><div id="admin-reports" class="group admin-list"></div></div>
         <div><p class="group-h">Audit log</p><div id="admin-audit" class="group admin-list"></div></div>
         <div><p class="group-h">Admin notes (private)</p><div class="group" style="padding:12px;display:grid;gap:8px"><input class="field" id="admin-n-name" maxlength="30" placeholder="Username"><input class="field" id="admin-n-text" maxlength="300" placeholder="Note"><button class="btn" type="button" data-modact="note-save">Save note</button></div><div id="admin-notes" class="group admin-list" style="margin-top:10px"></div></div>
+      </div>
+      <p class="group-h" style="margin-top:22px">Admin accounts <small style="font-weight:400;color:var(--ink-3)">Each admin signs in with their own password. Stored only on this device.</small></p>
+      <div class="admin-cols">
+        <div>
+          <p class="group-h">Add an admin</p>
+          <div class="group" style="padding:12px;display:grid;gap:8px">
+            <input class="field" id="admin-acct-name" maxlength="30" placeholder="Name">
+            <input class="field" id="admin-acct-pass" type="password" maxlength="60" placeholder="Password (min 6 characters)" autocomplete="new-password">
+            <input class="field" id="admin-acct-pass2" type="password" maxlength="60" placeholder="Confirm password" autocomplete="new-password">
+            <button class="btn primary" type="button" data-modact="acct-add">Add admin</button>
+          </div>
+          <p class="group-h" style="margin-top:10px">Existing admins <span id="admin-acct-count"></span></p>
+          <div id="admin-accounts" class="group admin-list"></div>
+        </div>
+        <div>
+          <p class="group-h">My account</p>
+          <div class="group" style="padding:12px;display:grid;gap:8px">
+            <input class="field" id="admin-pw-new" type="password" maxlength="60" placeholder="New password (min 6 characters)" autocomplete="new-password">
+            <input class="field" id="admin-pw-new2" type="password" maxlength="60" placeholder="Confirm new password" autocomplete="new-password">
+            <button class="btn" type="button" data-modact="acct-changepw">Change my password</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -5689,33 +5712,62 @@ document.addEventListener('keydown', e => {
     if (adminSequence.join(',') === adminCode.join(',')) { adminSequence = []; requestAdminAccess(); }
 });
 
-let adminKey = '';
+let adminKey = '', adminName = '';
+// Legacy single shared password — still honored forever so nobody who already
+// knows this hash gets locked out when upgrading to named admin accounts.
 const ADMIN_HASH_BUILTIN = '4c62f6bac27a480dbc0418546652f9d83d1516b557597d085374aa84c94a75c4';
 const ADMIN_HASH_KEY = 'cxz_admin_hash';
+// Named admin accounts: [{name, hash}], one password per admin, kept on this device only.
+const ADMIN_ACCOUNTS_KEY = 'cxz_admin_accounts';
 async function adminHashHex(str) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
     return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 function adminReadJSON(key) { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function adminAccounts() { return adminReadJSON(ADMIN_ACCOUNTS_KEY).filter(a => a && a.name && a.hash); }
+function saveAdminAccounts(list) { localStorage.setItem(ADMIN_ACCOUNTS_KEY, JSON.stringify(list)); }
+// One-time migration: an existing single shared password becomes the first named account.
+function migrateLegacyAdmin() {
+    if (adminAccounts().length) return;
+    const legacy = localStorage.getItem(ADMIN_HASH_KEY);
+    if (legacy) saveAdminAccounts([{ name: 'Admin', hash: legacy }]);
+}
 
 async function requestAdminAccess() {
     if (!(window.crypto && crypto.subtle)) { Dialog.alert('Secure page required', 'The admin dashboard needs a secure (HTTPS) page.'); return; }
-    const stored = ADMIN_HASH_BUILTIN || localStorage.getItem(ADMIN_HASH_KEY);
-    if (!stored) {
-        const p1 = await Dialog.prompt('Create an admin password', 'No admin password is set on this device yet. Use at least 6 characters.', { password: true, okText: 'Continue' });
+    migrateLegacyAdmin();
+    const accounts = adminAccounts();
+    if (!accounts.length && !ADMIN_HASH_BUILTIN) {
+        const name = (await Dialog.prompt('Create the first admin account', 'Pick a name for this admin account. More admins can be added later from the dashboard.', { placeholder: 'e.g. Alex', okText: 'Continue' }) || '').trim().slice(0, 30);
+        if (!name) return;
+        const p1 = await Dialog.prompt('Create a password for ' + name, 'Use at least 6 characters.', { password: true, okText: 'Continue' });
         if (p1 === null) return;
         if (p1.length < 6) { Dialog.alert('Password too short', 'Use at least 6 characters.'); return; }
-        const p2 = await Dialog.prompt('Confirm admin password', '', { password: true });
+        const p2 = await Dialog.prompt('Confirm password', '', { password: true });
         if (p2 !== p1) { Dialog.alert("Passwords don't match", 'Try again.'); return; }
-        localStorage.setItem(ADMIN_HASH_KEY, await adminHashHex(p1));
-        adminKey = p1; openAdminPanel(); return;
+        saveAdminAccounts([{ name, hash: await adminHashHex(p1) }]);
+        adminKey = p1; adminName = name; openAdminPanel(); return;
     }
-    const pw = await Dialog.prompt('Admin Dashboard', 'Enter the admin password.', { password: true, placeholder: 'Password', okText: 'Unlock' });
+    const pw = await Dialog.prompt('Admin Dashboard', 'Enter your admin password.', { password: true, placeholder: 'Password', okText: 'Unlock' });
     if (pw === null) return;
-    if ((await adminHashHex(pw)) === stored) { adminKey = pw; openAdminPanel(); }
-    else Dialog.alert('Access denied', 'That password is incorrect.');
+    const hash = await adminHashHex(pw);
+    const match = accounts.find(a => a.hash === hash);
+    if (match) { adminKey = pw; adminName = match.name; openAdminPanel(); return; }
+    if (ADMIN_HASH_BUILTIN && hash === ADMIN_HASH_BUILTIN) { adminKey = pw; adminName = 'Owner'; openAdminPanel(); return; }
+    Dialog.alert('Access denied', 'That password is incorrect.');
 }
 window.requestAdminAccess = requestAdminAccess;
+
+function renderAdminAccounts() {
+    const box = byId('admin-accounts'); if (!box) return;
+    const accounts = adminAccounts();
+    byId('admin-acct-count').textContent = '(' + accounts.length + ')';
+    box.innerHTML = accounts.length ? accounts.map(a => '<div class="suggest-item"><strong>' + esc(a.name) + '</strong>' + (a.name === adminName ? ' <small>(you)</small>' : '') +
+        (accounts.length > 1 ? '<div class="admin-act"><button class="btn" type="button" data-modact="acct-del" data-name="' + esc(a.name) + '">Remove</button></div>' : '') + '</div>').join('')
+        : '<div class="suggest-item">No named admins yet.</div>';
+    byId('admin-whoami').textContent = adminName || 'Owner';
+}
+window.renderAdminAccounts = renderAdminAccounts;
 
 /* Telemetry: random per-tab session id only, no personal data */
 const ADMIN_API = SUGGESTION_ENDPOINT;
@@ -5838,6 +5890,7 @@ async function adminClearErrors() {
 }
 function openAdminPanel() {
     window.__cxzAdminUnlocked = true;
+    renderAdminAccounts();
     if (CXZPlayer.isVisible()) CXZPlayer.minimize();
     if (Launchpad.isOpen()) { Launchpad.show('admin'); return; }
     adminRefresh(); startAdminLive();
@@ -6084,6 +6137,36 @@ window.Mod = (() => {
         } else if (a === 'an-refresh') { loadLogs();
         } else if (a === 'save-flags') {
             await adminOp('flags', { maintenance: byId('admin-f-maint').checked, maintenanceText: byId('admin-f-text').value.trim(), chatOff: byId('admin-f-chat').checked }); showToast('Site controls saved.', 'Moderation');
+        } else if (a === 'acct-add') {
+            const name = byId('admin-acct-name').value.trim().slice(0, 30);
+            const p1 = byId('admin-acct-pass').value, p2 = byId('admin-acct-pass2').value;
+            if (!name) return showToast('Enter a name for the new admin.', 'Admin accounts');
+            if (adminAccounts().some(x => x.name.toLowerCase() === name.toLowerCase())) return showToast('An admin named “' + name + '” already exists.', 'Admin accounts');
+            if (p1.length < 6) return showToast('Password needs at least 6 characters.', 'Admin accounts');
+            if (p1 !== p2) return showToast("Passwords don't match.", 'Admin accounts');
+            saveAdminAccounts(adminAccounts().concat([{ name, hash: await adminHashHex(p1) }]));
+            byId('admin-acct-name').value = ''; byId('admin-acct-pass').value = ''; byId('admin-acct-pass2').value = '';
+            renderAdminAccounts(); showToast('Added admin “' + name + '”.', 'Admin accounts');
+        } else if (a === 'acct-del') {
+            const name = b.dataset.name;
+            if (name === adminName) return showToast("You can't remove the account you're signed in as.", 'Admin accounts');
+            if (!(await Dialog.confirm('Remove admin “' + name + '”?', 'They will need a new account to get back in.', { okText: 'Remove' }))) return;
+            saveAdminAccounts(adminAccounts().filter(x => x.name !== name));
+            renderAdminAccounts(); showToast('Removed “' + name + '”.', 'Admin accounts');
+        } else if (a === 'acct-changepw') {
+            const p1 = byId('admin-pw-new').value, p2 = byId('admin-pw-new2').value;
+            if (p1.length < 6) return showToast('Password needs at least 6 characters.', 'Admin accounts');
+            if (p1 !== p2) return showToast("Passwords don't match.", 'Admin accounts');
+            const accounts = adminAccounts();
+            const idx = accounts.findIndex(x => x.name === adminName);
+            if (idx === -1) return showToast("Can't change a password for the built-in owner account here.", 'Admin accounts');
+            accounts[idx] = { name: adminName, hash: await adminHashHex(p1) };
+            saveAdminAccounts(accounts); adminKey = p1;
+            byId('admin-pw-new').value = ''; byId('admin-pw-new2').value = '';
+            showToast('Password updated.', 'Admin accounts');
+        } else if (a === 'acct-logout') {
+            window.__cxzAdminUnlocked = false; adminKey = ''; adminName = '';
+            stopAdminLive(); OS.close('admin'); showToast('Logged out.', 'Admin accounts');
         }
     });
 
