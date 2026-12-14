@@ -277,15 +277,15 @@
     "img": "https://pizzaedition.com/tiles/94/rocketsocderby.avif/#proxy"
   },
   {
-    "file": "pfr.html",
-    "title": "Pokemon: FireRed",
-    "tagline": "Pokemon",
-    "img": "./g/assets/694.png"
-  },
-  {
     "file": "sm64.html",
     "title": "Super Mario 64",
     "tagline": "The best super mario bros game",
     "img": "./g/assets/588.png"
+  },
+  {
+    "file": "https://osu.ppy.sh/#proxy",
+    "title": "OSU!",
+    "tagline": "The best rythm game(besides gd)",
+    "img": "./g/assets/130.png"
   }
 ]
