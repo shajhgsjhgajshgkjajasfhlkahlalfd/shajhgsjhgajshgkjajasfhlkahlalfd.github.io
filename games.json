@@ -1,11 +1,5 @@
 [
   {
-    "file": "attackhole.html",
-    "title": "Attack Hole",
-    "tagline": "Gun in hole",
-    "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUeLZDHd5LUCASJvDCntWt3Z0M5ZmNEMKJfBgjMbx98Q&s=10"
-  },
-  {
     "file": "FNAF.html",
     "title": "FNAF",
     "tagline": "Five Nights at Freddy's",
@@ -90,7 +84,7 @@
     "img": "./g/assets/465.png"
   },
   {
-    "file": "Baseball_Bros.html",
+    "file": "https://baseballbros.io/#proxy",
     "title": "Baseball Bros",
     "tagline": "Baseball",
     "img": "./g/assets/547.png"
