@@ -281,5 +281,11 @@
     "title": "Pokemon: FireRed",
     "tagline": "Pokemon",
     "img": "./g/assets/694.png"
+  },
+  {
+    "file": "sm64.html",
+    "title": "Super Mario 64",
+    "tagline": "The best super mario bros game",
+    "img": "./g/assets/588.png"
   }
 ]
