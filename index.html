@@ -1068,6 +1068,10 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 #mw-appeal{width:100%;margin-top:18px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;resize:none}
 #mw-send{margin-top:8px;padding:8px 18px;border-radius:10px;border:0;background:#fff;color:#111;font-weight:600;cursor:pointer}
 #mw-note{display:block;margin-top:8px;color:rgba(235,235,245,.7)}
+#mw-admin-form{display:flex;gap:8px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
+#mw-admin-form input{flex:1;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit}
+#mw-admin-form button{padding:9px 16px;border-radius:9px;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;cursor:pointer}
+#mw-admin-err{display:block;margin-top:6px;color:#ff6b6b;min-height:14px}
 </style>
 <style id="theme-colored-widgets">
 /* Desktop widgets follow the active accent/theme palette. */
@@ -1722,11 +1726,11 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
       <div class="wt"><b>Admin Dashboard</b><small id="admin-status" role="status" aria-live="polite">Not loaded yet</small></div>
       <span class="grow"></span>
       <small style="color:var(--ink-3);margin-right:8px">Signed in as <b id="admin-whoami" style="color:var(--ink)">—</b></small>
-      <div class="btns"><button class="btn" type="button" onclick="adminRefresh()">Refresh</button><button class="btn" type="button" onclick="adminClearErrors()">Clear Errors</button><button class="btn" type="button" data-modact="acct-logout">Log out</button></div>
+      <div class="btns"><button class="btn" type="button" onclick="adminRefresh()">Refresh</button><button class="btn" type="button" onclick="adminClearErrors()" data-admin-tier="full">Clear Errors</button><button class="btn" type="button" data-modact="acct-logout">Log out</button></div>
     </div>
     <div class="win-body">
       <div id="admin-live" class="admin-live"></div>
-      <div class="admin-cols">
+      <div class="admin-cols" data-admin-tier="full">
         <div><p class="group-h">Suggestions <span id="admin-sugg-count"></span> <button class="btn" type="button" data-modact="clearsugg" style="margin-left:6px;padding:1px 8px;font-size:11px">Clear all</button></p><div id="admin-suggestions" class="group admin-list"></div></div>
         <div><p class="group-h">Errors <span id="admin-err-count"></span></p><div id="admin-errors" class="group admin-list"></div></div>
         <div><p class="group-h">Site stats</p><div id="admin-stats" class="group"></div></div>
@@ -1765,23 +1769,24 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
           </div>
         </div>
       </div>
-      <div class="admin-cols" style="margin-top:14px">
+      <div class="admin-cols" style="margin-top:14px" data-admin-tier="full">
         <div><p class="group-h">Analytics · last 7 days <button class="btn" type="button" data-modact="an-refresh" style="margin-left:6px;padding:1px 8px;font-size:11px">Refresh</button></p><div id="admin-analytics" class="group" style="padding:12px"><small>Loading…</small></div></div>
         <div><p class="group-h">Broken link checker</p><div class="group" style="padding:12px;display:grid;gap:8px"><button class="btn primary" type="button" id="lc-btn" data-modact="check-links">Check all game links</button><small id="lc-status" style="color:var(--ink-3)">Tests every game link from the server and lists the ones that fail.</small></div><div id="lc-results" class="group admin-list" style="margin-top:10px"></div></div>
       </div>
       <div class="admin-cols" style="margin-top:14px">
-        <div><p class="group-h">User reports</p><div id="admin-reports" class="group admin-list"></div></div>
-        <div><p class="group-h">Audit log</p><div id="admin-audit" class="group admin-list"></div></div>
+        <div data-admin-tier="full"><p class="group-h">User reports</p><div id="admin-reports" class="group admin-list"></div></div>
+        <div data-admin-tier="full"><p class="group-h">Audit log</p><div id="admin-audit" class="group admin-list"></div></div>
         <div><p class="group-h">Admin notes (private)</p><div class="group" style="padding:12px;display:grid;gap:8px"><input class="field" id="admin-n-name" maxlength="30" placeholder="Username"><input class="field" id="admin-n-text" maxlength="300" placeholder="Note"><button class="btn" type="button" data-modact="note-save">Save note</button></div><div id="admin-notes" class="group admin-list" style="margin-top:10px"></div></div>
       </div>
-      <p class="group-h" style="margin-top:22px">Admin accounts <small style="font-weight:400;color:var(--ink-3)">Each admin signs in with their own password. Stored only on this device.</small></p>
+      <p class="group-h" style="margin-top:22px" data-admin-tier="full">Admin accounts <small style="font-weight:400;color:var(--ink-3)">Each admin signs in with their own password. Restricted admins can moderate but won't see this section, analytics, suggestions, errors, reports or the audit log.</small></p>
       <div class="admin-cols">
-        <div>
+        <div data-admin-tier="full">
           <p class="group-h">Add an admin</p>
           <div class="group" style="padding:12px;display:grid;gap:8px">
             <input class="field" id="admin-acct-name" maxlength="30" placeholder="Name">
             <input class="field" id="admin-acct-pass" type="password" maxlength="60" placeholder="Password (min 6 characters)" autocomplete="new-password">
             <input class="field" id="admin-acct-pass2" type="password" maxlength="60" placeholder="Confirm password" autocomplete="new-password">
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="admin-acct-full"> Give full access (analytics, suggestions, reports, managing admins). Off by default — restricted admins can still moderate.</label>
             <button class="btn primary" type="button" data-modact="acct-add">Add admin</button>
           </div>
           <p class="group-h" style="margin-top:10px">Existing admins <span id="admin-acct-count"></span></p>
@@ -1799,6 +1804,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
     </div>
   </div>
 </section>
+
 
 <section class="win nosidebar" id="about" data-app="about" aria-label="About">
   <div class="win-main">
@@ -1897,7 +1903,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
       <button type="button" class="link" id="auth-new">Create a new account</button>
       <button type="button" class="link" id="auth-login" hidden>I already have an account</button>
       <button type="button" class="link" id="auth-back" hidden>Back to sign in</button>
-      <button type="button" class="link" id="auth-guest" hidden>Continue as guest</button>
     </div>
     <p class="lock-note">Accounts are optional, but GN-Math games and Movies need one. Accounts are saved only in this browser. You'll get a recovery code when you create one — it's the only way to reset a forgotten password.</p>
   </div>
@@ -5277,7 +5282,7 @@ const NebulaAuth = (() => {
         byId('auth-pass').placeholder = reset ? 'New password' : login ? 'Enter Password' : 'Password';
         byId('lock-title').textContent = signup ? 'Create your account' : reset ? 'Reset your password' : 'Welcome back';
         byId('lock-title').hidden = login && has;
-        byId('auth-sub').textContent = signup ? 'Your account is saved to the cloud so you can sign in on any device. Or skip this and continue as a guest.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
+        byId('auth-sub').textContent = signup ? 'An account is required to use this site. It’s saved to the cloud so you can sign in on any device.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
         byId('auth-sub').hidden = login && has;
         byId('auth-submit').textContent = signup ? 'Create Account' : 'Reset Password';
         byId('auth-pass').autocomplete = (signup || reset) ? 'new-password' : 'current-password';
@@ -5296,7 +5301,6 @@ const NebulaAuth = (() => {
         form.reset(); byId('auth-keep').checked = true;
         if (preselect) { byId('auth-user').value = preselect; lsSet('nebula_last', preselect); }
         setMode(Object.keys(accounts()).length ? 'login' : 'signup');
-        byId('auth-guest').hidden = !!user;
         setTimeout(() => { (mode === 'login' && byId('auth-user').value ? byId('auth-pass') : byId('auth-user')).focus(); }, 40);
     }
     function err(msg) {
@@ -5413,7 +5417,6 @@ const NebulaAuth = (() => {
         showAuth();
         return false;
     }
-    byId('auth-guest').addEventListener('click', () => { pendingResume = null; lock.hidden = true; form.reset(); enter(); });
     function lockScreen() {
         if (!user) { showAuth(); return; }
         const u = user;
@@ -5514,9 +5517,8 @@ const NebulaAuth = (() => {
 
     function start() {
         user = sessionUser();
-        if (user) { const a0 = accounts()[user]; if (a0.onboarded) enter(); else startOnboarding(); }
-        else if (lsGet('nebula_prompted', '') !== '1') { lsSet('nebula_prompted', '1'); showAuth(); }
-        else enter();
+        if (user) { const a0 = accounts()[user]; if (a0.onboarded) enter(); else startOnboarding(); return; }
+        showAuth(); // an account is required — there is no guest/skip path
     }
     return {
         start, showAuth, require: requireAccount, lock: lockScreen, logout, openAccount: openAcct, setLocked,
@@ -5712,12 +5714,16 @@ document.addEventListener('keydown', e => {
     if (adminSequence.join(',') === adminCode.join(',')) { adminSequence = []; requestAdminAccess(); }
 });
 
-let adminKey = '', adminName = '';
+let adminKey = '', adminName = '', adminFull = true;
 // Legacy single shared password — still honored forever so nobody who already
-// knows this hash gets locked out when upgrading to named admin accounts.
+// knows this hash gets locked out when upgrading to named admin accounts. It's
+// always treated as the "Owner", a permanent full-access account.
 const ADMIN_HASH_BUILTIN = '4c62f6bac27a480dbc0418546652f9d83d1516b557597d085374aa84c94a75c4';
 const ADMIN_HASH_KEY = 'cxz_admin_hash';
-// Named admin accounts: [{name, hash}], one password per admin, kept on this device only.
+// Named admin accounts: [{name, hash, full}], one password per admin, cached on this
+// device (the server in backend.gs is the source of truth — see adminVerify). Only
+// "full" admins see analytics, suggestions, the error log, reports, the audit log,
+// or the Admin accounts section itself; everyone else can still moderate.
 const ADMIN_ACCOUNTS_KEY = 'cxz_admin_accounts';
 async function adminHashHex(str) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -5726,11 +5732,12 @@ async function adminHashHex(str) {
 function adminReadJSON(key) { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function adminAccounts() { return adminReadJSON(ADMIN_ACCOUNTS_KEY).filter(a => a && a.name && a.hash); }
 function saveAdminAccounts(list) { localStorage.setItem(ADMIN_ACCOUNTS_KEY, JSON.stringify(list)); }
-// One-time migration: an existing single shared password becomes the first named account.
+// One-time migration: an existing single shared password becomes the first named account
+// (full access, since it used to be the only admin password there was).
 function migrateLegacyAdmin() {
     if (adminAccounts().length) return;
     const legacy = localStorage.getItem(ADMIN_HASH_KEY);
-    if (legacy) saveAdminAccounts([{ name: 'Admin', hash: legacy }]);
+    if (legacy) saveAdminAccounts([{ name: 'Admin', hash: legacy, full: true }]);
 }
 
 async function requestAdminAccess() {
@@ -5745,27 +5752,62 @@ async function requestAdminAccess() {
         if (p1.length < 6) { Dialog.alert('Password too short', 'Use at least 6 characters.'); return; }
         const p2 = await Dialog.prompt('Confirm password', '', { password: true });
         if (p2 !== p1) { Dialog.alert("Passwords don't match", 'Try again.'); return; }
-        saveAdminAccounts([{ name, hash: await adminHashHex(p1) }]);
-        adminKey = p1; adminName = name; openAdminPanel(); return;
+        const hash0 = await adminHashHex(p1);
+        saveAdminAccounts([{ name, hash: hash0, full: true }]); // the first admin ever is always full access
+        adminKey = p1; adminName = name; adminFull = true;
+        try { await adminFetch({ action: 'accounts_add', name, hash: hash0, full: true }); } catch (e) {}
+        openAdminPanel(); return;
     }
     const pw = await Dialog.prompt('Admin Dashboard', 'Enter your admin password.', { password: true, placeholder: 'Password', okText: 'Unlock' });
     if (pw === null) return;
     const hash = await adminHashHex(pw);
-    const match = accounts.find(a => a.hash === hash);
-    if (match) { adminKey = pw; adminName = match.name; openAdminPanel(); return; }
-    if (ADMIN_HASH_BUILTIN && hash === ADMIN_HASH_BUILTIN) { adminKey = pw; adminName = 'Owner'; openAdminPanel(); return; }
+    // Ask the server first — it's the source of truth for every named admin, including
+    // ones added on a different device. Falls back to this device's own cached list
+    // (and the permanent built-in password) if the server can't be reached.
+    let who = await adminVerify(pw);
+    if (!who) {
+        const match = accounts.find(a => a.hash === hash);
+        if (match) who = { name: match.name, full: !!match.full };
+        else if (ADMIN_HASH_BUILTIN && hash === ADMIN_HASH_BUILTIN) who = { name: 'Owner', full: true };
+    }
+    if (who) {
+        adminKey = pw; adminName = who.name; adminFull = who.name === 'Owner' || !!who.full;
+        if (who.name !== 'Owner') saveAdminAccounts(accounts.filter(a => a.name !== who.name).concat([{ name: who.name, hash, full: adminFull }])); // keep local cache fresh
+        openAdminPanel(); return;
+    }
     Dialog.alert('Access denied', 'That password is incorrect.');
 }
 window.requestAdminAccess = requestAdminAccess;
+
+// Asks the server whose admin account a password belongs to, and whether it's full
+// access. Returns null on a wrong password or if the server can't be reached —
+// either way the caller falls back to this device's local account list.
+async function adminVerify(pw) {
+    try {
+        const res = await fetch(ADMIN_API, { method: 'POST', body: JSON.stringify({ type: 'admin', key: pw, action: 'whoami' }) });
+        const data = await res.json();
+        return (data && data.name) ? { name: data.name, full: !!data.full } : null;
+    } catch (e) { return null; }
+}
+
+// Shows/hides the dashboard sections a restricted (non-full) admin shouldn't see.
+function applyAdminTier() {
+    document.querySelectorAll('[data-admin-tier="full"]').forEach(el => { el.hidden = !adminFull; });
+}
+window.applyAdminTier = applyAdminTier;
 
 function renderAdminAccounts() {
     const box = byId('admin-accounts'); if (!box) return;
     const accounts = adminAccounts();
     byId('admin-acct-count').textContent = '(' + accounts.length + ')';
-    box.innerHTML = accounts.length ? accounts.map(a => '<div class="suggest-item"><strong>' + esc(a.name) + '</strong>' + (a.name === adminName ? ' <small>(you)</small>' : '') +
-        (accounts.length > 1 ? '<div class="admin-act"><button class="btn" type="button" data-modact="acct-del" data-name="' + esc(a.name) + '">Remove</button></div>' : '') + '</div>').join('')
+    box.innerHTML = accounts.length ? accounts.map(a => '<div class="suggest-item"><strong>' + esc(a.name) + '</strong> <small>' + (a.full ? 'Full access' : 'Restricted') + (a.name === adminName ? ' · (you)' : '') + '</small>' +
+        '<div class="admin-act">' +
+        (a.name === adminName ? '' : '<button class="btn" type="button" data-modact="acct-tier" data-name="' + esc(a.name) + '" data-full="' + (a.full ? '0' : '1') + '">' + (a.full ? 'Make restricted' : 'Make full access') + '</button>') +
+        (accounts.length > 1 ? '<button class="btn" type="button" data-modact="acct-del" data-name="' + esc(a.name) + '">Remove</button>' : '') +
+        '</div></div>').join('')
         : '<div class="suggest-item">No named admins yet.</div>';
     byId('admin-whoami').textContent = adminName || 'Owner';
+    applyAdminTier();
 }
 window.renderAdminAccounts = renderAdminAccounts;
 
@@ -5850,6 +5892,14 @@ function renderAdminStats(t) {
     byId('admin-stats').innerHTML = rows.map(([k, v]) => '<div class="row"><span class="rl">' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join('');
 }
 async function adminRefresh() {
+    applyAdminTier();
+    if (!adminFull) {
+        // Restricted admins don't get suggestions/errors/analytics — just moderation + live count.
+        setAdminStatus('Signed in as ' + adminName + ' (restricted)');
+        if (window.Mod) Mod.refresh().then(() => Mod.renderAdmin());
+        try { const d = await adminFetch({ action: 'ccu' }); renderAdminLive(d.ccu, { suggestions: '—', errors: '—' }); } catch (e) {}
+        return;
+    }
     setAdminStatus('Loading…');
     if (window.Mod) Mod.refresh().then(() => Mod.renderAdmin());
     const allSugg = adminReadJSON('cxz_suggestions'), localSugg = allSugg.filter(s => !s.sent), localErrs = adminReadJSON('cxz-errors');
@@ -5970,15 +6020,41 @@ window.Mod = (() => {
     /* ---------- Enforcement ---------- */
     const WALLED = ['menubar', 'desktop', 'windows', 'dock-wrap', 'cxz-player', 'cxz-movie-player'];
     let wallTimer = null;
-    function wall(title, text, appeal) {
+    function wall(title, text, appeal, adminUnlock) {
         let w = byId('mod-wall');
         if (!title) {
             if (w) { w.remove(); if (!document.body.classList.contains('locked')) WALLED.forEach(id => { const e = byId(id); if (e) e.inert = false; }); }
             clearInterval(wallTimer); wallTimer = null; wallKey = ''; return;
         }
-        const k = title + '|' + text;
+        const k = title + '|' + text + '|' + (adminUnlock ? '1' : '0');
         if (!w) { w = document.createElement('div'); w.id = 'mod-wall'; w.setAttribute('role', 'alertdialog'); document.body.appendChild(w); }
-        if (k !== wallKey) { w.innerHTML = '<div class="mw-card"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + (appeal ? '<textarea id="mw-appeal" maxlength="400" rows="3" placeholder="Think this was a mistake? Tell the admins why."></textarea><button id="mw-send" type="button">Send appeal</button><small id="mw-note"></small>' : '') + '</div>'; wallKey = k; }
+        if (k !== wallKey) {
+            w.innerHTML = '<div class="mw-card"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
+                (appeal ? '<textarea id="mw-appeal" maxlength="400" rows="3" placeholder="Think this was a mistake? Tell the admins why."></textarea><button id="mw-send" type="button">Send appeal</button><small id="mw-note"></small>' : '') +
+                (adminUnlock ? '<form id="mw-admin-form"><input type="password" id="mw-admin-pw" placeholder="Admin password" autocomplete="current-password"><button type="submit">Unlock</button></form><small id="mw-admin-err"></small>' : '') +
+                '</div>';
+            wallKey = k;
+            if (adminUnlock) {
+                byId('mw-admin-form').addEventListener('submit', async ev => {
+                    ev.preventDefault();
+                    const pw = byId('mw-admin-pw').value, btn = ev.target.querySelector('button'), errEl = byId('mw-admin-err');
+                    if (!pw) return;
+                    btn.disabled = true; errEl.textContent = '';
+                    let who = await adminVerify(pw);
+                    if (!who) {
+                        const hash = await adminHashHex(pw), match = adminAccounts().find(a => a.hash === hash);
+                        if (match) who = { name: match.name, full: !!match.full };
+                        else if (ADMIN_HASH_BUILTIN && hash === ADMIN_HASH_BUILTIN) who = { name: 'Owner', full: true };
+                    }
+                    btn.disabled = false;
+                    if (!who) { errEl.textContent = 'Incorrect password.'; return; }
+                    adminKey = pw; adminName = who.name; adminFull = who.name === 'Owner' || !!who.full;
+                    window.__cxzAdminUnlocked = true;
+                    showToast('Welcome back, ' + adminName + ' — maintenance mode bypassed for you.', 'Admin');
+                    apply();
+                });
+            }
+        }
         const lock = () => WALLED.forEach(id => { const e = byId(id); if (e) e.inert = true; });
         lock(); if (!wallTimer) wallTimer = setInterval(lock, 2000);
     }
@@ -6012,7 +6088,7 @@ window.Mod = (() => {
             const b = state.bans.find(x => x.id ? x.id === UID : String(x.name).toLowerCase() === uname());
             wall('You’ve been banned', (b && b.reason ? b.reason : 'An admin has removed your access to this site.'), true);
         } else if (!isAdmin() && f.maintenance) {
-            wall('Down for maintenance', f.maintenanceText || 'We’ll be back shortly. Please check again in a bit.');
+            wall('Down for maintenance', f.maintenanceText || 'We’ll be back shortly. Please check again in a bit.', false, true);
         } else wall('');
         showMessages(); notifyReplies();
         if (typeof renderSuggestions === 'function') renderSuggestions();
@@ -6141,18 +6217,32 @@ window.Mod = (() => {
             const name = byId('admin-acct-name').value.trim().slice(0, 30);
             const p1 = byId('admin-acct-pass').value, p2 = byId('admin-acct-pass2').value;
             if (!name) return showToast('Enter a name for the new admin.', 'Admin accounts');
-            if (adminAccounts().some(x => x.name.toLowerCase() === name.toLowerCase())) return showToast('An admin named “' + name + '” already exists.', 'Admin accounts');
+            if (name.toLowerCase() === 'owner' || adminAccounts().some(x => x.name.toLowerCase() === name.toLowerCase())) return showToast('An admin named “' + name + '” already exists.', 'Admin accounts');
             if (p1.length < 6) return showToast('Password needs at least 6 characters.', 'Admin accounts');
             if (p1 !== p2) return showToast("Passwords don't match.", 'Admin accounts');
-            saveAdminAccounts(adminAccounts().concat([{ name, hash: await adminHashHex(p1) }]));
-            byId('admin-acct-name').value = ''; byId('admin-acct-pass').value = ''; byId('admin-acct-pass2').value = '';
-            renderAdminAccounts(); showToast('Added admin “' + name + '”.', 'Admin accounts');
+            const full = byId('admin-acct-full').checked;
+            const hash = await adminHashHex(p1);
+            saveAdminAccounts(adminAccounts().concat([{ name, hash, full }]));
+            byId('admin-acct-name').value = ''; byId('admin-acct-pass').value = ''; byId('admin-acct-pass2').value = ''; byId('admin-acct-full').checked = false;
+            renderAdminAccounts();
+            try { await adminFetch({ action: 'accounts_add', name, hash, full }); showToast('Added ' + (full ? 'full-access' : 'restricted') + ' admin “' + name + '” — they can sign in from any device.', 'Admin accounts'); }
+            catch (err) { showToast('Added “' + name + '” on this device only — server sync failed (' + (err.message || err) + '). They can only sign in from this browser until it syncs.', 'Admin accounts'); }
+        } else if (a === 'acct-tier') {
+            const name = b.dataset.name, full = b.dataset.full === '1';
+            const accounts = adminAccounts();
+            const idx = accounts.findIndex(x => x.name === name);
+            if (idx !== -1) { accounts[idx].full = full; saveAdminAccounts(accounts); }
+            renderAdminAccounts();
+            try { await adminFetch({ action: 'accounts_setfull', name, full }); showToast('“' + name + '” is now ' + (full ? 'full access' : 'restricted') + '.', 'Admin accounts'); }
+            catch (err) { showToast('Changed on this device. Server sync failed: ' + (err.message || err), 'Admin accounts'); }
         } else if (a === 'acct-del') {
             const name = b.dataset.name;
             if (name === adminName) return showToast("You can't remove the account you're signed in as.", 'Admin accounts');
             if (!(await Dialog.confirm('Remove admin “' + name + '”?', 'They will need a new account to get back in.', { okText: 'Remove' }))) return;
             saveAdminAccounts(adminAccounts().filter(x => x.name !== name));
-            renderAdminAccounts(); showToast('Removed “' + name + '”.', 'Admin accounts');
+            renderAdminAccounts();
+            try { await adminFetch({ action: 'accounts_remove', name }); showToast('Removed “' + name + '” everywhere.', 'Admin accounts'); }
+            catch (err) { showToast('Removed “' + name + '” on this device. Server sync failed: ' + (err.message || err), 'Admin accounts'); }
         } else if (a === 'acct-changepw') {
             const p1 = byId('admin-pw-new').value, p2 = byId('admin-pw-new2').value;
             if (p1.length < 6) return showToast('Password needs at least 6 characters.', 'Admin accounts');
@@ -6160,12 +6250,14 @@ window.Mod = (() => {
             const accounts = adminAccounts();
             const idx = accounts.findIndex(x => x.name === adminName);
             if (idx === -1) return showToast("Can't change a password for the built-in owner account here.", 'Admin accounts');
-            accounts[idx] = { name: adminName, hash: await adminHashHex(p1) };
+            const hash = await adminHashHex(p1);
+            accounts[idx] = { name: adminName, hash, full: accounts[idx].full };
             saveAdminAccounts(accounts); adminKey = p1;
             byId('admin-pw-new').value = ''; byId('admin-pw-new2').value = '';
-            showToast('Password updated.', 'Admin accounts');
+            try { await adminFetch({ action: 'accounts_changepw', newHash: hash }); showToast('Password updated everywhere.', 'Admin accounts'); }
+            catch (err) { showToast('Password updated on this device. Server sync failed: ' + (err.message || err), 'Admin accounts'); }
         } else if (a === 'acct-logout') {
-            window.__cxzAdminUnlocked = false; adminKey = ''; adminName = '';
+            window.__cxzAdminUnlocked = false; adminKey = ''; adminName = ''; adminFull = true;
             stopAdminLive(); OS.close('admin'); showToast('Logged out.', 'Admin accounts');
         }
     });
