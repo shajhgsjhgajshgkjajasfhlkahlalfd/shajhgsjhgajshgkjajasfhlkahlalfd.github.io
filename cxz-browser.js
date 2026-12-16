@@ -40,6 +40,214 @@
   var ready = null;       // Promise while/after the proxy is set up
   var lastTarget = '';    // last address we navigated to
 
+  var view = root.querySelector('.cxz-br-view');
+
+  // ---- Tabs and cxz:// pages ----------------------------------------------
+
+  var ENGINES = {
+    duckduckgo: ['DuckDuckGo', 'https://duckduckgo.com/?q='],
+    google: ['Google', 'https://www.google.com/search?q='],
+    bing: ['Bing', 'https://www.bing.com/search?q='],
+    brave: ['Brave Search', 'https://search.brave.com/search?q=']
+  };
+  var PREFS_KEY = 'cxz-browser-prefs', TABS_KEY = 'cxz-browser-tabs';
+  var prefs = { engine: '', restore: true };
+  try { var sp = JSON.parse(localStorage.getItem(PREFS_KEY)); if (sp) { prefs.engine = sp.engine || ''; prefs.restore = sp.restore !== false; } } catch (e) {}
+  function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
+  if (ENGINES[prefs.engine]) SEARCH_URL = ENGINES[prefs.engine][1];
+
+  var SYSTEM_PANES = [['account', 'Account'], ['appearance', 'Appearance'], ['wallpaper', 'Wallpaper'], ['desktop', 'Desktop & Dock'], ['privacy', 'Privacy & Cloaking'], ['startup', 'Startup'], ['sound', 'Sound'], ['gaming', 'Gaming'], ['launcher', 'Launcher & Backup'], ['about', 'About']];
+
+  var tabs = [], activeTab = null;
+  function cur() { return activeTab; }
+
+  var strip = document.createElement('div');
+  strip.className = 'cxz-tabs';
+  strip.setAttribute('role', 'tablist');
+  root.querySelector('.win-main').insertBefore(strip, view);
+
+  var internalEl = document.createElement('div');
+  internalEl.className = 'cxz-br-internal';
+  internalEl.hidden = true;
+  view.appendChild(internalEl);
+
+  var tabStyle = document.createElement('style');
+  tabStyle.textContent =
+    '.cxz-tabs{display:flex;align-items:flex-end;gap:2px;padding:5px 8px 0;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;border-bottom:.5px solid var(--line)}' +
+    '.cxz-tabs::-webkit-scrollbar{display:none}' +
+    '.cxz-tab{display:flex;align-items:center;gap:6px;min-width:90px;max-width:200px;flex:1 1 160px;height:28px;padding:0 5px 0 10px;border-radius:8px 8px 0 0;color:var(--ink-2);font-size:12px;cursor:default;user-select:none}' +
+    '.cxz-tab:hover{background:var(--fill-2)}' +
+    '.cxz-tab[aria-selected=true]{background:var(--fill-2);color:var(--ink);font-weight:600}' +
+    '.cxz-tab .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cxz-tab.loading .tt:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;border:2px solid var(--ink-3);border-top-color:var(--accent-color);animation:cxzBrSpin .7s linear infinite}' +
+    '.cxz-tab .tx{width:18px;height:18px;border:0;border-radius:50%;background:none;color:inherit;padding:0;font-size:14px;line-height:1;opacity:.7;cursor:pointer}' +
+    '.cxz-tab .tx:hover{background:var(--fill-3);opacity:1}' +
+    '.cxz-tab-new{flex:0 0 auto;width:24px;height:24px;margin:0 0 2px 4px;border:0;border-radius:50%;background:none;color:var(--ink-2);font-size:17px;line-height:1;padding:0;cursor:pointer}' +
+    '.cxz-tab-new:hover{background:var(--fill-2);color:var(--ink)}' +
+    '.cxz-br-internal{position:absolute;inset:0;overflow:auto;padding:26px 22px;background:var(--win-solid)}' +
+    '.cxz-br-internal[hidden]{display:none}' +
+    '.cxz-br-internal .wrapi{max-width:640px;margin:0 auto}' +
+    '.cxz-br-internal h2{margin:0 0 14px;font-size:20px;font-weight:700}';
+  document.head.appendChild(tabStyle);
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // cxz://name or cxz://name/section. nebula:// works too.
+  function parseInternal(raw) {
+    var m = /^(?:cxz|nebula):\/\/([a-z0-9-]*)\/?([a-z0-9-]*)/i.exec(String(raw || '').trim());
+    return m ? { name: (m[1] || 'newtab').toLowerCase(), sec: (m[2] || '').toLowerCase() } : null;
+  }
+  function openApp(id) {
+    if (typeof window.switchTab === 'function') window.switchTab(id);
+    else if (window.OS && typeof window.OS.open === 'function') window.OS.open(id);
+  }
+  function openSystem(sec) {
+    if (window.OS && typeof window.OS.open === 'function') window.OS.open('settings');
+    if (sec && window.Settings && typeof window.Settings.show === 'function') setTimeout(function () { window.Settings.show(sec); }, 60);
+  }
+
+  function openInternal(p) {
+    if (p.name === 'newtab') { home(); return; }
+    if (p.name === 'system') { openSystem(p.sec); return; }
+    if (p.name === 'games' || p.name === 'apps' || p.name === 'tools') { openApp(p.name); return; }
+    var t = cur();
+    if (t && t.kind !== 'internal') t.prev = t.url || '';
+    var url = 'cxz://' + p.name + (p.sec ? '/' + p.sec : '');
+    var titles = { settings: 'Browser Settings', about: 'Internal Pages' };
+    if (t) { t.url = url; t.last = ''; t.title = titles[p.name] || 'Not found'; t.loading = false; }
+    lastTarget = '';
+    root.classList.remove('cxz-br-loading');
+    setMsg('', '');
+    renderInternal(p);
+    setView('internal');
+    input.value = url;
+    renderTabs(); saveTabs();
+  }
+
+  function renderInternal(p) {
+    if (p.name === 'settings') {
+      var opts = Object.keys(ENGINES).map(function (k) {
+        return '<option value="' + k + '"' + (SEARCH_URL === ENGINES[k][1] ? ' selected' : '') + '>' + ENGINES[k][0] + '</option>';
+      }).join('');
+      var panes = SYSTEM_PANES.map(function (s) {
+        return '<div class="row"><div class="rl">' + s[1] + '<small>cxz://system/' + s[0] + '</small></div><button class="btn" type="button" data-pane="' + s[0] + '">Open</button></div>';
+      }).join('');
+      internalEl.innerHTML = '<div class="wrapi"><h2>Browser Settings</h2>' +
+        '<div class="group">' +
+        '<div class="row"><label class="rl" for="cxzbs-engine">Search engine<small>Used when you type something that is not an address</small></label><select class="field sm" id="cxzbs-engine">' + opts + '</select></div>' +
+        '<div class="row"><label class="rl" for="cxzbs-restore">Restore tabs<small>Reopen your tabs the next time you open the browser</small></label><input class="switch" type="checkbox" id="cxzbs-restore"' + (prefs.restore ? ' checked' : '') + '></div>' +
+        '<div class="row"><div class="rl">Saved tabs<small>Forget the tabs saved on this device</small></div><button class="btn danger" type="button" id="cxzbs-clear">Clear</button></div>' +
+        '</div><p class="group-h">System Settings</p><div class="group">' + panes + '</div></div>';
+      internalEl.querySelector('#cxzbs-engine').onchange = function (e) { prefs.engine = e.target.value; SEARCH_URL = ENGINES[prefs.engine][1]; savePrefs(); };
+      internalEl.querySelector('#cxzbs-restore').onchange = function (e) {
+        prefs.restore = e.target.checked; savePrefs();
+        if (prefs.restore) saveTabs(); else { try { localStorage.removeItem(TABS_KEY); } catch (x) {} }
+      };
+      internalEl.querySelector('#cxzbs-clear').onclick = function () {
+        try { localStorage.removeItem(TABS_KEY); } catch (x) {}
+        if (typeof window.showToast === 'function') window.showToast('Saved tabs cleared');
+      };
+      [].forEach.call(internalEl.querySelectorAll('[data-pane]'), function (b) { b.onclick = function () { openSystem(b.getAttribute('data-pane')); }; });
+    } else if (p.name === 'about') {
+      var pages = ['newtab', 'settings', 'system/appearance', 'games', 'apps', 'tools', 'about'];
+      internalEl.innerHTML = '<div class="wrapi"><h2>Internal Pages</h2><div class="group">' + pages.map(function (n) {
+        return '<div class="row"><div class="rl">cxz://' + n + '</div><button class="btn" type="button" data-go="cxz://' + n + '">Go</button></div>';
+      }).join('') + '</div></div>';
+      [].forEach.call(internalEl.querySelectorAll('[data-go]'), function (b) { b.onclick = function () { go(b.getAttribute('data-go')); }; });
+    } else {
+      internalEl.innerHTML = '<div class="wrapi"><h2>Page not found</h2><p class="help">There is no page at cxz://' + esc(p.name) + '. <a href="#" data-go="cxz://about">See all internal pages</a>.</p></div>';
+      var a = internalEl.querySelector('[data-go]');
+      if (a) a.onclick = function (e) { e.preventDefault(); go('cxz://about'); };
+    }
+  }
+
+  // ---- Tab strip ----
+  function renderTabs() {
+    strip.textContent = '';
+    tabs.forEach(function (t) {
+      var el = document.createElement('div');
+      el.className = 'cxz-tab' + (t.loading ? ' loading' : '');
+      el.setAttribute('role', 'tab');
+      el.setAttribute('aria-selected', String(t === activeTab));
+      el.title = t.title;
+      var tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = t.title;
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'tx'; x.setAttribute('aria-label', 'Close tab'); x.textContent = '\u00d7';
+      el.appendChild(tt); el.appendChild(x);
+      el.addEventListener('click', function (e) { if (e.target === x) closeTab(t); else switchTo(t); });
+      el.addEventListener('auxclick', function (e) { if (e.button === 1) { e.preventDefault(); closeTab(t); } });
+      strip.appendChild(el);
+    });
+    var plus = document.createElement('button');
+    plus.type = 'button'; plus.className = 'cxz-tab-new'; plus.textContent = '+'; plus.setAttribute('aria-label', 'New tab');
+    plus.addEventListener('click', function () { newTab(); });
+    strip.appendChild(plus);
+  }
+
+  function saveTabs() {
+    if (!prefs.restore) return;
+    try {
+      localStorage.setItem(TABS_KEY, JSON.stringify({
+        a: tabs.indexOf(activeTab),
+        t: tabs.map(function (t) { return { u: t.pending || t.url || '', n: t.title }; })
+      }));
+    } catch (e) {}
+  }
+
+  function makeTab(f) {
+    var t = { frame: f, url: '', last: '', title: 'New Tab', kind: 'start', loading: false, prev: '', pending: '' };
+    tabs.push(t);
+    return t;
+  }
+
+  function switchTo(t) {
+    if (t === activeTab) return;
+    var old = frame;
+    activeTab = t;
+    frame = t.frame;
+    frame.style.height = old.style.height;
+    lastTarget = t.last || '';
+    setMsg('', '');
+    input.value = t.url || '';
+    root.classList.toggle('cxz-br-loading', !!t.loading);
+    if (t.pending) {
+      var u = t.pending; t.pending = '';
+      setView('start');
+      go(u);
+    } else if (t.kind === 'internal') {
+      renderInternal(parseInternal(t.url) || { name: 'about', sec: '' });
+      setView('internal');
+    } else {
+      setView(t.kind === 'frame' ? 'frame' : 'start');
+    }
+    renderTabs(); saveTabs();
+  }
+
+  function newTab(url) {
+    var t = makeTab(spawnFrame());
+    switchTo(t);
+    if (url) go(url); else { try { startInput.focus(); } catch (e) {} }
+    return t;
+  }
+
+  function closeTab(t) {
+    if (tabs.length === 1) { if (t.frame) t.frame.src = 'about:blank'; home(); return; }
+    var i = tabs.indexOf(t), wasActive = t === activeTab;
+    tabs.splice(i, 1);
+    if (wasActive) activeTab = null;
+    if (t.frame !== frame || wasActive) t.frame.remove();
+    if (wasActive) {
+      var next = tabs[Math.min(i, tabs.length - 1)];
+      var keep = frame; frame = next.frame; keep.remove();
+      activeTab = next; frame = next.frame;
+      lastTarget = next.last || ''; setMsg('', ''); input.value = next.url || '';
+      root.classList.toggle('cxz-br-loading', !!next.loading);
+      if (next.pending) { var u = next.pending; next.pending = ''; setView('start'); go(u); }
+      else if (next.kind === 'internal') { renderInternal(parseInternal(next.url) || { name: 'about', sec: '' }); setView('internal'); }
+      else setView(next.kind === 'frame' ? 'frame' : 'start');
+    }
+    renderTabs(); saveTabs();
+  }
+
   // ---- Small helpers ------------------------------------------------------
 
   function setMsg(text, kind) {
@@ -160,28 +368,42 @@
 
   // ---- Navigation ---------------------------------------------------------
 
-  function showFrame(show) {
-    frame.hidden = !show;
-    start.hidden = show;
+  function setView(mode) {
+    tabs.forEach(function (t) { t.frame.hidden = !(mode === 'frame' && t.frame === frame); });
+    start.hidden = mode !== 'start';
+    internalEl.hidden = mode !== 'internal';
+    if (cur()) cur().kind = mode;
   }
 
+  function showFrame(show) { setView(show ? 'frame' : 'start'); }
+
   function go(raw) {
+    var internal = parseInternal(raw);
+    if (internal) { openInternal(internal); return; }
     var target = normalize(raw);
     if (!target) return;
     if (typeof target === 'object') { showFrame(false); setMsg(target.error, 'err'); return; }
 
     lastTarget = target;
     input.value = target;
+    var t0 = cur();
+    if (t0) { t0.last = target; t0.url = target; t0.title = target.replace(/^https?:\/\//, '').slice(0, 40); t0.loading = true; renderTabs(); }
     showFrame(false);
     setMsg('Connecting\u2026', 'busy');
     root.classList.add('cxz-br-loading');
 
+    var myTab = cur();
     init().then(function () {
       var uv = window.__uv$config;
-      setMsg('', '');
-      showFrame(true);
-      frame.src = uv.prefix + uv.encodeUrl(target);
+      if (myTab && tabs.indexOf(myTab) === -1) return;
+      var here = !myTab || myTab === cur();
+      if (here) { setMsg('', ''); showFrame(true); }
+      else myTab.kind = 'frame';
+      (myTab ? myTab.frame : frame).src = uv.prefix + uv.encodeUrl(target);
+      saveTabs();
     }).catch(function (err) {
+      if (myTab) { myTab.loading = false; myTab.kind = 'start'; renderTabs(); }
+      if (myTab && myTab !== cur()) return;
       showFrame(false);
       root.classList.remove('cxz-br-loading');
       setMsg(err.message, 'err');
@@ -197,7 +419,16 @@
       var at = href.indexOf(uv.prefix);
       if (at === -1) return;
       var real = uv.decodeUrl(href.slice(at + uv.prefix.length));
-      if (real) input.value = real;
+      if (real) {
+        input.value = real;
+        var t1 = cur();
+        if (t1) {
+          t1.url = real; t1.last = real;
+          var ttl = ''; try { ttl = frame.contentDocument.title; } catch (e2) {}
+          t1.title = (ttl && ttl.trim()) || real.replace(/^https?:\/\//, '').slice(0, 40);
+          renderTabs();
+        }
+      }
     } catch (e) { /* frame not ready or cross-origin: leave as is */ }
   }
 
@@ -207,14 +438,21 @@
     showFrame(false);
     setMsg('', '');
     input.value = '';
+    var t2 = cur();
+    if (t2) { t2.url = ''; t2.last = ''; t2.title = 'New Tab'; t2.loading = false; renderTabs(); saveTabs(); }
+    lastTarget = '';
     startInput.focus();
   }
 
   function history(dir) {
+    var t = cur();
+    if (t && t.kind === 'internal') { if (dir === 'back') { if (t.prev) go(t.prev); else home(); } return; }
     try { frame.contentWindow.history[dir](); } catch (e) {}
   }
 
   function reload() {
+    var t = cur();
+    if (t && t.kind === 'internal') { openInternal(parseInternal(t.url)); return; }
     if (frame.hidden) { if (lastTarget) go(lastTarget); return; }
     try { frame.contentWindow.location.reload(); } catch (e) { go(lastTarget); }
   }
@@ -294,10 +532,59 @@
     tiles.appendChild(b);
   });
 
-  frame.addEventListener('load', function () { root.classList.remove('cxz-br-loading'); syncAddress(); });
+  view.addEventListener('load', function (e) {
+    var t = tabs.filter(function (x) { return x.frame === e.target; })[0];
+    if (t) t.loading = false;
+    if (e.target === frame) { root.classList.remove('cxz-br-loading'); syncAddress(); }
+    renderTabs();
+  }, true);
   setInterval(syncAddress, 1000);
 
   input.addEventListener('focus', function () { input.select(); });
+
+  // ---- Start the first tab (and bring back saved ones) ----
+  function spawnFrame() {
+    var f = document.createElement('iframe');
+    f.title = 'Browser page';
+    f.setAttribute('referrerpolicy', 'no-referrer');
+    f.setAttribute('allow', frame.getAttribute('allow') || 'autoplay; fullscreen; clipboard-write');
+    f.hidden = true;
+    view.insertBefore(f, start);
+    return f;
+  }
+
+  (function initTabs() {
+    var first = makeTab(frame);
+    var saved = null;
+    if (prefs.restore) { try { saved = JSON.parse(localStorage.getItem(TABS_KEY)); } catch (e) {} }
+    activeTab = first;
+    if (saved && saved.t && saved.t.length) {
+      saved.t.slice(0, 20).forEach(function (s, i) {
+        var t = i === 0 ? first : makeTab(spawnFrame());
+        t.pending = s.u || ''; t.url = s.u || ''; t.title = s.n || 'New Tab';
+      });
+      activeTab = tabs[Math.max(0, Math.min(saved.a | 0, tabs.length - 1))];
+      frame = activeTab.frame;
+      input.value = activeTab.url;
+      setView('start');
+      // Pages load when the browser window first opens, so the proxy stays idle until then.
+      root.addEventListener('win-open', function () {
+        var t = activeTab;
+        if (t && t.pending) { var u = t.pending; t.pending = ''; go(u); }
+      }, { once: true });
+    }
+    renderTabs();
+  })();
+
+  // Other scripts can open an address in a tab: CXZBrowser.open('cxz://settings')
+  window.CXZBrowser = {
+    open: function (url, inNewTab) {
+      if (window.OS && typeof window.OS.open === 'function') window.OS.open('browser');
+      if (inNewTab === false) go(url); else newTab(url);
+    },
+    newTab: newTab
+  };
+
 
   // ---- DevTools: Console, Elements and Network for the page in the frame ----
   // The proxied page is served from this site's own origin, so it can be inspected directly.
@@ -439,7 +726,7 @@
         if (w && !w.__cxzDT && w.location.href !== 'about:blank') hook(w);
       } catch (e) { /* frame not ready */ }
     }, 120);
-    frame.addEventListener('load', function () { if (!panel.hidden) render(); });
+    view.addEventListener('load', function (e) { if (e.target === frame && !panel.hidden) render(); }, true);
     root.addEventListener('keydown', function (e) { if (isToggle(e)) { e.preventDefault(); setOpen(panel.hidden); } }, true);
 
     // ---- console ----
