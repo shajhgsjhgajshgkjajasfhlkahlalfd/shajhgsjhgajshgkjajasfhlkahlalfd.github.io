@@ -287,5 +287,11 @@
     "title": "OSU!",
     "tagline": "The best rythm game(besides gd)",
     "img": "./g/assets/130.png"
+  },
+  {
+    "file": "https://scratch.mit.edu/projects/469540467/embed",
+    "title": "Tetris",
+    "tagline": "TETRIS",
+    "img": "./g/assets/130.png"
   }
 ]
