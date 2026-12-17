@@ -301,7 +301,7 @@ async function migrateGDSaves() {
   const targetName='gd_port_v6',candidates=(await indexedDB.databases()).filter(item=>item.name&&item.name!==targetName);
   candidates.sort((a,b)=>(a.name==='gd_port'?-1:0)-(b.name==='gd_port'?-1:0));
   const open=(name,create=false)=>new Promise((ok,no)=>{
-    const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{if(create&&!q.result.objectStoreNames.contains('files'))q.result.createObjectStore('files');};
+    const q=indexedDB.open(name);q.onupgradeneeded=()=>{if(create&&!q.result.objectStoreNames.contains('files'))q.result.createObjectStore('files');};
     q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);
   });
   const target=await open(targetName,true);
@@ -362,7 +362,7 @@ async function applyGDPortPolicy() {
   // read-only base file, and a "disabled" flag is cleared at every start.
   const savedPath='c:\\users\\player\\appdata\\local\\geometrydash\\geode\\mods\\geode.loader\\saved.json', builtIn=['genizy.gn-math'];
   const db=await new Promise((resolve,reject)=>{
-    const request=indexedDB.open('gd_port_v6',1);
+    const request=indexedDB.open('gd_port_v6');
     request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
   });
   try {
@@ -435,7 +435,7 @@ async function configureGDMemorySettings() {
     if(response.ok){const manifest=await response.json();bundled=Object.keys(manifest.files||{});}
   } catch(error) { /* Saved installations still work if this lookup fails. */ }
   const db=await new Promise((resolve,reject)=>{
-    const request=indexedDB.open('gd_port_v6',1);
+    const request=indexedDB.open('gd_port_v6');
     request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
   });
   try {
@@ -687,7 +687,7 @@ const PORT_ENV = { GD_PORT_STEAM: 'offline', GD_PORT_APPID: '322170', GD_PORT_GU
     // the recorded failure without rebuilding.
     const known = new Set(((await response.json()).jobs || []).filter(job => job.state !== 'failed').map(job => job.sha256));
     const db = await new Promise((resolve,reject) => {
-      const request=indexedDB.open('gd_port_v6',1);
+      const request=indexedDB.open('gd_port_v6');
       request.onsuccess=()=>resolve(request.result); request.onerror=()=>reject(request.error);
     });
     let archives;
