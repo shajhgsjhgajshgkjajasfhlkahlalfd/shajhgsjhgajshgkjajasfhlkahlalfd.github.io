@@ -1134,8 +1134,9 @@ const PORT_ENV = { GD_PORT_STEAM: 'offline', GD_PORT_APPID: '322170', GD_PORT_GU
       await migrateGDSaves();
       await configureGDMemorySettings();
       await applyGDPortPolicy();
-      await gdServerReady;                                 // installed mods are checked with the chosen GD server
-      await reconcileSavedMods();
+      // installed mods are checked with the chosen GD server; with none, skip (saves and game files are untouched)
+      if (await gdServerReady) await reconcileSavedMods();
+      else console.warn('[mods] no GD server answered; skipping saved-mod reconciliation');
       await startAudio(M); // Sound resumes on a normal game interaction if autoplay is blocked.
       await loadRuntime();
       GD_Port(M).catch(e => { if (M.runtimeDisposed) return; status('Failed to start: ' + e); console.error(String(e && e.stack || e)); if (globalThis.__rxcSink) globalThis.__rxcSink.push('[web] main thread crashed: ' + (e && e.stack ? e.stack : e)); });
