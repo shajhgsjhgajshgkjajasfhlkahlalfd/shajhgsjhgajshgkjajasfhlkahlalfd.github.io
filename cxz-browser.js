@@ -92,11 +92,31 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // cxz://name or cxz://name/section. nebula:// works too.
-  function parseInternal(raw) {
-    var m = /^(?:cxz|nebula):\/\/([a-z0-9-]*)\/?([a-z0-9-]*)/i.exec(String(raw || '').trim());
-    return m ? { name: (m[1] || 'newtab').toLowerCase(), sec: (m[2] || '').toLowerCase() } : null;
+ // Custom CXZ browser URLs
+function parseInternal(raw) {
+  var m = /^(?:cxz|nebula):\/\/([a-z0-9-]*)\/?([a-z0-9-]*)$/i.exec(
+    String(raw || '').trim()
+  );
+
+  if (!m) return null;
+
+  var name = (m[1] || '').toLowerCase();
+  var sec = (m[2] || '').toLowerCase();
+
+  if (name === 'new-tab') {
+    return { name: 'new-tab', sec: '' };
   }
+
+  if (name === 'home' || name === 'newtab' || name === '') {
+    return { name: 'home', sec: '' };
+  }
+
+  if (name === 'settings') {
+    return { name: 'settings', sec: '' };
+  }
+
+  return { name: name, sec: sec };
+}
   function openApp(id) {
     if (typeof window.switchTab === 'function') window.switchTab(id);
     else if (window.OS && typeof window.OS.open === 'function') window.OS.open(id);
@@ -107,23 +127,50 @@
   }
 
   function openInternal(p) {
-    if (p.name === 'newtab') { home(); return; }
-    if (p.name === 'system') { openSystem(p.sec); return; }
-    if (p.name === 'games' || p.name === 'apps' || p.name === 'tools') { openApp(p.name); return; }
-    var t = cur();
-    if (t && t.kind !== 'internal') t.prev = t.url || '';
-    var url = 'cxz://' + p.name + (p.sec ? '/' + p.sec : '');
-    var titles = { settings: 'Browser Settings', about: 'Internal Pages' };
-    if (t) { t.url = url; t.last = ''; t.title = titles[p.name] || 'Not found'; t.loading = false; }
-    lastTarget = '';
-    root.classList.remove('cxz-br-loading');
-    setMsg('', '');
-    renderInternal(p);
-    setView('internal');
-    input.value = url;
-    renderTabs(); saveTabs();
+  // Open a genuinely new browser tab
+  if (p.name === 'new-tab') {
+    newTab();
+    return;
   }
 
+  // Return to the New Tab page in the current tab
+  if (p.name === 'home' || p.name === 'newtab') {
+    home();
+    return;
+  }
+
+  // Open Browser Settings
+  var t = cur();
+
+  if (t && t.kind !== 'internal') {
+    t.prev = t.url || '';
+  }
+
+  var url = 'cxz://' + p.name;
+
+  var titles = {
+    settings: 'Browser Settings'
+  };
+
+  if (t) {
+    t.url = url;
+    t.last = '';
+    t.title = titles[p.name] || 'Not found';
+    t.loading = false;
+  }
+
+  lastTarget = '';
+  root.classList.remove('cxz-br-loading');
+  setMsg('', '');
+
+  renderInternal(p);
+  setView('internal');
+
+  input.value = url;
+
+  renderTabs();
+  saveTabs();
+}
   function renderInternal(p) {
     if (p.name === 'settings') {
       var opts = Object.keys(ENGINES).map(function (k) {
