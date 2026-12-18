@@ -43,7 +43,7 @@
    with --allow-origin for this page's address, or deployment/server.mjs with GD_ALLOWED_ORIGINS.
    GD_FILES: where the game files are, tried in order; the folder this page is served from is tried last.
    Test overrides: ?server=URL,URL and ?files=URL,URL */
-const GD_SERVER = ["http://127.0.0.1:8120/"];
+const GD_SERVER = [];
 const GD_FILES = ["https://cdn.jsdelivr.net/gh/web-ports/geometry-dash@fb8ba5773db978268593d55d081e0d58c5e65645/", "https://raw.githack.com/web-ports/geometry-dash/fb8ba5773db978268593d55d081e0d58c5e65645/", "https://raw.githubusercontent.com/web-ports/geometry-dash/fb8ba5773db978268593d55d081e0d58c5e65645/"];
 (() => {
   const q = new URLSearchParams(location.search), folder = value => { const u = new URL(value.trim(), location.href); if (!/^https?:$/.test(u.protocol)) throw new Error('not http'); if (!u.pathname.endsWith('/')) u.pathname += '/'; u.search = u.hash = ''; return u.href; };
@@ -68,10 +68,18 @@ const GD_FILES = ["https://cdn.jsdelivr.net/gh/web-ports/geometry-dash@fb8ba5773
   globalThis.fetch = async (input, init) => {
     const request = input instanceof Request ? input : null, url = request ? request.url : String(input);
     if (url === 'vnet') {                                                   // the runtime's network relay
+      if (!servers.length) {
+        return new Response(JSON.stringify({ error: 'Online features require a configured GD server.' }), {
+          status: 503, headers: { 'Content-Type': 'application/json' }
+        });
+      }
       const using = server;
       try { return await nativeFetch(servers[using] + 'vnet', init); }
       catch (error) {
-        if (!init?.signal?.aborted && servers.length > 1 && using === server) { server = (using + 1) % servers.length; console.warn('[gd-server] switching to', servers[server]); }
+        if (!init?.signal?.aborted && servers.length > 1 && using === server) {
+          server = (using + 1) % servers.length;
+          console.warn('[gd-server] switching to', servers[server]);
+        }
         throw error;
       }
     }
@@ -523,7 +531,7 @@ globalThis.gdOffline = (() => {
 // where the game data (manifest.json + game/) is served from: '' = next to this page, or a CDN base such as
 // 'https://cdn.jsdelivr.net/gh/<user>/<repo>@<tag>/' (build.py pack writes the chunked tree)
 const GAME_BASE = '';
-const PORT_ENV = { GD_PORT_STEAM: 'offline', GD_PORT_APPID: '322170', GD_PORT_GUEST_GL: '1', GD_PORT_GD_MONITOR_RES: '1', GD_PORT_GD_UNCAPPED: '1', GD_PORT_GD_AUTOSAVE: '10', GD_PORT_VNET_RAW: '1', GD_PORT_VNET_PUBLIC: '1', GD_PORT_VNET_HOSTS: 'www.boomlings.com,audio.ngfiles.com,geometrydashfiles.b-cdn.net,www.newgrounds.com', GD_PORT_LENIENT: '0', GD_PORT_DEFER_DLLS: 'geode.node-ids.dll', GD_PORT_EXE_PATH: 'C:\\game\\GeometryDash.exe' };
+const PORT_ENV = { GD_PORT_STEAM: 'offline', GD_PORT_APPID: '322170', GD_PORT_GUEST_GL: '1', GD_PORT_GD_MONITOR_RES: '1', GD_PORT_GD_UNCAPPED: '1', GD_PORT_GD_AUTOSAVE: '10', GD_PORT_VNET_RAW: '0', GD_PORT_VNET_PUBLIC: '0', GD_PORT_VNET_HOSTS: '', GD_PORT_LENIENT: '0', GD_PORT_DEFER_DLLS: 'geode.node-ids.dll', GD_PORT_EXE_PATH: 'C:\\game\\GeometryDash.exe' };
 (() => {
   const $ = id => document.getElementById(id);
   const canvas = $('canvas'), statusEl = $('status');
@@ -606,7 +614,9 @@ const PORT_ENV = { GD_PORT_STEAM: 'offline', GD_PORT_APPID: '322170', GD_PORT_GU
   const q = new URLSearchParams(location.search);
   // Resolve against the deployed page, including hosts serving /games/gd/.
   const siteRoot = new URL(document.baseURI);           // the game files (GD_FILES)
-  const modURL = path => path === 'runtime.json' ? new URL('runtime.json', siteRoot) : new URL('mods/' + path, GD_SERVER_URL);
+  const modURL = path => path === 'runtime.json'
+    ? new URL('runtime.json', siteRoot)
+    : new URL('mods/' + path, GD_SERVER_URL || siteRoot);
   const installTimers = new Map(), watchedJobs = new Set();
   const installedModHashes = new Set();
   const packageHash = async data => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
@@ -760,8 +770,10 @@ const PORT_ENV = { GD_PORT_STEAM: 'offline', GD_PORT_APPID: '322170', GD_PORT_GU
       runtime = await selection.json();
       const compiled = new Set((runtime.mods || []).map(mod => mod.sha256));
       await gdServerReady;
-      const response = await fetch(modURL('status'), { cache: 'no-store' }).catch(() => null);
-      if (!response?.ok) console.warn(`[gd-server] ${GD_SERVER_URL} is unavailable: online features will not work`);
+      const response = GD_SERVER_URL
+        ? await fetch(modURL('status'), { cache: 'no-store' }).catch(() => null)
+        : null;
+      if (!response?.ok && GD_SERVER_URL) console.warn(`[gd-server] ${GD_SERVER_URL} is unavailable: online features will not work`);
       const latest = new Map();
       for (const job of (response?.ok ? (await response.json()).jobs : []) || []) if (installedModHashes.has(job.sha256) && !compiled.has(job.sha256) && !latest.has(job.mod_id)) latest.set(job.mod_id, job);
       const pending = [...latest.values()].filter(job => job.state === 'queued' || job.state === 'building');
