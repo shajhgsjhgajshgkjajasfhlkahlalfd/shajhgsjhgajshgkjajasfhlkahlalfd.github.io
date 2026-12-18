@@ -1488,6 +1488,17 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
         <div class="row stack"><label for="report-text">Details</label><textarea class="field" id="report-text" maxlength="400" rows="3" placeholder="Which game or user? What happened?"></textarea></div>
       </div>
       <div class="btns" style="justify-content:space-between;align-items:center"><span class="help" id="report-status" role="status" style="margin:0"></span><button class="btn" type="button" id="report-send">Send report</button></div>
+      <p class="group-h" style="margin-top:22px">Apply to be a moderator</p>
+      <div class="group" id="modapp-form">
+        <div class="row stack"><label for="modapp-why">Why do you want to help?</label><textarea class="field" id="modapp-why" maxlength="400" rows="3" placeholder="Tell the admins a bit about yourself"></textarea></div>
+        <div class="row stack"><label for="modapp-exp">Experience <small>Optional</small></label><textarea class="field" id="modapp-exp" maxlength="300" rows="2" placeholder="Have you moderated a server, chat or community before?"></textarea></div>
+        <div class="row stack"><label for="modapp-avail">When are you usually online?</label><input class="field" id="modapp-avail" type="text" maxlength="120" placeholder="e.g. weekdays after 3pm"></div>
+      </div>
+      <div class="group" id="modapp-claim" hidden>
+        <div class="row stack"><label for="modapp-pw">You were approved! Choose your moderator password</label><input class="field" id="modapp-pw" type="password" maxlength="60" placeholder="At least 6 characters (not your account password)" autocomplete="new-password"></div>
+        <div class="row stack"><label for="modapp-pw2">Confirm password</label><input class="field" id="modapp-pw2" type="password" maxlength="60" autocomplete="new-password"></div>
+      </div>
+      <div class="btns" style="justify-content:space-between;align-items:center"><span class="help" id="modapp-status" role="status" style="margin:0"></span><button class="btn" type="button" id="modapp-send">Submit application</button><button class="btn primary" type="button" id="modapp-claim-btn" hidden>Activate moderator account</button></div>
     </div>
   </div>
 </section>
@@ -1754,6 +1765,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
           <div class="group" style="padding:12px;display:grid;gap:8px">
             <input class="field" id="admin-u-name" maxlength="30" placeholder="Username">
             <input class="field" id="admin-u-reason" maxlength="200" placeholder="Reason (shown to the user)">
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="admin-u-dev" checked> Also ban their device (HWID), so a new account on the same device is blocked too</label>
             <div style="display:flex;gap:8px"><button class="btn" type="button" data-modact="ban-name">Ban</button><button class="btn" type="button" data-modact="block-name">Block suggesting</button></div>
             <small style="color:var(--ink-3)">You can also ban, block or reply straight from a suggestion.</small>
           </div>
@@ -1777,6 +1789,10 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
         <div data-admin-tier="full"><p class="group-h">User reports</p><div id="admin-reports" class="group admin-list"></div></div>
         <div data-admin-tier="full"><p class="group-h">Audit log</p><div id="admin-audit" class="group admin-list"></div></div>
         <div><p class="group-h">Admin notes (private)</p><div class="group" style="padding:12px;display:grid;gap:8px"><input class="field" id="admin-n-name" maxlength="30" placeholder="Username"><input class="field" id="admin-n-text" maxlength="300" placeholder="Note"><button class="btn" type="button" data-modact="note-save">Save note</button></div><div id="admin-notes" class="group admin-list" style="margin-top:10px"></div></div>
+      </div>
+      <div class="admin-cols" style="margin-top:22px" data-admin-tier="full">
+        <div><p class="group-h">Moderator applications <span id="admin-app-count"></span></p><div id="admin-apps" class="group admin-list"></div></div>
+        <div><p class="group-h">Account recovery</p><div class="group" style="padding:12px;display:grid;gap:8px"><input class="field" id="admin-rs-name" maxlength="20" placeholder="Username that lost its recovery code"><button class="btn" type="button" data-modact="reset-ticket">Create reset ticket</button><small style="color:var(--ink-3)">People who lost their recovery code ask for a reset from the sign-in screen (it shows up under User reports). Check it's really them, then give them a ticket.</small></div></div>
       </div>
       <p class="group-h" style="margin-top:22px" data-admin-tier="full">Admin accounts <small style="font-weight:400;color:var(--ink-3)">Each admin signs in with their own password. Restricted admins can moderate but won't see this section, analytics, suggestions, errors, reports or the audit log.</small></p>
       <div class="admin-cols">
@@ -1902,9 +1918,11 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
       <button type="button" class="link" id="auth-forgot">Forgot password?</button>
       <button type="button" class="link" id="auth-new">Create a new account</button>
       <button type="button" class="link" id="auth-login" hidden>I already have an account</button>
+      <button type="button" class="link" id="auth-noreccode" hidden>I don’t have my recovery code</button>
+      <button type="button" class="link" id="auth-askadmin" hidden>Ask the admins for a reset ticket</button>
       <button type="button" class="link" id="auth-back" hidden>Back to sign in</button>
     </div>
-    <p class="lock-note">Accounts are optional, but GN-Math games and Movies need one. Accounts are saved only in this browser. You'll get a recovery code when you create one — it's the only way to reset a forgotten password.</p>
+    <p class="lock-note">Accounts are optional, but GN-Math games and Movies need one. Your account is saved to the cloud, so you can sign in on any device. Keep the recovery code you get when you create one. Lost it? Tap Forgot password, then “I don’t have my recovery code” to get a reset ticket from the admins.</p>
   </div>
 </div>
 
@@ -1968,7 +1986,37 @@ const $ = byId;
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
-function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+/* Storage that never silently fills up: when the browser says the quota is exceeded, throw away
+   re-creatable caches first (error log, chat caches, moderation cache) and retry. Only if that is not
+   enough, and only for critical keys (session, accounts, friends, keys), drop the big wallpaper/cursor
+   images as a last resort. */
+const LS_CACHE_EXACT = ['cxz-errors', 'cxz_chat_cache', 'cxz_mod_cache', 'cxz_chat_own', 'cxz_mod_seen', 'cxz_suggestions'];
+const LS_CACHE_PREFIX = ['cxz_dm_cache_'];
+const lsIsQuota = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+const lsCritical = k => k === 'nebula_session' || k === 'nebula_accounts' || k === 'nebula_last' || k === 'cxz_uid' || k === 'cxz_cloud' || k === 'cxz_hwid' || /^cxz_(friends|friend_out|friends_removed|chat_key)_/.test(k);
+function lsEvict(tier) {
+    try {
+        const keys = []; for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+        keys.forEach(k => {
+            const cache = LS_CACHE_EXACT.includes(k) || LS_CACHE_PREFIX.some(p => k.startsWith(p));
+            const big = tier > 1 && (k === 'nebula_wp_img' || (k === 'cxz_cursor' && String(localStorage.getItem(k)).startsWith('data:')));
+            if (cache || big) localStorage.removeItem(k);
+        });
+    } catch (e) {}
+}
+function lsSet(k, v) {
+    try { localStorage.setItem(k, v); return true; } catch (e) {
+        if (!lsIsQuota(e)) return false;
+        for (let tier = 1; tier <= 2; tier++) {
+            if (tier === 2 && !lsCritical(k)) break;
+            lsEvict(tier);
+            try { localStorage.setItem(k, v); return true; } catch (e2) {}
+        }
+        return false;
+    }
+}
+// Clean up on every load so a nearly-full browser recovers by itself.
+(function () { try { let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } if (n > 3.4e6) lsEvict(1); } catch (e) {} })();
 function lsJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function refreshCXZIcons(root) {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -2333,7 +2381,7 @@ function loadSettingsTxt(e) {
             if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw new Error('Expected a settings object');
             const entries = Object.entries(parsed).filter(([key, value]) => key.startsWith(PRE) && /^[a-z0-9_]+$/i.test(key) && ['string', 'number', 'boolean'].includes(typeof value));
             if (!entries.length) throw new Error('No CXZ settings found');
-            entries.forEach(([key, value]) => localStorage.setItem(key, String(value)));
+            entries.forEach(([key, value]) => lsSet(key, String(value)));
             e.target.value = '';
             showToast('Settings imported. Reloading…');
             setTimeout(() => location.reload(), 700);
@@ -4541,7 +4589,7 @@ async function submitSuggestion() {
     const btn = $('suggest-send'); btn.disabled = true; status('Sending…');
     const entry = { game, link, notes, ts: Date.now(), sent: false };
     try {
-        const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'suggestion', game, link, notes, ts: entry.ts, site: location.hostname, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', token: window.Cloud ? Cloud.token() : '' }) });
+        const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'suggestion', game, link, notes, ts: entry.ts, site: location.hostname, uid: window.Mod ? Mod.uid : '', hwid: window.Mod ? Mod.hwid : '', user: window.Mod ? Mod.user() : '', token: window.Cloud ? Cloud.token() : '' }) });
         entry.sent = res.ok;
     } catch (e) { entry.sent = false; }
     btn.disabled = false;
@@ -4635,10 +4683,10 @@ const NebulaWallpaper = (() => {
         fr.onload = () => {
             const img = new Image();
             img.onload = () => {
-                const sc = Math.min(1, 1920 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+                const sc = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
                 c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
                 c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                if (!lsSet(KI, c.toDataURL('image/jpeg', .82))) { showToast('That image is too large to save in this browser'); return; }
+                if (!lsSet(KI, c.toDataURL('image/jpeg', .72))) { showToast('That image is too large to save in this browser'); return; }
                 pick('custom'); refresh();
             };
             img.src = fr.result;
@@ -5213,7 +5261,7 @@ window.paintAvatar = paintAvatar;
 const NebulaAuth = (() => {
     const KEY = 'nebula_accounts', SES = 'nebula_session';
     const lock = byId('lock'), ob = byId('onboard-overlay'), form = byId('auth-form');
-    let mode = 'signup', user = null;
+    let mode = 'signup', user = null, resetKind = 'code';   // resetKind: 'code' (recovery code) or 'ticket' (given by an admin)
     const accounts = () => lsJSON(KEY, {}) || {};
     const save = a => lsSet(KEY, JSON.stringify(a));
     function sessionUser() { const u = localStorage.getItem(SES) || sessionStorage.getItem(SES); return u && accounts()[u] ? u : null; }
@@ -5277,12 +5325,15 @@ const NebulaAuth = (() => {
         byId('auth-new').hidden = !login;
         byId('auth-login').hidden = !(signup && has);
         byId('auth-back').hidden = !reset;
+        byId('auth-noreccode').hidden = !reset; byId('auth-noreccode').textContent = resetKind === 'ticket' ? 'I have my recovery code' : 'I don’t have my recovery code';
+        byId('auth-askadmin').hidden = !(reset && resetKind === 'ticket');
+        byId('auth-code').placeholder = resetKind === 'ticket' ? 'Reset ticket from an admin  XXXX-XXXX-XXXX' : 'Recovery code  XXXX-XXXX-XXXX-XXXX';
         byId('auth-submit').hidden = login;
         byId('auth-go').hidden = !login;
         byId('auth-pass').placeholder = reset ? 'New password' : login ? 'Enter Password' : 'Password';
         byId('lock-title').textContent = signup ? 'Create your account' : reset ? 'Reset your password' : 'Welcome back';
         byId('lock-title').hidden = login && has;
-        byId('auth-sub').textContent = signup ? 'An account is required to use this site. It’s saved to the cloud so you can sign in on any device.' : reset ? 'Enter your username and the recovery code you saved when you created the account.' : 'Choose your account and enter your password.';
+        byId('auth-sub').textContent = signup ? 'An account is required to use this site. It’s saved to the cloud so you can sign in on any device.' : reset ? (resetKind === 'ticket' ? 'Enter your username and the reset ticket an admin gave you. Don’t have one yet? Ask the admins below.' : 'Enter your username and the recovery code you saved when you created the account.') : 'Choose your account and enter your password.';
         byId('auth-sub').hidden = login && has;
         byId('auth-submit').textContent = signup ? 'Create Account' : 'Reset Password';
         byId('auth-pass').autocomplete = (signup || reset) ? 'new-password' : 'current-password';
@@ -5298,7 +5349,7 @@ const NebulaAuth = (() => {
         if (window.Menus) Menus.close();
         lock.style.background = NebulaWallpaper.css();
         lock.hidden = false;
-        form.reset(); byId('auth-keep').checked = true;
+        form.reset(); byId('auth-keep').checked = true; resetKind = 'code';
         if (preselect) { byId('auth-user').value = preselect; lsSet('nebula_last', preselect); }
         setMode(Object.keys(accounts()).length ? 'login' : 'signup');
         setTimeout(() => { (mode === 'login' && byId('auth-user').value ? byId('auth-pass') : byId('auth-user')).focus(); }, 40);
@@ -5347,25 +5398,42 @@ const NebulaAuth = (() => {
             Cloud.available(name).then(ok => { if (ok === false) throw new Error('taken'); return Promise.all([hashPw(pw, salt), hashPw(normCode(code), rsalt)]); }).then(h => {
                 const a = accounts();
                 a[name] = { salt, hash: h[0], rec: { salt: rsalt, hash: h[1] }, display: window.__setupName || name, created: Date.now(), onboarded: false };
-                save(a); Cloud.attach(name, pw, a[name].display);
+                save(a); Cloud.attach(name, pw, a[name].display, a[name].rec);
                 showRecovery(code, () => signIn(name, true));
             }).catch(e => err(e && e.message === 'taken' ? 'That username is taken. Pick another.' : 'Could not create the account in this browser.')).then(() => busy(false));
         } else if (mode === 'reset') {
-            const k = 'reset:' + name, lk = tooMany(k), acct = accts[name], bad = "That username and recovery code don't match, or the account has no recovery code.";
+            const k = 'reset:' + name, lk = tooMany(k), acct = accts[name], ticketMode = resetKind === 'ticket', raw = byId('auth-code').value;
+            const bad = ticketMode ? 'That ticket isn’t valid for this username, or it expired. Ask an admin for a new one.' : 'That username and recovery code don’t match.';
             if (lk) return err(lk);
+            if (!normCode(raw)) return err(ticketMode ? 'Enter the reset ticket an admin gave you.' : 'Enter your recovery code.');
             if (pw.length < 6) return err('New password must be at least 6 characters.');
             if (pw !== byId('auth-pass2').value) return err("Passwords don't match.");
-            if (!acct || !acct.rec) { noteFail(k); return err(bad); }
             busy(true);
-            hashPw(normCode(byId('auth-code').value), acct.rec.salt, acct.rec.hash.slice(0, 2)).then(h => {
-                if (h !== acct.rec.hash) { noteFail(k); return err(bad); }
-                const salt = randomSalt(), rsalt = randomSalt(), ncode = makeCode();
-                return Promise.all([hashPw(pw, salt), hashPw(normCode(ncode), rsalt)]).then(r => {
-                    const a = accounts(); if (!a[name]) return err(bad);
-                    a[name].salt = salt; a[name].hash = r[0]; a[name].rec = { salt: rsalt, hash: r[1] }; save(a); delete fails[k];
-                    showRecovery(ncode, () => { showAuth(name); info('Password reset. Sign in with your new password.'); });
-                });
-            }).catch(() => err('Could not reset the password in this browser.')).then(() => busy(false));
+            (async () => {
+                const rsalt = randomSalt(), salt = randomSalt(), ncode = makeCode(), newRec = await hashPw(normCode(ncode), rsalt);
+                let r = null;
+                if (ticketMode) {
+                    r = await Cloud.resetWithTicket(name, normCode(raw), pw, rsalt, newRec);
+                    if (!r) return err('Could not reach the server. Check your connection and try again.');
+                } else {
+                    const ri = await Cloud.recInfo(name);   // the server keeps a copy of the recovery check, so any device works
+                    if (ri && ri.rsalt) {
+                        const cand = await hashPw(normCode(raw), ri.rsalt, ri.scheme);
+                        r = await Cloud.recover(name, cand, pw, rsalt, newRec);
+                        if (!r) return err('Could not reach the server. Check your connection and try again.');
+                    } else if (acct && acct.rec) {   // older account the server has no copy for yet: check it on this device
+                        const h = await hashPw(normCode(raw), acct.rec.salt, acct.rec.hash.slice(0, 2));
+                        if (h !== acct.rec.hash) { noteFail(k); return err(bad); }
+                        r = { local: true };
+                    } else if (ri === null) return err('Could not reach the server. Check your connection and try again.');
+                    else { noteFail(k); return err('This account has no recovery code on file. Tap “I don’t have my recovery code” to get help from the admins.'); }
+                }
+                if (r.error) { if (r.error !== 'locked') noteFail(k); return err(r.error === 'locked' ? 'Too many wrong attempts. Try again in 15 minutes.' : bad); }
+                const h = await hashPw(pw, salt), a = accounts(), cur = a[name];
+                a[name] = Object.assign({ created: Date.now(), onboarded: true }, cur || {}, { salt, hash: h, rec: { salt: rsalt, hash: newRec }, display: (cur && cur.display) || r.display || name });
+                save(a); delete fails[k];
+                showRecovery(ncode, () => { showAuth(name); info('Password reset. Sign in with your new password.'); });
+            })().catch(() => err('Could not reset the password in this browser.')).then(() => busy(false));
         } else {
             const lk = 'login:' + name, lockMsg = tooMany(lk), acc = accts[name];
             if (lockMsg) return err(lockMsg);
@@ -5382,11 +5450,22 @@ const NebulaAuth = (() => {
             busy(true);
             hashPw(pw, acc.salt, acc.hash.slice(0, 2)).then(h => {
                 if (h !== acc.hash) { noteFail(lk); byId('auth-pass').value = ''; return err('Incorrect password.'); }
-                delete fails[lk]; Cloud.attach(name, pw, acc.display); signIn(name, false);
+                delete fails[lk]; Cloud.attach(name, pw, acc.display, acc.rec); signIn(name, false);
             }).catch(() => err('Could not check the password in this browser.')).then(() => busy(false));
         }
     });
-    byId('auth-forgot').addEventListener('click', () => { setMode('reset'); byId('auth-user').focus(); });
+    byId('auth-forgot').addEventListener('click', () => { resetKind = 'code'; setMode('reset'); byId('auth-user').focus(); });
+    byId('auth-noreccode').addEventListener('click', () => { resetKind = resetKind === 'code' ? 'ticket' : 'code'; setMode('reset'); byId('auth-code').value = ''; byId('auth-code').focus(); });
+    byId('auth-askadmin').addEventListener('click', async () => {
+        const nm = byId('auth-user').value.trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,20}$/.test(nm)) return err('Enter your username first.');
+        const r = await Cloud.requestReset(nm);
+        if (!r) return err('Could not reach the server. Try again in a moment.');
+        if (r.ok) info('Request sent. An admin will check it and give you a reset ticket. Come back and enter it here.');
+        else if (r.error === 'noaccount') err('There is no cloud account with that username.');
+        else if (r.error === 'wait') err('You already asked recently. Please wait for an admin to get back to you.');
+        else err('Could not send the request.');
+    });
     byId('auth-back').addEventListener('click', () => setMode(Object.keys(accounts()).length ? 'login' : 'signup'));
     byId('auth-new').addEventListener('click', () => { byId('auth-user').value = ''; setMode('signup'); byId('auth-user').focus(); });
     byId('auth-login').addEventListener('click', () => setMode('login'));
@@ -5396,13 +5475,15 @@ const NebulaAuth = (() => {
         lsSet('nebula_last', name);
         const keep = byId('auth-keep').checked;
         localStorage.removeItem(SES); sessionStorage.removeItem(SES);
-        (keep ? localStorage : sessionStorage).setItem(SES, name);
+        if (!(keep && lsSet(SES, name))) { try { sessionStorage.setItem(SES, name); } catch (e) {} }   // a full browser can't block signing in
         lock.hidden = true; form.reset();
         if (isNew) beginTour(); else if (!accounts()[name].onboarded) startOnboarding(); else enter();
     }
     function enter() {
         ob.hidden = true; lock.hidden = true; setLocked(false);
         Settings.syncAccount();
+        if (window.Mod && Mod.refresh) Mod.refresh();
+        if (window.Cloud && Cloud.pull) setTimeout(() => Cloud.pull(), 800);
         const a = accounts()[user];
         if (user && pendingResume) { const run = pendingResume; pendingResume = null; setTimeout(() => { try { run(); } catch (e) { console.warn('[CXZ] Could not resume after sign-in:', e); } }, 450); }
         if (user && !window.__cxzWelcomed) { window.__cxzWelcomed = true; showToast((a && a.onboarded ? 'Welcome back, ' : 'Welcome, ') + ((a && a.display) || user) + '.'); }
@@ -5497,7 +5578,7 @@ const NebulaAuth = (() => {
             const rsalt = randomSalt(), code = makeCode();
             return hashPw(normCode(code), rsalt).then(h => {
                 const all = accounts(); if (!all[user]) return;
-                all[user].rec = { salt: rsalt, hash: h }; save(all);
+                all[user].rec = { salt: rsalt, hash: h }; save(all); Cloud.uploadRec(user, rsalt, h);
                 showRecovery(code, () => { openAcct(); amsg('Recovery code updated.', true); });
             });
         }).catch(() => {});
@@ -5731,7 +5812,7 @@ async function adminHashHex(str) {
 }
 function adminReadJSON(key) { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function adminAccounts() { return adminReadJSON(ADMIN_ACCOUNTS_KEY).filter(a => a && a.name && a.hash); }
-function saveAdminAccounts(list) { localStorage.setItem(ADMIN_ACCOUNTS_KEY, JSON.stringify(list)); }
+function saveAdminAccounts(list) { return lsSet(ADMIN_ACCOUNTS_KEY, JSON.stringify(list)); }
 // One-time migration: an existing single shared password becomes the first named account
 // (full access, since it used to be the only admin password there was).
 function migrateLegacyAdmin() {
@@ -5796,14 +5877,18 @@ function applyAdminTier() {
 }
 window.applyAdminTier = applyAdminTier;
 
-function renderAdminAccounts() {
+async function renderAdminAccounts() {
     const box = byId('admin-accounts'); if (!box) return;
-    const accounts = adminAccounts();
-    byId('admin-acct-count').textContent = '(' + accounts.length + ')';
-    box.innerHTML = accounts.length ? accounts.map(a => '<div class="suggest-item"><strong>' + esc(a.name) + '</strong> <small>' + (a.full ? 'Full access' : 'Restricted') + (a.name === adminName ? ' · (you)' : '') + '</small>' +
+    let accounts = adminAccounts().map(a => ({ name: a.name, full: !!a.full })), fromServer = false;
+    if (adminKey && adminFull) {
+        try { const r = await adminFetch({ action: 'accounts_list' }); if (r && Array.isArray(r.accounts)) { accounts = r.accounts; fromServer = true; } } catch (e) {}   // the server is the real list, including admins added on other devices
+    }
+    byId('admin-acct-count').textContent = '(' + accounts.length + ')' + (fromServer ? '' : ' · this device only');
+    const removable = accounts.filter(a => a.name !== 'Owner').length;
+    box.innerHTML = accounts.length ? accounts.map(a => '<div class="suggest-item"><strong>' + esc(a.name) + '</strong> <small>' + (a.full ? 'Full access' : 'Moderator (restricted)') + (a.name === 'Owner' ? ' · built-in' : '') + (a.name === adminName ? ' · (you)' : '') + '</small>' +
         '<div class="admin-act">' +
-        (a.name === adminName ? '' : '<button class="btn" type="button" data-modact="acct-tier" data-name="' + esc(a.name) + '" data-full="' + (a.full ? '0' : '1') + '">' + (a.full ? 'Make restricted' : 'Make full access') + '</button>') +
-        (accounts.length > 1 ? '<button class="btn" type="button" data-modact="acct-del" data-name="' + esc(a.name) + '">Remove</button>' : '') +
+        (a.name === adminName || a.name === 'Owner' ? '' : '<button class="btn" type="button" data-modact="acct-tier" data-name="' + esc(a.name) + '" data-full="' + (a.full ? '0' : '1') + '">' + (a.full ? 'Make restricted' : 'Make full access') + '</button>') +
+        (a.name === 'Owner' || a.name === adminName || removable < 1 ? '' : '<button class="btn" type="button" data-modact="acct-del" data-name="' + esc(a.name) + '">Remove</button>') +
         '</div></div>').join('')
         : '<div class="suggest-item">No named admins yet.</div>';
     byId('admin-whoami').textContent = adminName || 'Owner';
@@ -5834,7 +5919,7 @@ function logError(message, source) {
     if (/ResizeObserver loop/.test(String(message))) return;
     const errors = adminReadJSON('cxz-errors');
     errors.push({ time: new Date().toLocaleString(), message: String(message) });
-    try { localStorage.setItem('cxz-errors', JSON.stringify(errors.slice(-100))); } catch (e) {}
+    lsSet('cxz-errors', JSON.stringify(errors.slice(-30).map(x => ({ time: x.time, message: String(x.message).slice(0, 300) }))));
     reportError(String(message), source);
 }
 addEventListener('error', e => { logError(e.message + ' (' + e.filename + ':' + e.lineno + ')', e.filename); });
@@ -5867,7 +5952,7 @@ function renderAdminLive(ccu, totals) {
         + (ccu && ccu.peakAt ? '<div class="admin-tile admin-wide"><small>Peak reached</small><div>' + esc(fmtTime(ccu.peakAt)) + '</div></div>' : '');
 }
 function renderAdminSuggestions(server, local) {
-    const rows = server.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, cts: s.cts, uid: s.uid, user: s.user, srv: true, tag: (s.user ? s.user + ' · ' : '') + (s.site ? 'from ' + s.site : 'received') }))
+    const rows = server.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, cts: s.cts, uid: s.uid, hwid: s.hwid, user: s.user, srv: true, tag: (s.user ? s.user + ' · ' : '') + (s.site ? 'from ' + s.site : 'received') }))
         .concat(local.map(s => ({ game: s.game, link: s.link, notes: s.notes, ts: s.ts, tag: s.sent ? 'sent from this device' : 'not sent (this device)' })));
     byId('admin-sugg-count').textContent = '(' + rows.length + ')';
     byId('admin-suggestions').innerHTML = rows.length ? rows.map(s => {
@@ -5956,18 +6041,38 @@ window.adminClearErrors = adminClearErrors;
    admin's changes are kept on this device only.
    ===================================================================== */
 window.Mod = (() => {
+    // Browsers can't read a real hardware ID, so the "HWID" is a fingerprint of the hardware/browser traits
+    // that don't change when someone clears their data or makes a new account.
+    const HWID = (() => {
+        const h53 = (s, seed) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0'); };
+        const parts = [];
+        try { const n = navigator, s = screen; parts.push(n.platform, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, Math.max(s.width, s.height) + 'x' + Math.min(s.width, s.height) + 'x' + s.colorDepth, Intl.DateTimeFormat().resolvedOptions().timeZone, (n.languages && n.languages[0]) || n.language); } catch (e) {}
+        try {
+            const c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+            if (gl) { const x = gl.getExtension('WEBGL_debug_renderer_info'); parts.push(x ? gl.getParameter(x.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR), x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_VERTEX_ATTRIBS)); }
+        } catch (e) {}
+        const raw = parts.join('||'), id = 'h' + h53(raw, 1) + h53(raw, 2), old = lsGet('cxz_hwid', '');
+        lsSet('cxz_hwid', id);
+        return { id, all: old && old !== id ? [id, old] : [id] };
+    })();
     const UID = (() => {
         let v = lsGet('cxz_uid', '');
-        if (!v) { const a = new Uint8Array(10); crypto.getRandomValues(a); v = [...a].map(x => x.toString(16).padStart(2, '0')).join(''); lsSet('cxz_uid', v); }
+        if (!v) { const m = document.cookie.match(/(?:^|; )cxz_uid=([0-9a-f]+)/); if (m) v = m[1]; }   // survives "clear local storage"
+        if (!v) { const a = new Uint8Array(10); crypto.getRandomValues(a); v = [...a].map(x => x.toString(16).padStart(2, '0')).join(''); }
+        lsSet('cxz_uid', v);
+        try { document.cookie = 'cxz_uid=' + v + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
         return v;
     })();
-    const blank = () => ({ bans: [], blocks: [], messages: [], replies: [], flags: {}, notes: [] });
+    const blank = () => ({ bans: [], blocks: [], messages: [], replies: [], flags: {}, notes: [], me: {} });
     let state = Object.assign(blank(), lsJSON('cxz_mod_cache', {}) || {});
     let online = false, wallKey = '';
     const uname = () => String((window.NebulaAuth && NebulaAuth.user()) || '').toLowerCase();
     const isAdmin = () => !!window.__cxzAdminUnlocked;
     const keyOf = d => d.id || String(d.name || '').trim().toLowerCase();
-    const hit = list => (list || []).some(x => x.id ? x.id === UID : (x.name && uname() && String(x.name).toLowerCase() === uname()));
+    // A ban/block matches the browser id, the device fingerprint (HWID) or the account name.
+    const entryHit = x => !!x && ((UID && (x.id === UID || (x.ids || []).includes(UID))) || (x.hw && x.hw.some(h => HWID.all.includes(h))) || (x.name && uname() && String(x.name).toLowerCase() === uname()));
+    const isBanned = () => !!(state.me && state.me.banned) || (state.bans || []).some(entryHit);
+    const isBlocked = () => !!(state.me && state.me.blocked) || (state.blocks || []).some(entryHit);
     const save = () => lsSet('cxz_mod_cache', JSON.stringify(state));
 
     // Same rules as the server script, used when the server can't be reached.
@@ -5998,7 +6103,7 @@ window.Mod = (() => {
 
     async function refresh() {
         try {
-            const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'mod', action: 'state', uid: UID, key: isAdmin() ? adminKey : '' }) });
+            const res = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'mod', action: 'state', uid: UID, hwid: HWID.id, user: uname(), site: location.hostname, key: isAdmin() ? adminKey : '' }) });
             const data = await res.json();
             if (!data || !data.state) throw new Error('no state');
             state = Object.assign(blank(), data.state); online = true; save();
@@ -6084,8 +6189,8 @@ window.Mod = (() => {
     }
     function apply() {
         const f = state.flags || {};
-        if (!isAdmin() && hit(state.bans)) {
-            const b = state.bans.find(x => x.id ? x.id === UID : String(x.name).toLowerCase() === uname());
+        if (!isAdmin() && isBanned()) {
+            const b = (state.bans || []).find(entryHit) || { reason: state.me && state.me.reason };
             wall('You’ve been banned', (b && b.reason ? b.reason : 'An admin has removed your access to this site.'), true);
         } else if (!isAdmin() && f.maintenance) {
             wall('Down for maintenance', f.maintenanceText || 'We’ll be back shortly. Please check again in a bit.', false, true);
@@ -6107,12 +6212,20 @@ window.Mod = (() => {
     const noteFor = (uid, user) => { const k = uid || String(user || '').toLowerCase(); const n = (state.notes || []).find(x => x.key === k); return n ? n.text : ''; };
     async function loadLogs() {
         if (!isAdmin() || !online || !byId('admin-reports')) return;
+        try { const ap = await adminFetch({ action: 'modapps' }); renderApps(ap.rows || []); } catch (e) {}
         try {
             const [r, a, an, rt] = await Promise.all([adminFetch({ action: 'reports' }), adminFetch({ action: 'audit' }), adminFetch({ action: 'analytics' }), adminFetch({ action: 'ratings' })]);
             renderAnalytics(an); renderRatings(rt);
             byId('admin-reports').innerHTML = (r.rows || []).length ? r.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.kind) + '</strong> <small style="display:inline">· ' + esc(x.user || 'guest') + ' · ' + esc(ago(x.ts)) + '</small><div>' + esc(x.text) + '</div>' + (noteFor(x.uid, x.user) ? '<div><small>📝 ' + esc(noteFor(x.uid, x.user)) + '</small></div>' : '') + '</div>').join('') : '<div class="suggest-item">No reports.</div>';
             byId('admin-audit').innerHTML = (a.rows || []).length ? a.rows.map(x => '<div class="suggest-item"><strong>' + esc(x.action) + '</strong> <small style="display:inline">· ' + esc(ago(x.ts)) + '</small><div>' + esc(x.details) + '</div></div>').join('') : '<div class="suggest-item">Nothing logged yet.</div>';
         } catch (e) {}
+    }
+    function renderApps(rows) {
+        const box = byId('admin-apps'); if (!box) return;
+        byId('admin-app-count').textContent = '(' + rows.filter(x => x.status === 'pending').length + ' pending)';
+        box.innerHTML = rows.length ? rows.map(x => '<div class="suggest-item"><strong>' + esc(x.display || x.user) + '</strong> <small style="display:inline">· @' + esc(x.user) + ' · ' + esc(x.status) + ' · ' + esc(ago(x.ts)) + '</small>'
+            + '<div><b>Why:</b> ' + esc(x.why) + '</div>' + (x.exp ? '<div><b>Experience:</b> ' + esc(x.exp) + '</div>' : '') + (x.avail ? '<div><b>Online:</b> ' + esc(x.avail) + '</div>' : '')
+            + (x.status === 'pending' ? '<div class="admin-act"><button class="btn primary" type="button" data-modact="app-approve" data-user="' + esc(x.user) + '" data-ts="' + esc(x.ts) + '">Approve</button><button class="btn" type="button" data-modact="app-deny" data-user="' + esc(x.user) + '" data-ts="' + esc(x.ts) + '">Deny</button></div>' : '') + '</div>').join('') : '<div class="suggest-item">No applications yet.</div>';
     }
     const bar = (l, v, max) => '<div class="an-row"><span title="' + esc(l) + '">' + esc(l) + '</span><span><i style="width:' + Math.round(v / Math.max(max, 1) * 100) + '%"></i></span><span>' + v + '</span></div>';
     function renderAnalytics(n) {
@@ -6159,7 +6272,7 @@ window.Mod = (() => {
         const rows = state.bans.map(x => ['ban', x]).concat(state.blocks.map(x => ['block', x]));
         byId('admin-ban-count').textContent = '(' + rows.length + ')';
         byId('admin-bans').innerHTML = rows.length ? rows.map(([k, x]) =>
-            '<div class="suggest-item"><strong>' + esc(x.name || ('device ' + String(x.id).slice(0, 6))) + '</strong> <small style="display:inline">· ' + (k === 'ban' ? 'banned' : 'can’t suggest') + ' · ' + esc(ago(x.ts)) + '</small>'
+            '<div class="suggest-item"><strong>' + esc(x.name || ('device ' + String(x.id).slice(0, 6))) + '</strong> <small style="display:inline">· ' + (k === 'ban' ? 'banned' : 'can’t suggest') + ((x.hw && x.hw.length) ? ' · device (HWID)' : '') + ' · ' + esc(ago(x.ts)) + '</small>'
             + (x.reason ? '<div>' + esc(x.reason) + '</div>' : '')
             + '<div class="admin-act"><button class="btn" type="button" data-modact="un' + k + '" data-key="' + esc(x.key) + '">' + (k === 'ban' ? 'Unban' : 'Unblock') + '</button></div></div>').join('') : '<div class="suggest-item">Nobody is banned or blocked.</div>';
         const m = byId('admin-f-maint'), t = byId('admin-f-text'), c = byId('admin-f-chat');
@@ -6167,7 +6280,7 @@ window.Mod = (() => {
     }
     function actionsHTML(s) {
         if (!s.uid && !s.user) return '';
-        const d = ' data-uid="' + esc(s.uid || '') + '" data-user="' + esc(s.user || '') + '" data-ts="' + esc(s.cts || s.ts) + '" data-game="' + esc(s.game) + '"';
+        const d = ' data-hwid="' + esc(s.hwid || '') + '" data-uid="' + esc(s.uid || '') + '" data-user="' + esc(s.user || '') + '" data-ts="' + esc(s.cts || s.ts) + '" data-game="' + esc(s.game) + '"';
         const r = state.replies.find(x => s.uid && x.uid === s.uid && String(x.ts) === String(s.cts || s.ts));
         const nt = noteFor(s.uid, s.user);
         return (nt ? '<div style="margin-top:4px"><small>📝 ' + esc(nt) + '</small></div>' : '') + (r ? '<div style="margin-top:4px"><small>Your reply: ' + esc(r.text) + '</small></div>' : '')
@@ -6177,7 +6290,7 @@ window.Mod = (() => {
     async function reason(title, msg) { const r = await Dialog.prompt(title, msg, { placeholder: 'Reason (shown to the user)', okText: 'Confirm' }); return r; }
     document.addEventListener('click', async e => {
         const b = e.target.closest && e.target.closest('[data-modact]'); if (!b || !isAdmin()) return;
-        const a = b.dataset.modact, who = { id: b.dataset.uid || '', name: b.dataset.user || '' };
+        const a = b.dataset.modact, who = { id: b.dataset.uid || '', name: b.dataset.user || '', hwid: b.dataset.hwid || '' };
         if (a === 'delsugg' || a === 'clearsugg') {
             const all = a === 'clearsugg';
             if (!(await Dialog.confirm(all ? 'Delete ALL suggestions?' : 'Delete “' + b.dataset.game + '”?', all ? 'Every suggestion will be removed from the sheet. This can’t be undone.' : 'This removes it from the sheet. This can’t be undone.', { okText: 'Delete' }))) return;
@@ -6201,7 +6314,7 @@ window.Mod = (() => {
             byId('admin-m-title').value = ''; byId('admin-m-text').value = ''; showToast('Message sent to everyone.', 'Broadcast');
         } else if (a === 'ban-name' || a === 'block-name') {
             const name = byId('admin-u-name').value.trim(); if (!name) return showToast('Enter a username first.', 'Moderation');
-            await adminOp(a === 'ban-name' ? 'ban' : 'block', { name, reason: byId('admin-u-reason').value.trim() }); byId('admin-u-name').value = ''; byId('admin-u-reason').value = '';
+            await adminOp(a === 'ban-name' ? 'ban' : 'block', { name, reason: byId('admin-u-reason').value.trim(), devban: byId('admin-u-dev').checked }); byId('admin-u-name').value = ''; byId('admin-u-reason').value = '';
         } else if (a === 'note') {
             const t = await Dialog.prompt('Note about ' + (who.name || 'this user'), 'Only admins can see this. Leave empty to remove the note.', { placeholder: 'e.g. warned twice on Dec 12', okText: 'Save' });
             if (t !== null) adminOp('note', { id: who.id, name: who.name, text: t.trim() });
@@ -6217,45 +6330,57 @@ window.Mod = (() => {
             const name = byId('admin-acct-name').value.trim().slice(0, 30);
             const p1 = byId('admin-acct-pass').value, p2 = byId('admin-acct-pass2').value;
             if (!name) return showToast('Enter a name for the new admin.', 'Admin accounts');
-            if (name.toLowerCase() === 'owner' || adminAccounts().some(x => x.name.toLowerCase() === name.toLowerCase())) return showToast('An admin named “' + name + '” already exists.', 'Admin accounts');
+            if (name.toLowerCase() === 'owner') return showToast('That name is reserved.', 'Admin accounts');
             if (p1.length < 6) return showToast('Password needs at least 6 characters.', 'Admin accounts');
             if (p1 !== p2) return showToast("Passwords don't match.", 'Admin accounts');
             const full = byId('admin-acct-full').checked;
             const hash = await adminHashHex(p1);
-            saveAdminAccounts(adminAccounts().concat([{ name, hash, full }]));
+            try { await adminFetch({ action: 'accounts_add', name, hash, full }); }   // server first: it is the source of truth
+            catch (err) { return showToast('Couldn’t add “' + name + '”: ' + (err.message || err), 'Admin accounts'); }
+            saveAdminAccounts(adminAccounts().filter(x => x.name.toLowerCase() !== name.toLowerCase()).concat([{ name, hash, full }]));   // optional offline cache; never blocks
             byId('admin-acct-name').value = ''; byId('admin-acct-pass').value = ''; byId('admin-acct-pass2').value = ''; byId('admin-acct-full').checked = false;
             renderAdminAccounts();
-            try { await adminFetch({ action: 'accounts_add', name, hash, full }); showToast('Added ' + (full ? 'full-access' : 'restricted') + ' admin “' + name + '” — they can sign in from any device.', 'Admin accounts'); }
-            catch (err) { showToast('Added “' + name + '” on this device only — server sync failed (' + (err.message || err) + '). They can only sign in from this browser until it syncs.', 'Admin accounts'); }
+            showToast('Added ' + (full ? 'full-access' : 'moderator') + ' “' + name + '” — they can sign in from any device.', 'Admin accounts');
         } else if (a === 'acct-tier') {
             const name = b.dataset.name, full = b.dataset.full === '1';
-            const accounts = adminAccounts();
-            const idx = accounts.findIndex(x => x.name === name);
+            try { await adminFetch({ action: 'accounts_setfull', name, full }); }
+            catch (err) { return showToast('Couldn’t change “' + name + '”: ' + (err.message || err), 'Admin accounts'); }
+            const accounts = adminAccounts(), idx = accounts.findIndex(x => x.name === name);
             if (idx !== -1) { accounts[idx].full = full; saveAdminAccounts(accounts); }
             renderAdminAccounts();
-            try { await adminFetch({ action: 'accounts_setfull', name, full }); showToast('“' + name + '” is now ' + (full ? 'full access' : 'restricted') + '.', 'Admin accounts'); }
-            catch (err) { showToast('Changed on this device. Server sync failed: ' + (err.message || err), 'Admin accounts'); }
+            showToast('“' + name + '” is now ' + (full ? 'full access' : 'restricted') + '.', 'Admin accounts');
         } else if (a === 'acct-del') {
             const name = b.dataset.name;
             if (name === adminName) return showToast("You can't remove the account you're signed in as.", 'Admin accounts');
             if (!(await Dialog.confirm('Remove admin “' + name + '”?', 'They will need a new account to get back in.', { okText: 'Remove' }))) return;
+            try { await adminFetch({ action: 'accounts_remove', name }); }
+            catch (err) { return showToast('Couldn’t remove “' + name + '”: ' + (err.message || err), 'Admin accounts'); }
             saveAdminAccounts(adminAccounts().filter(x => x.name !== name));
             renderAdminAccounts();
-            try { await adminFetch({ action: 'accounts_remove', name }); showToast('Removed “' + name + '” everywhere.', 'Admin accounts'); }
-            catch (err) { showToast('Removed “' + name + '” on this device. Server sync failed: ' + (err.message || err), 'Admin accounts'); }
+            showToast('Removed “' + name + '” everywhere.', 'Admin accounts');
         } else if (a === 'acct-changepw') {
             const p1 = byId('admin-pw-new').value, p2 = byId('admin-pw-new2').value;
             if (p1.length < 6) return showToast('Password needs at least 6 characters.', 'Admin accounts');
             if (p1 !== p2) return showToast("Passwords don't match.", 'Admin accounts');
-            const accounts = adminAccounts();
-            const idx = accounts.findIndex(x => x.name === adminName);
-            if (idx === -1) return showToast("Can't change a password for the built-in owner account here.", 'Admin accounts');
             const hash = await adminHashHex(p1);
-            accounts[idx] = { name: adminName, hash, full: accounts[idx].full };
-            saveAdminAccounts(accounts); adminKey = p1;
+            try { await adminFetch({ action: 'accounts_changepw', newHash: hash }); }
+            catch (err) { return showToast('Couldn’t change the password: ' + (err.message || err), 'Admin accounts'); }
+            adminKey = p1;
+            const accounts = adminAccounts(), idx = accounts.findIndex(x => x.name === adminName);
+            if (idx !== -1) { accounts[idx] = { name: adminName, hash, full: accounts[idx].full }; saveAdminAccounts(accounts); }
             byId('admin-pw-new').value = ''; byId('admin-pw-new2').value = '';
-            try { await adminFetch({ action: 'accounts_changepw', newHash: hash }); showToast('Password updated everywhere.', 'Admin accounts'); }
-            catch (err) { showToast('Password updated on this device. Server sync failed: ' + (err.message || err), 'Admin accounts'); }
+            showToast('Password updated everywhere.', 'Admin accounts');
+        } else if (a === 'reset-ticket') {
+            const name = byId('admin-rs-name').value.trim().toLowerCase();
+            if (!/^[a-z0-9_]{3,20}$/.test(name)) return showToast('Enter the account’s username first.', 'Account recovery');
+            try {
+                const r = await adminFetch({ action: 'reset_issue', name });
+                Dialog.alert('Reset ticket for ' + name, 'Give them this ticket: ' + r.ticket + '\n\nIt works once and expires in 24 hours. They enter it on the sign-in screen under Forgot password → “I don’t have my recovery code”.');
+                byId('admin-rs-name').value = '';
+            } catch (err) { showToast('Couldn’t create a ticket: ' + (err.message || err), 'Account recovery'); }
+        } else if (a === 'app-approve' || a === 'app-deny') {
+            try { await adminFetch({ action: 'modapp_decide', user: b.dataset.user, ts: Number(b.dataset.ts), decision: a === 'app-approve' ? 'approved' : 'denied' }); showToast(a === 'app-approve' ? 'Approved. They can now set their moderator password from the Suggest window.' : 'Application denied.', 'Applications'); loadLogs(); }
+            catch (err) { showToast('Couldn’t save: ' + (err.message || err), 'Applications'); }
         } else if (a === 'acct-logout') {
             window.__cxzAdminUnlocked = false; adminKey = ''; adminName = ''; adminFull = true;
             stopAdminLive(); OS.close('admin'); showToast('Logged out.', 'Admin accounts');
@@ -6265,7 +6390,7 @@ window.Mod = (() => {
     function start() { refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); }
     return { start, refresh, renderAdmin, actionsHTML, uid: UID, user: uname,
         chatOff: () => !isAdmin() && !!(state.flags || {}).chatOff,
-        blockedSuggest: () => !isAdmin() && (hit(state.blocks) || hit(state.bans)),
+        blockedSuggest: () => !isAdmin() && (isBlocked() || isBanned()), hwid: HWID.id,
         replyFor: ts => state.replies.find(r => r.uid === UID && String(r.ts) === String(ts)) };
 })();
 
@@ -6340,9 +6465,55 @@ window.Mod = (() => {
         if (Date.now() - lastReport < 30000) { st.textContent = 'Please wait a bit before sending another report.'; return; }
         lastReport = Date.now(); st.textContent = 'Sending…';
         try {
-            await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: byId('report-kind').value, text, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', site: location.hostname, token: window.Cloud ? Cloud.token() : '' }) });
+            await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: byId('report-kind').value, text, uid: window.Mod ? Mod.uid : '', hwid: window.Mod ? Mod.hwid : '', user: window.Mod ? Mod.user() : '', site: location.hostname, token: window.Cloud ? Cloud.token() : '' }) });
             byId('report-text').value = ''; st.textContent = 'Thanks, the admins will take a look.';
         } catch (e) { st.textContent = 'Couldn’t send. Check your connection and try again.'; lastReport = 0; }
+    });
+})();
+
+/* Moderator applications: apply from the Suggest window; once approved, the applicant picks their own password */
+(() => {
+    const st = byId('modapp-status'), formBox = byId('modapp-form'), claimBox = byId('modapp-claim'), sendBtn = byId('modapp-send'), claimBtn = byId('modapp-claim-btn');
+    const say = m => { st.textContent = m; };
+    async function call(op, extra) {
+        const r = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'modapp', op, uid: window.Mod ? Mod.uid : '', hwid: window.Mod ? Mod.hwid : '', user: window.Mod ? Mod.user() : '', site: location.hostname, token: window.Cloud ? Cloud.token() : '' }, extra || {})) });
+        return r.json();
+    }
+    function show(s) {
+        const apply = s === 'none' || s === 'denied';
+        formBox.hidden = !apply; sendBtn.hidden = !apply; claimBox.hidden = s !== 'approved'; claimBtn.hidden = s !== 'approved';
+        say({ pending: 'Your application is with the admins. Check back here for the result.', approved: '', claimed: 'You’re a moderator. Ask an admin how to open the dashboard.', mod: 'You’re already a moderator.', denied: 'Your last application wasn’t accepted. You can apply again after a week.', none: '' }[s] || '');
+    }
+    async function refresh() {
+        if (!(window.NebulaAuth && NebulaAuth.user())) { formBox.hidden = false; sendBtn.hidden = false; claimBox.hidden = true; claimBtn.hidden = true; say('Sign in to apply.'); return; }
+        if (!(window.Cloud && Cloud.token())) { say('Checking your account…'); return; }
+        try { const r = await call('status'); if (r && r.status) show(r.status); else say(''); } catch (e) { say(''); }
+    }
+    byId('suggest').addEventListener('win-open', refresh);
+    sendBtn.addEventListener('click', async () => {
+        if (!(window.NebulaAuth && NebulaAuth.user())) return say('Sign in first.');
+        if (!(window.Cloud && Cloud.token())) return say('Your account is still syncing. Wait a few seconds, or sign in again.');
+        const why = byId('modapp-why').value.trim();
+        if (why.length < 15) return say('Tell us a bit more about why you want to help (at least a sentence).');
+        sendBtn.disabled = true; say('Sending…');
+        try {
+            const r = await call('apply', { why, exp: byId('modapp-exp').value.trim(), avail: byId('modapp-avail').value.trim() });
+            if (r.ok) { byId('modapp-why').value = ''; byId('modapp-exp').value = ''; byId('modapp-avail').value = ''; show('pending'); showToast('Application sent to the admins.', 'Moderators'); }
+            else say({ blocked: 'You can’t apply right now.', already: 'You already have an application in.', wait: 'Please wait a week after a denied application.', auth: 'Sign in again, then retry.' }[r.error] || 'Couldn’t send. Try again later.');
+        } catch (e) { say('Couldn’t send. Check your connection and try again.'); }
+        sendBtn.disabled = false;
+    });
+    claimBtn.addEventListener('click', async () => {
+        const p1 = byId('modapp-pw').value, p2 = byId('modapp-pw2').value;
+        if (p1.length < 6) return say('Password needs at least 6 characters.');
+        if (p1 !== p2) return say('Passwords don’t match.');
+        claimBtn.disabled = true; say('Activating…');
+        try {
+            const r = await call('claim', { hash: await adminHashHex(p1) });
+            if (r.ok) { byId('modapp-pw').value = ''; byId('modapp-pw2').value = ''; show('claimed'); showToast('You’re now a moderator. Use the password you just set.', 'Moderators'); }
+            else say(r.error === 'taken' ? 'A moderator with that name already exists. Ask an admin.' : 'Couldn’t activate. Try again.');
+        } catch (e) { say('Couldn’t reach the server.'); }
+        claimBtn.disabled = false;
     });
 })();
 
@@ -6352,7 +6523,7 @@ window.Track = (() => {
     const flush = () => {
         if (!q.length) return;
         const events = q.splice(0, 50);
-        try { fetch(SUGGESTION_ENDPOINT, { method: 'POST', keepalive: true, body: JSON.stringify({ type: 'event', uid: window.Mod ? Mod.uid : '', events }) }).catch(() => {}); } catch (e) {}
+        try { fetch(SUGGESTION_ENDPOINT, { method: 'POST', keepalive: true, body: JSON.stringify({ type: 'event', uid: window.Mod ? Mod.uid : '', hwid: window.Mod ? Mod.hwid : '', events }) }).catch(() => {}); } catch (e) {}
     };
     setInterval(flush, 60000);
     addEventListener('pagehide', flush);
@@ -6364,16 +6535,31 @@ window.Track = (() => {
    game ratings, ban appeals and the What's New window.
    ===================================================================== */
 window.Cloud = (() => {
-    const K = 'cxz_cloud', enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-    let tok = lsJSON(K, {}) || {};
+    const K = 'cxz_cloud', enc = new TextEncoder(), dec = new TextDecoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    const b64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
+    const unb64 = s => { const r = atob(s), b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; };
+    let tok = lsJSON(K, {}) || {}, e2e = null;   // e2e: AES key made from the password. It never leaves the browser, so the server can't read your chat key.
     const store = t => { tok = t; lsSet(K, JSON.stringify(t)); };
-    async function cred(name, pw) {   // passwords never leave the browser: only a slow salted hash does
-        if (!(window.crypto && crypto.subtle)) return '';
+    const SECURE = () => !!(window.crypto && crypto.subtle);
+    async function pbk(pw, salt) {
         const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-        return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('cxz-cloud:' + name), iterations: 150000, hash: 'SHA-256' }, k, 256));
+        return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 150000, hash: 'SHA-256' }, k, 256);
+    }
+    async function cred(name, pw) { if (!SECURE()) return ''; return hex(await pbk(pw, 'cxz-cloud:' + name)); }   // passwords never leave the browser: only a slow salted hash does
+    async function e2eKey(name, pw) { if (!SECURE()) return null; return crypto.subtle.importKey('raw', await pbk(pw, 'cxz-e2e:' + name), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+    async function sealId(name) {
+        const st = lsGet('cxz_chat_key_' + name, ''); if (!e2e || !st) return null;
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        return { iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, e2e, enc.encode(st))) };
+    }
+    async function openId(box) {
+        if (!e2e || !box || typeof box.iv !== 'string' || typeof box.ct !== 'string') return null;
+        try { return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, e2e, unb64(box.ct))); } catch (e) { return null; }
     }
     async function call(op, d) { const r = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'acct', op }, d)) }); return r.json(); }
-    function merge(d) {
+    // Brings favorites, notes, friends and the chat identity from the cloud copy into this device. Returns true if friends or the chat key changed.
+    async function merge(d, name) {
+        let changed = false;
         try {
             ['cxz_favorites', 'cxz_recent'].forEach(k => {
                 const loc = lsJSON(k, []).filter(x => typeof x === 'string'), rem = (d[k] || []).filter(x => typeof x === 'string');
@@ -6382,25 +6568,72 @@ window.Cloud = (() => {
             const ln = lsJSON('nebula_notes', null);
             if (Array.isArray(d.nebula_notes) && d.nebula_notes.some(x => x) && (!Array.isArray(ln) || ln.every(x => !x))) lsSet('nebula_notes', JSON.stringify(d.nebula_notes));
             if (typeof updateGameCounts === 'function') updateGameCounts();
+            // friends
+            const fk = 'cxz_friends_' + name, rmk = 'cxz_friends_removed_' + name, ok = 'cxz_friend_out_' + name;
+            const local = lsJSON(fk, {}) || {}, rm = lsJSON(rmk, {}) || {}, before = JSON.stringify(local);
+            const beforeKey = lsGet('cxz_chat_key_' + name, '');
+            Object.keys(d.fr_removed || {}).forEach(c => { if (!(rm[c] >= d.fr_removed[c])) rm[c] = d.fr_removed[c]; });
+            if (d.chat_id && e2e) {
+                const raw = await openId(d.chat_id);
+                if (raw) {
+                    let same = false; try { same = JSON.parse(beforeKey).pub === JSON.parse(raw).pub; } catch (e) {}
+                    if (!beforeKey || (!same && !Object.keys(local).length)) lsSet('cxz_chat_key_' + name, raw);   // one identity on every device, so friends keep working
+                }
+            }
+            const rf = d.friends && typeof d.friends === 'object' ? d.friends : {};
+            Object.keys(rf).forEach(c => {
+                const f = rf[c];
+                if (!/^[0-9A-HJKMNP-TV-Z]{8}$/.test(c) || !f || typeof f.pub !== 'string' || f.pub.length > 200) return;
+                if (rm[c] && rm[c] >= (f.since || 0)) return;
+                if (!local[c]) local[c] = { n: String(f.n || 'Friend').slice(0, 24), pub: f.pub, since: f.since || Date.now() };
+            });
+            Object.keys(rm).forEach(c => { if (local[c] && rm[c] >= (local[c].since || 0)) delete local[c]; });
+            lsSet(fk, JSON.stringify(local)); lsSet(rmk, JSON.stringify(rm));
+            const out = lsJSON(ok, {}) || {};
+            Object.keys(d.fr_out || {}).forEach(c => { if (!local[c] && !out[c] && /^[0-9A-HJKMNP-TV-Z]{8}$/.test(c)) out[c] = d.fr_out[c]; });
+            lsSet(ok, JSON.stringify(out));
+            changed = JSON.stringify(local) !== before || lsGet('cxz_chat_key_' + name, '') !== beforeKey;
+            if (changed && typeof Chat !== 'undefined' && Chat.reload && window.NebulaAuth && NebulaAuth.user() === name) Chat.reload();
         } catch (e) {}
+        return changed;
     }
     async function push() {
         if (!tok.token || !window.NebulaAuth || NebulaAuth.user() !== tok.name) return;
-        const data = { cxz_favorites: lsJSON('cxz_favorites', []), cxz_recent: lsJSON('cxz_recent', []), nebula_notes: lsJSON('nebula_notes', []) };
-        if (JSON.stringify(data).length > 40000) delete data.nebula_notes;
-        try { const r = await call('sync', { name: tok.name, token: tok.token, data }); if (r.error === 'auth') store({}); } catch (e) {}
+        const n = tok.name;
+        const data = { cxz_favorites: lsJSON('cxz_favorites', []), cxz_recent: lsJSON('cxz_recent', []), nebula_notes: lsJSON('nebula_notes', []),
+            friends: lsJSON('cxz_friends_' + n, {}), fr_removed: lsJSON('cxz_friends_removed_' + n, {}), fr_out: lsJSON('cxz_friend_out_' + n, {}) };
+        try { const box = await sealId(n); if (box) data.chat_id = box; } catch (e) {}   // without a box the server keeps the previous one
+        if (JSON.stringify(data).length > 58000) delete data.nebula_notes;
+        if (JSON.stringify(data).length > 58000) delete data.fr_out;
+        try { const r = await call('sync', { name: n, token: tok.token, data }); if (r.error === 'auth') store({}); } catch (e) {}
+    }
+    let pushT = null;
+    const pushSoon = () => { clearTimeout(pushT); pushT = setTimeout(push, 4000); };
+    async function pull() {   // a signed-in device picks up what other devices changed (new friends, etc.)
+        if (!tok.token || !window.NebulaAuth || NebulaAuth.user() !== tok.name) return;
+        try { const r = await call('pull', { name: tok.name, token: tok.token }); if (r && r.data) { if (await merge(r.data, tok.name)) pushSoon(); } else if (r && r.error === 'auth') store({}); } catch (e) {}
     }
     setInterval(push, 180000);
+    setInterval(() => { if (!document.hidden) pull(); }, 300000);
+    async function adopt(name, pw, r) {   // after a successful sign-in / reset: remember the session and bring the data over
+        store({ name, token: r.token });
+        try { e2e = await e2eKey(name, pw); } catch (e) { e2e = null; }
+        if (r.data) await merge(r.data, name);
+    }
     return {
-        token: () => tok.token || '',
+        token: () => tok.token || '', push, pushSoon, pull,
         async available(name) { try { const r = await call('check', { name }); return !r.taken; } catch (e) { return null; } },   // null = server unreachable
-        async attach(name, pw, display) {   // after a local sign-in: sign in to the cloud account, creating it the first time
+        async attach(name, pw, display, rec) {   // after a local sign-in: sign in to the cloud account, creating it the first time
             try {
                 const c = await cred(name, pw); if (!c) return;
                 let r = await call('login', { name, cred: c });
-                if (r.error === 'noaccount') r = await call('register', { name, cred: c, display });
-                if (r.token) { store({ name, token: r.token }); if (r.data) merge(r.data); push(); }
-                else if (r.error === 'badpw' || r.error === 'taken') showToast('That username is already registered with a different password, so your progress won’t sync. Sign in with the original password or use another name.', 'Account');
+                if (r.error === 'noaccount') r = await call('register', { name, cred: c, display, rsalt: rec && rec.salt, rcred: rec && rec.hash });
+                if (r.token) {
+                    await adopt(name, pw, r);
+                    if (r.hasRec === false && rec) call('setrec', { name, token: r.token, rsalt: rec.salt, rcred: rec.hash }).catch(() => {});   // upgrade older accounts so recovery works on any device
+                    push();
+                }
+                else if (r.error === 'badpw' || r.error === 'taken') showToast('That username is already registered with a different password, so your progress won’t sync. Sign in with the original password, or ask the admins for a reset ticket (Forgot password).', 'Account');
                 else if (r.error === 'locked') showToast('Too many failed cloud sign-ins. Try again in a few minutes.', 'Account');
             } catch (e) {}
         },
@@ -6409,19 +6642,39 @@ window.Cloud = (() => {
                 const c = await cred(name, pw); if (!c) return null;
                 const r = await call('login', { name, cred: c });
                 if (!r.token) return null;
-                store({ name, token: r.token }); if (r.data) merge(r.data); return { display: r.display };
+                await adopt(name, pw, r); return { display: r.display };
             } catch (e) { return null; }
         },
-        logout() { push(); store({}); },
+        logout() { push(); store({}); e2e = null; },
         async changePw(name, oldPw, newPw) {
             try {
                 const [o, n] = await Promise.all([cred(name, oldPw), cred(name, newPw)]); if (!o || !n) return;
                 const r = await call('changepw', { name, cred: o, newcred: n });
-                if (r.token) store({ name, token: r.token });
+                if (r.token) { store({ name, token: r.token }); e2e = await e2eKey(name, newPw); pushSoon(); }
                 else if (r.error === 'badpw') showToast('Password changed on this device, but the cloud account still has the old one.', 'Account');
             } catch (e) {}
         },
-        async remove(name, pw) { try { const c = await cred(name, pw); if (!c) return; await call('delete', { name, cred: c }); store({}); } catch (e) {} }
+        async remove(name, pw) { try { const c = await cred(name, pw); if (!c) return; await call('delete', { name, cred: c }); store({}); } catch (e) {} },
+        /* ---- recovery ---- */
+        async recInfo(name) { try { return await call('recinfo', { name }); } catch (e) { return null; } },   // null = server unreachable
+        async recover(name, cand, newPw, rsalt, newRec) {
+            try {
+                const c = await cred(name, newPw);
+                const r = await call('recover', { name, rcred: cand, newcred: c, newrsalt: rsalt, newrcred: newRec });
+                if (r.token) { await adopt(name, newPw, r); return { display: r.display }; }
+                return { error: r.error || 'bad' };
+            } catch (e) { return null; }
+        },
+        async resetWithTicket(name, ticket, newPw, rsalt, newRec) {
+            try {
+                const c = await cred(name, newPw);
+                const r = await call('resetwith', { name, ticket, newcred: c, newrsalt: rsalt, newrcred: newRec });
+                if (r.token) { await adopt(name, newPw, r); return { display: r.display }; }
+                return { error: r.error || 'bad' };
+            } catch (e) { return null; }
+        },
+        async requestReset(name) { try { return await call('reqreset', { name }); } catch (e) { return null; } },
+        async uploadRec(name, rsalt, rcred) { if (!tok.token || tok.name !== name) return; try { await call('setrec', { name, token: tok.token, rsalt, rcred }); } catch (e) {} }
     };
 })();
 
@@ -6433,7 +6686,7 @@ window.Cloud = (() => {
     function rate(v) {
         const t = title(); if (!t || t === 'Game') return;
         const all = lsJSON(RK, {}) || {}, nv = all[t] === v ? 0 : v; all[t] = nv; lsSet(RK, JSON.stringify(all)); paint();
-        try { fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'rate', game: t, v: nv, uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', token: Cloud.token() }) }).catch(() => {}); } catch (e) {}
+        try { fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'rate', game: t, v: nv, uid: window.Mod ? Mod.uid : '', hwid: window.Mod ? Mod.hwid : '', user: window.Mod ? Mod.user() : '', token: Cloud.token() }) }).catch(() => {}); } catch (e) {}
         showToast(nv ? 'Thanks for rating ' + t + '!' : 'Rating removed.', 'Ratings');
     }
     byId('rate-up').addEventListener('click', () => rate(1));
@@ -6448,7 +6701,7 @@ document.addEventListener('click', async e => {
     if (!text) { note.textContent = 'Write a short message first.'; return; }
     if (Date.now() - Number(lsGet('cxz_appeal_at', '0')) < 600000) { note.textContent = 'You already sent an appeal. Please wait a while before sending another.'; return; }
     try {
-        await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: 'Ban appeal', text, uid: Mod.uid, user: Mod.user(), site: location.hostname, token: Cloud.token() }) });
+        await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: 'Ban appeal', text, uid: Mod.uid, hwid: Mod.hwid, user: Mod.user(), site: location.hostname, token: Cloud.token() }) });
         lsSet('cxz_appeal_at', String(Date.now())); ta.value = ''; note.textContent = 'Appeal sent. The admins will review it.';
     } catch (err) { note.textContent = 'Couldn’t send. Check your connection and try again.'; }
 });
@@ -6539,6 +6792,7 @@ const Chat = (() => {
                 pub = b64(await crypto.subtle.exportKey('raw', kp.publicKey));
                 lsSet(KEY, JSON.stringify({ priv: jwk, pub }));
                 priv = kp.privateKey;
+                if (window.Cloud) Cloud.pushSoon();
             }
             ident = { u, priv, pub, code: await codeOf(pub) };
             return ident;
@@ -6550,9 +6804,9 @@ const Chat = (() => {
     /* ---------- Friends store (per account) ---------- */
     const fKey = () => 'cxz_friends_' + me().u, oKey = () => 'cxz_friend_out_' + me().u;
     const friends = () => { const f = lsJSON(fKey(), {}); return f && typeof f === 'object' ? f : {}; };
-    const saveFriends = f => lsSet(fKey(), JSON.stringify(f));
+    const saveFriends = f => { const ok = lsSet(fKey(), JSON.stringify(f)); if (!ok) showToast('Your browser storage is full, so friends can’t be saved here.', 'Chat'); if (window.Cloud) Cloud.pushSoon(); return ok; };
     const outgoing = () => { const o = lsJSON(oKey(), {}); return o && typeof o === 'object' ? o : {}; };
-    const saveOut = o => lsSet(oKey(), JSON.stringify(o));
+    const saveOut = o => { const ok = lsSet(oKey(), JSON.stringify(o)); if (window.Cloud) Cloud.pushSoon(); return ok; };
     let incoming = {};          // code -> { n, pub, ts }
     const shared = new Map();   // code -> { key, tid }
 
@@ -6647,7 +6901,7 @@ const Chat = (() => {
             if (!(await Dialog.confirm('Report this message?', 'It will be sent to the admins with the sender’s name.', { okText: 'Report' }))) return;
             lastChatReport = Date.now();
             try {
-                await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: 'Chat message', text: ('Room ' + room + ' · ' + m.n + ' (' + m.u + '): ' + m.t).slice(0, 400), uid: window.Mod ? Mod.uid : '', user: window.Mod ? Mod.user() : '', site: location.hostname, token: window.Cloud ? Cloud.token() : '' }) });
+                await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify({ type: 'report', kind: 'Chat message', text: ('Room ' + room + ' · ' + m.n + ' (' + m.u + '): ' + m.t).slice(0, 400), uid: window.Mod ? Mod.uid : '', hwid: window.Mod ? Mod.hwid : '', user: window.Mod ? Mod.user() : '', site: location.hostname, token: window.Cloud ? Cloud.token() : '' }) });
                 showToast('Thanks, the admins will take a look.', 'Report');
             } catch (err) { showToast('Couldn’t send the report. Try again.', 'Report'); lastChatReport = 0; }
             return;
@@ -7023,6 +7277,7 @@ const Chat = (() => {
         else if (act === 'remove') {
             const f = friends(), n = (f[c] || {}).n || 'this friend';
             if (!await Dialog.confirm('Remove ' + n + '?', 'They’ll be removed from your friends list and your private chat history with them will be deleted from this device.', { okText: 'Remove', danger: true })) return;
+            { const rmk = 'cxz_friends_removed_' + me().u, rm = lsJSON(rmk, {}) || {}; rm[c] = Date.now(); lsSet(rmk, JSON.stringify(rm)); }   // remembered so other devices drop them too
             delete f[c]; saveFriends(f);
             const s = shared.get(c); if (s && client) { try { client.unsubscribe([NS + 'dm/' + s.tid, NS + 'dmh/' + s.tid]); } catch (err) {} }
             shared.delete(c); delete msgs['dm:' + c]; delete unread['dm:' + c]; saveCache();
@@ -7039,7 +7294,15 @@ const Chat = (() => {
     status('off', 'Offline');
     byId('chat-send').disabled = true;
     if (window.NebulaAuth && NebulaAuth.user()) identity().then(() => { if (room === 'friends') renderFriends(); });
-    return { connect, setRoom, request };
+    // Called after the cloud copy of your friends / chat key was merged into this device.
+    function reload() {
+        if (me().u !== activeUser) { checkAccount(); }
+        ident = null; identP = null; shared.clear();
+        if (client) { try { client.end(true); } catch (e) {} client = null; clearInterval(beat); state = 'off'; everConnected = false; status('off', 'Offline'); if (OS.isOpen('chat')) connect(); }
+        renderFriendList(); if (room === 'friends') renderFriends();
+        identity().then(() => { renderFriendList(); if (room === 'friends') renderFriends(); });
+    }
+    return { connect, setRoom, request, reload };
 })();
 window.Chat = Chat;
 
