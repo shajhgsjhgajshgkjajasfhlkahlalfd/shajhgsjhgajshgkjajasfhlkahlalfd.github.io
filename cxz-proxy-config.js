@@ -1,5 +1,5 @@
 window.CXZ_PROXY = {
-  "wisp": "wss://wisp.freewisp.org/",
-  "base": "/",
-  "transport": "libcurl"
+  wisp: "wss://capture-carnation-regalia.ngrok-free.dev/wisp/",
+  base: "/",
+  transport: "libcurl"
 };
