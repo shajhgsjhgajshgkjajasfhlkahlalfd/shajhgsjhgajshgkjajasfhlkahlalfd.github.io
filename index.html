@@ -1051,7 +1051,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 .mod-msg b{display:block}.mod-msg p{margin:3px 0 8px;white-space:pre-wrap;word-break:break-word}
 .admin-act{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.admin-act .btn{padding:2px 9px;font-size:11.5px}
 .suggest-reply{margin-top:5px;padding:6px 9px;border-radius:7px;background:var(--fill)}.suggest-reply small{display:block;color:var(--accent-light)}
-.t-notes{background:linear-gradient(160deg,#fde68a,#f59e0b)}.t-notes svg{color:#78350f;filter:none}
+.t-modapp{background:linear-gradient(160deg,#34d399,#047857)}.t-notes{background:linear-gradient(160deg,#fde68a,#f59e0b)}.t-notes svg{color:#78350f;filter:none}
 .t-calc{background:linear-gradient(160deg,#4b5563,#111827)}.t-timer{background:linear-gradient(160deg,#fb923c,#dc2626)}
 .calc-disp{font:600 40px/1.2 ui-monospace,Menlo,monospace;text-align:right;padding:12px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calc-grid button{padding:14px 0;font-size:18px;border-radius:12px;border:0;cursor:pointer;color:var(--ink);background:var(--fill)}
@@ -1488,7 +1488,15 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
         <div class="row stack"><label for="report-text">Details</label><textarea class="field" id="report-text" maxlength="400" rows="3" placeholder="Which game or user? What happened?"></textarea></div>
       </div>
       <div class="btns" style="justify-content:space-between;align-items:center"><span class="help" id="report-status" role="status" style="margin:0"></span><button class="btn" type="button" id="report-send">Send report</button></div>
-      <p class="group-h" style="margin-top:22px">Apply to be a moderator</p>
+          </div>
+  </div>
+</section>
+
+<section class="win nosidebar" id="modapps" data-app="modapps" aria-label="Mod Applications">
+  <div class="win-main">
+    <div class="win-bar" data-drag><div class="wt"><b>Mod Applications</b><small>Help moderate the site</small></div></div>
+    <div class="win-body">
+      <p class="group-h">Apply to be a moderator</p>
       <div class="group" id="modapp-form">
         <div class="row stack"><label for="modapp-why">Why do you want to help?</label><textarea class="field" id="modapp-why" maxlength="400" rows="3" placeholder="Tell the admins a bit about yourself"></textarea></div>
         <div class="row stack"><label for="modapp-exp">Experience <small>Optional</small></label><textarea class="field" id="modapp-exp" maxlength="300" rows="2" placeholder="Have you moderated a server, chat or community before?"></textarea></div>
@@ -3518,6 +3526,7 @@ const APPS = {
     apps:     { name: 'Apps',           icon: 'app-window',   tile: 't-apps',     w: 780,  h: 560 },
     chat:     { name: 'Chat',           icon: 'message-circle', tile: 't-chat',   w: 820,  h: 600 },
     partners: { name: 'Partners',       icon: 'handshake',    tile: 't-partners', w: 760,  h: 540 },
+    modapps:  { name: 'Mod Applications', icon: 'user-check', tile: 't-modapp', w: 520, h: 560 },
     suggest:  { name: 'Suggest a Game', icon: 'lightbulb',    tile: 't-suggest',  w: 560,  h: 620 },
     settings: { name: 'System Settings', icon: 'settings',    tile: 't-settings', w: 860,  h: 620 },
     admin:    { name: 'Admin Dashboard', icon: 'shield',      tile: 't-admin',    w: 980,  h: 640 },
@@ -3753,7 +3762,7 @@ const Dock = (() => {
     const ITEMS = [
         { id: 'desktop', name: 'Desktop', tile: 't-desktop', img: true },
         { id: 'launchpad', name: 'Launchpad', tile: 't-launch', icon: 'layout-grid' },
-        { id: 'movies' }, { id: 'browser' }, { id: 'tools' }, { id: 'chat' }, { id: 'partners' }, { id: 'suggest' }, { id: 'notes' }, { id: 'calc' }, { id: 'timer' }, { id: 'settings' }, { id: 'admin' }
+        { id: 'movies' }, { id: 'browser' }, { id: 'tools' }, { id: 'chat' }, { id: 'partners' }, { id: 'suggest' }, { id: 'modapps' }, { id: 'notes' }, { id: 'calc' }, { id: 'timer' }, { id: 'settings' }, { id: 'admin' }
     ];
     let gameItem = null, sep2 = null;
     // Glass icon: coloured back plate (the app's gradient) + frosted glass front pane
@@ -4075,7 +4084,7 @@ window.Popovers = Popovers;
 /* ---------- Desktop icons + context menu ---------- */
 const DeskIcons = (() => {
     const box = byId('desk-icons');
-    const LIST = ['launchpad', 'movies', 'tools', 'apps', 'chat', 'partners', 'suggest', 'notes', 'calc', 'timer', 'whatsnew', 'settings'];
+    const LIST = ['launchpad', 'movies', 'tools', 'apps', 'chat', 'partners', 'suggest', 'modapps', 'notes', 'calc', 'timer', 'whatsnew', 'settings'];
     function render() {
         box.innerHTML = LIST.map(id => '<button class="desk-icon" type="button" data-app="' + id + '">' + tileHTML(id) + '<span>' + esc(APPS[id].name) + '</span></button>').join('');
         refreshCXZIcons();
@@ -6489,7 +6498,7 @@ window.Mod = (() => {
         if (!(window.Cloud && Cloud.token())) { say('Checking your account…'); return; }
         try { const r = await call('status'); if (r && r.status) show(r.status); else say(''); } catch (e) { say(''); }
     }
-    byId('suggest').addEventListener('win-open', refresh);
+    byId('modapps').addEventListener('win-open', refresh);
     sendBtn.addEventListener('click', async () => {
         if (!(window.NebulaAuth && NebulaAuth.user())) return say('Sign in first.');
         if (!(window.Cloud && Cloud.token())) return say('Your account is still syncing. Wait a few seconds, or sign in again.');
