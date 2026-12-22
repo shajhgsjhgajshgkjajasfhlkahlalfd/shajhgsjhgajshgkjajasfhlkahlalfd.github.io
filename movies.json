@@ -44,13 +44,6 @@
   {
   "title": "Avengers Doomsday",
   "url": "https://pub-4eb2c96786cf4651893068321112abd6.r2.dev/doomsday.mp4",
-  "poster": "./g/games/movies/posters/movie5.png",
-  "captions": [
-    {
-      "label": "English",
-      "language": "en",
-      "url": "./g/games/movies/avengers.doomsday.2026.vtt"
-    }
-  ]
+  "poster": "./g/games/movies/posters/movie5.png"
 }
 ]
