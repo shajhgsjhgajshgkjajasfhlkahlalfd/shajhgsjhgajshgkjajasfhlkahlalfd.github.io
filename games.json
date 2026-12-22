@@ -287,5 +287,11 @@
     "title": "Tetris",
     "tagline": "TETRIS",
     "img": "./g/assets/733.png"
+  },
+  {
+    "file": "gta3.html",
+    "title": "GTA 3",
+    "tagline": "3rd edition of GTA",
+    "img": "./g/assets/851.png"
   }
 ]
