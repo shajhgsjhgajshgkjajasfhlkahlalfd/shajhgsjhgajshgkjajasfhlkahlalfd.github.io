@@ -3372,6 +3372,40 @@ function makeEmbedFrame(src, title) {
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     return frame;
 }
+/* ===== Movie resume (saves playback position per account + movie) ===== */
+const MP_KEY = 'cxz_movieprogress';
+const mpUser = () => { try { return (window.NebulaAuth && NebulaAuth.user && NebulaAuth.user()) || 'guest'; } catch (e) { return 'guest'; } };
+const mpId = m => m.id || m.url;
+let mpLastWrite = 0, cxzActiveMovie = null;
+function mpSave(video, movie, force) {
+    if (!video || !movie || !isFinite(video.duration) || video.duration <= 0) return;
+    const now = Date.now();
+    if (!force && now - mpLastWrite < 5000) return;
+    mpLastWrite = now;
+    const all = lsJSON(MP_KEY, {}), u = mpUser();
+    all[u] = all[u] || {};
+    const t = video.currentTime;
+    if (t < 10 || t > video.duration - 30) delete all[u][mpId(movie)];
+    else all[u][mpId(movie)] = { t: Math.floor(t), d: Math.floor(video.duration), at: now };
+    all[u] = Object.fromEntries(Object.entries(all[u]).sort((a, b) => b[1].at - a[1].at).slice(0, 50));
+    lsSet(MP_KEY, JSON.stringify(all));
+    if (window.Cloud && Cloud.pushSoon) Cloud.pushSoon();
+}
+function mpLoad(movie) {
+    const e = (lsJSON(MP_KEY, {})[mpUser()] || {})[mpId(movie)];
+    return e && e.t > 0 ? e.t : 0;
+}
+function mpAttach(video, movie) {
+    video.addEventListener('loadedmetadata', () => {
+        const t = mpLoad(movie);
+        if (t && t < video.duration - 30) { video.currentTime = t; showToast('Resumed at ' + cxzFormatTime(t), 'Cinema'); }
+    }, { once: true });
+    video.addEventListener('timeupdate', () => mpSave(video, movie, false));
+    ['pause', 'seeked', 'ended'].forEach(ev => video.addEventListener(ev, () => mpSave(video, movie, true)));
+}
+function mpFlush() { if (cxzActiveVideo && cxzActiveMovie) mpSave(cxzActiveVideo, cxzActiveMovie, true); }
+addEventListener('pagehide', mpFlush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) mpFlush(); });
 function openMovie(movie) {
     if (!movie || !movie.url) return;
     if (window.NebulaAuth && !NebulaAuth.require('Movies', () => openMovie(movie))) return;
@@ -3381,7 +3415,7 @@ function openMovie(movie) {
     $('movie-player-name').textContent = movie.title || 'Now playing';
     stage.replaceChildren();
     controls.classList.remove('visible');
-    cxzActiveVideo = null; cxzSeekDragging = false;
+    cxzActiveVideo = null; cxzSeekDragging = false; cxzActiveMovie = movie;
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     if (window.cxzMusicPauseForGame) window.cxzMusicPauseForGame();
@@ -3419,6 +3453,7 @@ function openMovie(movie) {
             controls.classList.remove('visible');
             cxzActiveVideo = null;
         }, { once: true });
+        mpAttach(video, movie);
         stage.appendChild(video);
         cxzSetupMovieControls(video, movie);
         video.play().catch(() => cxzSyncVideoControls());
@@ -3429,12 +3464,13 @@ function openMovie(movie) {
 function closeMovie() {
     const overlay = $('cxz-movie-player');
     if (!overlay.classList.contains('open')) return;
+    mpFlush();
     if (document.fullscreenElement === overlay) { try { document.exitFullscreen(); } catch (e) {} }
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     $('movie-player-stage').replaceChildren();
     $('movie-controls').classList.remove('visible');
-    cxzActiveVideo = null;
+    cxzActiveVideo = null; cxzActiveMovie = null;
     if (window.cxzMusicResumeAfterGame && !(CXZPlayer.isVisible())) window.cxzMusicResumeAfterGame();
 }
 function renderMovies(filter) {
@@ -6574,6 +6610,11 @@ window.Cloud = (() => {
                 const loc = lsJSON(k, []).filter(x => typeof x === 'string'), rem = (d[k] || []).filter(x => typeof x === 'string');
                 lsSet(k, JSON.stringify([...new Set([...loc, ...rem])].slice(0, k === 'cxz_recent' ? 20 : 500)));
             });
+            if (d.movie_progress && typeof d.movie_progress === 'object') {
+                const all = lsJSON('cxz_movieprogress', {}), mine = all[name] = all[name] || {};
+                Object.entries(d.movie_progress).forEach(([k, v]) => { if (v && typeof v.t === 'number' && (!mine[k] || (v.at || 0) > (mine[k].at || 0))) mine[k] = v; });
+                lsSet('cxz_movieprogress', JSON.stringify(all));
+            }
             const ln = lsJSON('nebula_notes', null);
             if (Array.isArray(d.nebula_notes) && d.nebula_notes.some(x => x) && (!Array.isArray(ln) || ln.every(x => !x))) lsSet('nebula_notes', JSON.stringify(d.nebula_notes));
             if (typeof updateGameCounts === 'function') updateGameCounts();
@@ -6610,7 +6651,8 @@ window.Cloud = (() => {
         if (!tok.token || !window.NebulaAuth || NebulaAuth.user() !== tok.name) return;
         const n = tok.name;
         const data = { cxz_favorites: lsJSON('cxz_favorites', []), cxz_recent: lsJSON('cxz_recent', []), nebula_notes: lsJSON('nebula_notes', []),
-            friends: lsJSON('cxz_friends_' + n, {}), fr_removed: lsJSON('cxz_friends_removed_' + n, {}), fr_out: lsJSON('cxz_friend_out_' + n, {}) };
+            friends: lsJSON('cxz_friends_' + n, {}), fr_removed: lsJSON('cxz_friends_removed_' + n, {}), fr_out: lsJSON('cxz_friend_out_' + n, {}),
+            movie_progress: (lsJSON('cxz_movieprogress', {})[n] || {}) };
         try { const box = await sealId(n); if (box) data.chat_id = box; } catch (e) {}   // without a box the server keeps the previous one
         if (JSON.stringify(data).length > 58000) delete data.nebula_notes;
         if (JSON.stringify(data).length > 58000) delete data.fr_out;
