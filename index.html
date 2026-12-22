@@ -5436,16 +5436,17 @@ const NebulaAuth = (() => {
         if (!/^[a-z0-9_]{3,20}$/.test(name)) return err('Username must be 3–20 characters: letters, numbers or underscores.');
         if (mode === 'signup') {
             if (accts[name]) return err('That username is taken on this device. Sign in or pick another.');
+            if (/^(owner|admin|administrator|moderator|mod|system|support|staff|guest|null|undefined)$/.test(name)) return err('That username is reserved. Pick another.');
             if (pw.length < 6) return err('Password must be at least 6 characters.');
             if (pw !== byId('auth-pass2').value) return err("Passwords don't match.");
             busy(true);
             const salt = randomSalt(), rsalt = randomSalt(), code = makeCode();
-            Cloud.available(name).then(ok => { if (ok === false) throw new Error('taken'); return Promise.all([hashPw(pw, salt), hashPw(normCode(code), rsalt)]); }).then(h => {
+            Cloud.available(name).then(ok => { if (ok !== true) throw new Error(ok === false ? 'taken' : 'offline'); return Promise.all([hashPw(pw, salt), hashPw(normCode(code), rsalt)]); }).then(h => {
                 const a = accounts();
                 a[name] = { salt, hash: h[0], rec: { salt: rsalt, hash: h[1] }, display: window.__setupName || name, created: Date.now(), onboarded: false };
                 save(a); Cloud.attach(name, pw, a[name].display, a[name].rec);
                 showRecovery(code, () => signIn(name, true));
-            }).catch(e => err(e && e.message === 'taken' ? 'That username is taken. Pick another.' : 'Could not create the account in this browser.')).then(() => busy(false));
+            }).catch(e => err(e && e.message === 'taken' ? 'That username is taken. Pick another.' : e && e.message === 'offline' ? 'Could not reach the server to check that the username is free. Check your connection and try again.' : 'Could not create the account in this browser.')).then(() => busy(false));
         } else if (mode === 'reset') {
             const k = 'reset:' + name, lk = tooMany(k), acct = accts[name], ticketMode = resetKind === 'ticket', raw = byId('auth-code').value;
             const bad = ticketMode ? 'That ticket isn’t valid for this username, or it expired. Ask an admin for a new one.' : 'That username and recovery code don’t match.';
@@ -6125,7 +6126,10 @@ window.Mod = (() => {
         s = Object.assign(blank(), JSON.parse(JSON.stringify(s))); const now = Date.now();
         if (op === 'ban' || op === 'block') {
             const k = op === 'ban' ? 'bans' : 'blocks', key = keyOf(d); if (!key) return s;
-            s[k] = s[k].filter(x => x.key !== key).concat([{ key, id: d.id || '', name: String(d.name || '').slice(0, 30), reason: String(d.reason || '').slice(0, 200), ts: now }]).slice(-200);
+            const nm = String(d.name || '').trim().toLowerCase();
+            const prev = s[k].find(x => x.key === key || (nm && String(x.name || '').toLowerCase() === nm));
+            const entry = Object.assign({}, prev || {}, { key: prev ? prev.key : key, id: d.id || (prev && prev.id) || '', name: String(d.name || (prev && prev.name) || '').slice(0, 30), reason: String(d.reason || (prev && prev.reason) || '').slice(0, 200), ts: now });
+            s[k] = s[k].filter(x => x !== prev).concat([entry]).slice(-200);
         } else if (op === 'unban' || op === 'unblock') {
             const k = op === 'unban' ? 'bans' : 'blocks'; s[k] = s[k].filter(x => x.key !== d.key);
         } else if (op === 'message') {
@@ -6159,7 +6163,12 @@ window.Mod = (() => {
         try {
             const r = await adminFetch({ action: 'mod', op, data: d });
             if (!r || !r.state) throw new Error('Server has no moderation support yet');
-            state = Object.assign(blank(), r.state); online = true; save();
+            state = Object.assign(blank(), r.state); online = true;
+            if (op === 'ban' || op === 'block') {   // server must list the entry; if it silently ignored a repeat ban, apply it here too
+                const lst = op === 'ban' ? state.bans : state.blocks, nm = String(d.name || '').trim().toLowerCase();
+                if (!lst.some(x => x.key === keyOf(d) || (nm && String(x.name || '').toLowerCase() === nm))) { state = applyOp(state, op, d); showToast('Server did not record the ' + op + '. Saved on this device only.', 'Moderation'); }
+            }
+            save();
         } catch (e) {
             state = applyOp(state, op, d); save();
             showToast('Server unreachable (' + (e.message || 'error') + '). Saved on this device only.', 'Moderation');
@@ -6359,6 +6368,8 @@ window.Mod = (() => {
             byId('admin-m-title').value = ''; byId('admin-m-text').value = ''; showToast('Message sent to everyone.', 'Broadcast');
         } else if (a === 'ban-name' || a === 'block-name') {
             const name = byId('admin-u-name').value.trim(); if (!name) return showToast('Enter a username first.', 'Moderation');
+            const nl = name.toLowerCase(), listed = (a === 'ban-name' ? state.bans : state.blocks).some(x => String(x.name || '').toLowerCase() === nl);
+            if (listed && !await Dialog.confirm(name + ' is already ' + (a === 'ban-name' ? 'banned' : 'blocked') + '.', 'Update the existing entry with the new reason' + (a === 'ban-name' ? ' and device ban' : '') + '?', { okText: 'Update' })) return;
             await adminOp(a === 'ban-name' ? 'ban' : 'block', { name, reason: byId('admin-u-reason').value.trim(), devban: byId('admin-u-dev').checked }); byId('admin-u-name').value = ''; byId('admin-u-reason').value = '';
         } else if (a === 'note') {
             const t = await Dialog.prompt('Note about ' + (who.name || 'this user'), 'Only admins can see this. Leave empty to remove the note.', { placeholder: 'e.g. warned twice on Dec 12', okText: 'Save' });
