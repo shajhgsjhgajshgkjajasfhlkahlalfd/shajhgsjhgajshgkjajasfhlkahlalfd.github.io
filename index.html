@@ -845,7 +845,8 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
 }
 
 /* ---------- Chat ---------- */
-#chat .win-main,#admin .win-main{min-height:0}
+#chat .win-main,#admin .win-main,#movies .win-main{min-height:0}
+#movies .win-body{min-height:0;overflow-y:auto}
 #admin .win-body{min-height:0}
 .chat-status{display:flex;align-items:center;gap:7px;padding:4px 8px;font-size:12px;color:var(--ink-2)}
 .chat-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:0 0 auto}
@@ -1773,7 +1774,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
           <div class="group" style="padding:12px;display:grid;gap:8px">
             <input class="field" id="admin-u-name" maxlength="30" placeholder="Username">
             <input class="field" id="admin-u-reason" maxlength="200" placeholder="Reason (shown to the user)">
-            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="admin-u-dev" checked> Also ban their device (HWID), so a new account on the same device is blocked too</label>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="admin-u-dev"> Also ban their device (HWID). May affect others with identical hardware</label>
             <div style="display:flex;gap:8px"><button class="btn" type="button" data-modact="ban-name">Ban</button><button class="btn" type="button" data-modact="block-name">Block suggesting</button></div>
             <small style="color:var(--ink-3)">You can also ban, block or reply straight from a suggestion.</small>
           </div>
@@ -6116,7 +6117,7 @@ window.Mod = (() => {
     const isAdmin = () => !!window.__cxzAdminUnlocked;
     const keyOf = d => d.id || String(d.name || '').trim().toLowerCase();
     // A ban/block matches the browser id, the device fingerprint (HWID) or the account name.
-    const entryHit = x => !!x && ((UID && (x.id === UID || (x.ids || []).includes(UID))) || (x.hw && x.hw.some(h => HWID.all.includes(h))) || (x.name && uname() && String(x.name).toLowerCase() === uname()));
+    const entryHit = x => !!x && ((UID && (x.id === UID || (x.ids || []).includes(UID))) || (x.name && uname() && String(x.name).toLowerCase() === uname()));
     const isBanned = () => !!(state.me && state.me.banned) || (state.bans || []).some(entryHit);
     const isBlocked = () => !!(state.me && state.me.blocked) || (state.blocks || []).some(entryHit);
     const save = () => lsSet('cxz_mod_cache', JSON.stringify(state));
@@ -6361,7 +6362,7 @@ window.Mod = (() => {
         } else if (a === 'sgblock') {
             if (await Dialog.confirm('Block ' + (who.name || 'this user') + ' from suggesting?', 'They can still use the rest of the site.', { okText: 'Block' })) adminOp('block', who);
         } else if (a === 'sgban') {
-            const r = await reason('Ban ' + (who.name || 'this user') + '?', 'They’ll see a ban screen instead of the site.'); if (r !== null) adminOp('ban', Object.assign({ reason: r }, who));
+            const r = await reason('Ban ' + (who.name || 'this user') + '?', 'They’ll see a ban screen instead of the site.'); if (r !== null) adminOp('ban', { reason: r, devban: false, id: who.id, name: who.name });
         } else if (a === 'send-msg') {
             const text = byId('admin-m-text').value.trim(); if (!text) return showToast('Write a message first.', 'Broadcast');
             await adminOp('message', { title: byId('admin-m-title').value.trim(), text, level: byId('admin-m-level').value, hours: byId('admin-m-hours').value, start: byId('admin-m-at').value ? new Date(byId('admin-m-at').value).getTime() : 0 });
