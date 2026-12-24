@@ -37,7 +37,7 @@
     {
       "label": "English",
       "language": "en",
-      "url": "./g/games/movies/mario-subtitles.vtt"
+      "url": "./g/games/movies/ mario-subtitles.vtt"
     }
   ]
 },
@@ -50,5 +50,11 @@
   "title": "Spiderman - Brand New Day",
   "url": "https://pub-4eb2c96786cf4651893068321112abd6.r2.dev/Spiderman%20-%20Brand%20New%20Day.mp4",
   "poster": "./g/games/movies/posters/movie6.png"
+},
+  
+  {
+  "title": "Clayface",
+  "url": "https://drive.google.com/file/d/1w__WOd7CxD230mCsqampMFcb7NJO6VY-/view?usp=drivesdk",
+  "poster": "./g/games/movies/posters/movie7.png"
 }
 ]
