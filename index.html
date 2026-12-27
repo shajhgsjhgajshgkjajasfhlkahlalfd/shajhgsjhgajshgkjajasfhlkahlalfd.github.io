@@ -4775,8 +4775,8 @@ const NebulaWidgets = (() => {
     const clkHour = clock.querySelector('.clk-hour'), clkMinute = clock.querySelector('.clk-minute'), clkDate = clock.querySelector('.clk-date');
     function tickClock() {
         const n = new Date();
-        clkHour.textContent = n.toLocaleTimeString([], { hour: '2-digit', hour12: true }).replace(/\\s?(AM|PM)$/i, '');
-        clkMinute.textContent = n.toLocaleTimeString([], { minute: '2-digit' });
+        clkHour.textContent = String(n.getHours()).padStart(2, '0');
+        clkMinute.textContent = String(n.getMinutes()).padStart(2, '0');
         clkDate.textContent = n.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
     }
     // Calendar
@@ -4796,16 +4796,18 @@ const NebulaWidgets = (() => {
             '<div class="wx-form"><input type="text" placeholder="Enter your city" aria-label="City for weather"><button type="button">Set</button></div>';
         const i = wx.querySelector('input'), b = wx.querySelector('button');
         function go() {
-            const q = i.value.trim(); if (!q) return; b.disabled = true;
-            fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(q)).then(r => r.json()).then(d => {
-                const r = d.results && d.results[0];
+            const [q, hint = ''] = i.value.split(',').map(v => v.trim()); if (!q) return; b.disabled = true;
+            fetch('https://geocoding-api.open-meteo.com/v1/search?count=20&name=' + encodeURIComponent(q)).then(r => r.json()).then(d => {
+                const US = { AL:'Alabama', AZ:'Arizona', CA:'California', CO:'Colorado', CT:'Connecticut', FL:'Florida', GA:'Georgia', IL:'Illinois', MA:'Massachusetts', MD:'Maryland', MI:'Michigan', NC:'North Carolina', NJ:'New Jersey', NY:'New York', OH:'Ohio', PA:'Pennsylvania', TX:'Texas', VA:'Virginia', WA:'Washington' };
+                const h = (US[hint.toUpperCase()] || hint).toLowerCase(), list = d.results || [];
+                const r = h ? list.find(x => [x.admin1, x.country, x.country_code].some(v => v && v.toLowerCase() === h)) : list[0];
                 if (!r) { wxForm("Couldn't find that city."); return; }
                 loc = { name: r.name, lat: r.latitude, lon: r.longitude };
                 lsSet('nebula_weather_loc', JSON.stringify(loc)); loadWx();
             }).catch(() => wxForm('Weather is unavailable right now.'));
         }
         b.addEventListener('click', go);
-        i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+        i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); if (e.key === 'Escape' && loc) loadWx(); });
         refreshCXZIcons();
     }
     function loadWx() {
@@ -4830,6 +4832,7 @@ const NebulaWidgets = (() => {
                 wx.querySelector('.wx-t').addEventListener('click', () => { unit = unit === 'f' ? 'c' : 'f'; lsSet('nebula_weather_unit', unit); loadWx(); });
                 wx.querySelector('.wx-city').addEventListener('click', () => wxForm('Change your city.'));
                 wx.querySelector('.wx-city').style.cursor = 'pointer';
+                wx.querySelector('.wx-city').title = 'Click to change city';
                 refreshCXZIcons();
             }).catch(() => {
                 wx.innerHTML = '<div class="wx-top"><div><div class="wx-city">Weather</div><div class="wx-c" style="margin-top:4px">Weather is unavailable right now.</div></div></div><button class="wx-link" type="button">Try again</button>';
@@ -4915,14 +4918,14 @@ const NebulaWidgets = (() => {
             if (ev.button !== 0 || isMobile() || ev.target.closest('input,textarea,button,a')) return;
             const r = e.getBoundingClientRect(), br = box.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top;
             let moved = false;
-            e.setPointerCapture(ev.pointerId);
-            const mv = x => { if (!moved) { moved = true; e.classList.add('dragging'); } const p = clampPos(e, x.clientX - dx - br.left, x.clientY - dy - br.top); e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
+            const sx = ev.clientX, sy = ev.clientY;
+            const mv = x => { if (!moved) { if (Math.hypot(x.clientX - sx, x.clientY - sy) < 5) return; moved = true; e.setPointerCapture(ev.pointerId); e.classList.add('dragging'); } const p = clampPos(e, x.clientX - dx - br.left, x.clientY - dy - br.top); e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; };
             const up = () => {
-                e.removeEventListener('pointermove', mv); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up);
+                window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
                 e.classList.remove('dragging');
                 if (moved) { saved[NAMES[i]] = { x: parseFloat(e.style.left), y: parseFloat(e.style.top) }; lsSet(KEY, JSON.stringify(saved)); }
             };
-            e.addEventListener('pointermove', mv); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+            window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
         });
     });
     function setHidden(h) {
@@ -4934,7 +4937,7 @@ const NebulaWidgets = (() => {
     tickClock(); renderCal(); loadWx();
     setInterval(tickClock, 1000);
     setInterval(renderCal, 60000);
-    setInterval(() => { if (loc && !document.hidden) loadWx(); }, 900000);
+    setInterval(() => { if (loc && !document.hidden && !wx.querySelector('.wx-form')) loadWx(); }, 900000);
     addEventListener('resize', apply);
     apply();
     refreshCXZIcons();
@@ -7474,5 +7477,13 @@ Mod.start();
 <script src="cxz-proxy-config.js"></script>
 <script src="cxz-browser.js" defer></script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" onload="refreshCXZIcons()" defer></script>
+<style id="cookie-clock">
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap');
+.widget.w-clock{width:150px!important;height:150px!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent-color) 72%,var(--theme-secondary)),color-mix(in srgb,var(--theme-secondary) 38%,var(--win-solid)))!important;clip-path:polygon(50.00% 0.00%,51.73% 0.33%,53.41% 1.28%,54.97% 2.68%,56.42% 4.31%,57.77% 5.93%,59.08% 7.29%,60.42% 8.20%,61.87% 8.59%,63.49% 8.47%,65.31% 7.95%,67.28% 7.23%,69.35% 6.53%,71.41% 6.10%,73.33% 6.12%,75.00% 6.70%,76.34% 7.85%,77.31% 9.51%,77.97% 11.51%,78.40% 13.65%,78.76% 15.72%,79.22% 17.55%,79.92% 19.01%,80.99% 20.08%,82.45% 20.78%,84.28% 21.24%,86.35% 21.60%,88.49% 22.03%,90.49% 22.69%,92.15% 23.66%,93.30% 25.00%,93.88% 26.67%,93.90% 28.59%,93.47% 30.65%,92.77% 32.72%,92.05% 34.69%,91.53% 36.51%,91.41% 38.13%,91.80% 39.58%,92.71% 40.92%,94.07% 42.23%,95.69% 43.58%,97.32% 45.03%,98.72% 46.59%,99.67% 48.27%,100.00% 50.00%,99.67% 51.73%,98.72% 53.41%,97.32% 54.97%,95.69% 56.42%,94.07% 57.77%,92.71% 59.08%,91.80% 60.42%,91.41% 61.87%,91.53% 63.49%,92.05% 65.31%,92.77% 67.28%,93.47% 69.35%,93.90% 71.41%,93.88% 73.33%,93.30% 75.00%,92.15% 76.34%,90.49% 77.31%,88.49% 77.97%,86.35% 78.40%,84.28% 78.76%,82.45% 79.22%,80.99% 79.92%,79.92% 80.99%,79.22% 82.45%,78.76% 84.28%,78.40% 86.35%,77.97% 88.49%,77.31% 90.49%,76.34% 92.15%,75.00% 93.30%,73.33% 93.88%,71.41% 93.90%,69.35% 93.47%,67.28% 92.77%,65.31% 92.05%,63.49% 91.53%,61.87% 91.41%,60.42% 91.80%,59.08% 92.71%,57.77% 94.07%,56.42% 95.69%,54.97% 97.32%,53.41% 98.72%,51.73% 99.67%,50.00% 100.00%,48.27% 99.67%,46.59% 98.72%,45.03% 97.32%,43.58% 95.69%,42.23% 94.07%,40.92% 92.71%,39.58% 91.80%,38.13% 91.41%,36.51% 91.53%,34.69% 92.05%,32.72% 92.77%,30.65% 93.47%,28.59% 93.90%,26.67% 93.88%,25.00% 93.30%,23.66% 92.15%,22.69% 90.49%,22.03% 88.49%,21.60% 86.35%,21.24% 84.28%,20.78% 82.45%,20.08% 80.99%,19.01% 79.92%,17.55% 79.22%,15.72% 78.76%,13.65% 78.40%,11.51% 77.97%,9.51% 77.31%,7.85% 76.34%,6.70% 75.00%,6.12% 73.33%,6.10% 71.41%,6.53% 69.35%,7.23% 67.28%,7.95% 65.31%,8.47% 63.49%,8.59% 61.87%,8.20% 60.42%,7.29% 59.08%,5.93% 57.77%,4.31% 56.42%,2.68% 54.97%,1.28% 53.41%,0.33% 51.73%,0.00% 50.00%,0.33% 48.27%,1.28% 46.59%,2.68% 45.03%,4.31% 43.58%,5.93% 42.23%,7.29% 40.92%,8.20% 39.58%,8.59% 38.13%,8.47% 36.51%,7.95% 34.69%,7.23% 32.72%,6.53% 30.65%,6.10% 28.59%,6.12% 26.67%,6.70% 25.00%,7.85% 23.66%,9.51% 22.69%,11.51% 22.03%,13.65% 21.60%,15.72% 21.24%,17.55% 20.78%,19.01% 20.08%,20.08% 19.01%,20.78% 17.55%,21.24% 15.72%,21.60% 13.65%,22.03% 11.51%,22.69% 9.51%,23.66% 7.85%,25.00% 6.70%,26.67% 6.12%,28.59% 6.10%,30.65% 6.53%,32.72% 7.23%,34.69% 7.95%,36.51% 8.47%,38.13% 8.59%,39.58% 8.20%,40.92% 7.29%,42.23% 5.93%,43.58% 4.31%,45.03% 2.68%,46.59% 1.28%,48.27% 0.33%)}
+.w-clock .clk-label{display:none}
+.w-clock .clk-time{font:500 54px/.9 'JetBrains Mono',ui-monospace,Consolas,monospace!important;letter-spacing:0!important;text-shadow:none!important}
+.w-clock .clk-hour{color:#c5d98a!important}
+.w-clock .clk-minute{color:#eceee2!important}
+</style>
 </body>
 </html>
