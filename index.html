@@ -12,9 +12,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>window.CXZ_ORIGIN='https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';window.CXZ_FAVICON="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png";</script>
 <style>
-/* =====================================================================
-   Classroom-X-Zone — macOS-style desktop
-   ===================================================================== */
 :root{
   --accent-color:#0a84ff; --accent-light:#64b5ff; --theme-secondary:#5e5ce6; --theme-tertiary:#ff9f0a; --theme-highlight:#d8e8ff;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
@@ -23,7 +20,6 @@
   --r-win:14px; --r-md:10px; --r-sm:7px;
   --ease:cubic-bezier(.2,.8,.2,1);
   --spring:cubic-bezier(.34,1.4,.5,1);
-  /* dark (default) */
   --ink:#f5f5f7; --ink-2:rgba(235,235,245,.66); --ink-3:rgba(235,235,245,.42);
   --win:rgba(32,32,36,.80); --win-solid:#1f1f23; --sidebar:rgba(52,52,58,.46); --toolbar:rgba(40,40,46,.55);
   --fill:rgba(255,255,255,.07); --fill-2:rgba(255,255,255,.11); --fill-3:rgba(255,255,255,.16);
@@ -64,7 +60,6 @@ img{-webkit-user-drag:none}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--accent-color) 60%,transparent);outline-offset:1px;border-radius:6px}
 svg.lucide{width:1em;height:1em;stroke-width:2}
 
-/* ---------- Layers ---------- */
 #os-wallpaper{position:fixed;inset:0;z-index:0;background:#0b0b12 center/cover no-repeat;transition:background .5s}
 #os-wallpaper::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--wp-dim,.2));pointer-events:none}
 #bg-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;opacity:.7}
@@ -72,7 +67,6 @@ svg.lucide{width:1em;height:1em;stroke-width:2}
 #windows{position:fixed;inset:0;z-index:50;pointer-events:none}
 #windows > *{pointer-events:auto}
 
-/* ---------- Menu bar ---------- */
 #menubar{position:fixed;top:0;left:0;right:0;height:var(--menubar-h);z-index:9000;display:flex;align-items:center;gap:2px;padding:0 10px;
   background:var(--menubar);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
   color:#fff;text-shadow:0 0 6px rgba(0,0,0,.25);font-size:13.5px}
@@ -92,7 +86,6 @@ svg.lucide{width:1em;height:1em;stroke-width:2}
 #cxz-update-button .cxz-update-dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
 
-/* Dropdown menus (menu bar, context menu) */
 .menu{position:fixed;z-index:9500;min-width:220px;padding:5px;border-radius:10px;background:var(--menu);color:var(--ink);text-shadow:none;
   backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);box-shadow:var(--shadow-pop);border:.5px solid var(--line-2);
   font-size:13px;animation:menuIn .12s var(--ease)}
@@ -106,7 +99,6 @@ svg.lucide{width:1em;height:1em;stroke-width:2}
 .menu hr{border:0;height:1px;background:var(--line-2);margin:5px 10px}
 .menu .menu-head{padding:4px 10px 6px;color:var(--ink-3);font-size:12px}
 
-/* ---------- Dock ---------- */
 #dock-wrap{position:fixed;left:0;right:0;bottom:6px;z-index:8800;display:flex;justify-content:center;pointer-events:none;transition:transform .35s var(--ease)}
 #dock{pointer-events:auto;display:flex;align-items:flex-end;gap:4px;padding:5px 6px;border-radius:22px;background:var(--dock);border:.5px solid var(--dock-line);
   backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 .5px 0 rgba(255,255,255,.25);max-width:calc(100vw - 16px)}
@@ -141,7 +133,6 @@ body.dock-autohide #dock-hot{display:block}
 body.dock-autohide.dock-left #dock-hot{top:0;right:auto;width:6px;height:auto}
 body.dock-autohide.dock-right #dock-hot{top:0;left:auto;width:6px;height:auto}
 
-/* App icon tiles (squircle) */
 .tile{position:relative;display:grid;place-items:center;border-radius:23%;color:#fff;overflow:hidden;
   box-shadow:inset 0 .5px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.15),0 2px 6px rgba(0,0,0,.25)}
 .tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 48%);pointer-events:none}
@@ -154,7 +145,6 @@ body.dock-autohide.dock-right #dock-hot{top:0;left:auto;width:6px;height:auto}
 .t-games{background:linear-gradient(150deg,#a855f7,#ec4899 60%,#f97316)}
 .t-movies{background:linear-gradient(160deg,#1f2937,#000)}
 .t-movies svg{color:#ff375f}
-/* ---- Browser app ---- */
 .t-browser{background:linear-gradient(160deg,#5ac8fa,#0a84ff)}
 .t-browser svg{color:#fff}
 .cxz-br-bar{gap:10px;position:relative}
@@ -217,7 +207,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .t-notes svg{color:#a16207;filter:none}
 .t-game{background:#222}
 
-/* ---------- Desktop: icons + widgets ---------- */
 #desk-icons{position:absolute;top:14px;right:14px;bottom:calc(var(--dock-size) + 34px);display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);grid-auto-columns:90px;gap:4px;direction:rtl;align-content:start}
 #desk-icons>*{direction:ltr}
 .desk-icon{width:90px;padding:6px 4px;border:0;border-radius:8px;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);font-size:12px;font-weight:500}
@@ -235,7 +224,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .w-s{width:164px;height:164px}.w-m{width:344px;height:164px}
 .w-clock{width:164px;height:140px}.w-cal{width:100px;height:100px}.w-wx{width:260px;height:150px}.w-notes{width:260px;height:130px}.w-timer{width:164px;height:164px}
 .w-label{font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-2)}
-/* Digital clock widget */
 .w-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:15px;background:linear-gradient(145deg,rgba(22,25,34,.94),rgba(10,12,18,.94));color:#f4f7ff;text-align:center}
 .w-clock .clk-label{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(220,230,255,.58)}
 .w-clock .clk-time{font:700 clamp(27px,3vw,36px)/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.055em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(111,190,255,.22);white-space:nowrap}
@@ -243,7 +231,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 :root[data-appearance="light"] .w-clock{background:linear-gradient(145deg,#fff,#e9eef8);color:#182033}
 :root[data-appearance="light"] .w-clock .clk-label,:root[data-appearance="light"] .w-clock .clk-date{color:#65718a}
 
-/* calendar */
 .w-cal{padding:14px 14px 10px;display:flex;flex-direction:column}
 .w-cal .cal-m{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ff453a}
 .w-cal .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-top:5px;font-size:9.5px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
@@ -251,7 +238,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .w-cal .cal-grid span{height:15px;line-height:15px;border-radius:50%}
 .w-cal .cal-grid .today{background:#ff453a;color:#fff}
 .w-cal .cal-grid .dim{opacity:0}
-/* weather */
 .w-wx{padding:14px 16px;color:#fff;background:linear-gradient(180deg,#2f6fd6,#5aa2ef)}
 .w-wx.night{background:linear-gradient(180deg,#0d1b3d,#2a3f73)}
 .w-wx .wx-top{display:flex;justify-content:space-between;align-items:flex-start}
@@ -269,7 +255,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .w-wx button{border:0;border-radius:8px;background:rgba(255,255,255,.28);color:#fff;padding:0 10px;font-weight:600}
 .w-wx .wx-link{border:0;background:none;color:rgba(255,255,255,.85);padding:0;font-size:11px;margin-top:6px;text-decoration:underline}
 .w-wx .wx-tb{cursor:pointer}
-/* notes */
 .w-notes{display:flex;flex-direction:column;background:#fff8d6;color:#3b2f0a}
 :root:not([data-appearance="light"]) .w-notes{background:rgba(60,52,24,.78);color:#fdf3c4}
 .w-notes .n-head{display:flex;align-items:center;gap:4px;padding:10px 10px 4px 14px;font-weight:700;font-size:12.5px;color:#c98a00}
@@ -279,7 +264,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .w-notes .n-page{width:auto;padding:0 7px;border-radius:8px;font-size:11px;font-weight:600}
 .w-notes textarea{flex:1;border:0;background:transparent;resize:none;padding:2px 14px 12px;outline:none;font-size:13px;line-height:1.45;color:inherit}
 
-/* ---------- Windows ---------- */
 .win{position:fixed;display:flex;flex-direction:column;border-radius:var(--r-win);background:var(--win);color:var(--ink);box-shadow:var(--shadow-win);
   backdrop-filter:blur(50px) saturate(190%);-webkit-backdrop-filter:blur(50px) saturate(190%);overflow:hidden;min-width:320px;min-height:220px;outline:.5px solid var(--line-2);outline-offset:-.5px}
 .win:not(.open){display:none}
@@ -329,7 +313,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .icon-btn:hover{background:var(--fill-2);color:var(--ink)}
 .icon-btn svg{width:17px;height:17px}
 
-/* ---------- Content components ---------- */
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
 .sec-h h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 .sec-h span{color:var(--ink-2);font-size:12px}
@@ -354,7 +337,6 @@ body.win-dragging .cxz-br-view iframe{pointer-events:none}
 .hero-row .card{flex:0 0 min(300px,72%);scroll-snap-align:start}
 .hero-row .card .art{aspect-ratio:16/10}
 
-/* Buttons and inputs */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 13px;border-radius:7px;border:.5px solid var(--line-2);background:var(--fill-2);color:var(--ink);font-weight:500;white-space:nowrap}
 .btn:hover{background:var(--fill-3)}
 .btn:active{filter:brightness(.92)}
@@ -370,7 +352,6 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:28px;backgrou
 select.field option{background:var(--win-solid);color:var(--ink)}
 textarea.field{resize:vertical;min-height:84px;line-height:1.45}
 .field.sm{width:auto}
-/* switch */
 .switch{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:var(--fill-3);position:relative;flex:0 0 auto;transition:background .2s;margin:0;cursor:default;outline-offset:2px}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .22s var(--spring)}
 .switch:checked{background:var(--accent-color)}
@@ -380,7 +361,6 @@ input[type=range]{accent-color:var(--accent-color)}
 .range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.1)}
 .range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 
-/* System Settings grouped rows */
 .pane{display:none;max-width:640px;margin:0 auto}
 .pane.on{display:block;animation:fadeUp .25s var(--ease)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}}
@@ -440,10 +420,8 @@ input[type=range]{accent-color:var(--accent-color)}
 .side-search{margin:0 0 8px}
 .side-search input{width:100%;height:28px;padding:0 10px;border-radius:7px;border:0;background:var(--fill-2);outline:none}
 
-/* Suggest */
 .suggest-list .si{display:flex;justify-content:space-between;gap:10px}
 .suggest-list .si small{color:var(--ink-3)}
-/* Admin */
 .admin-live{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px}
 .admin-tile{padding:12px 14px;border-radius:11px;background:var(--group);border:.5px solid var(--line)}
 .admin-tile small{color:var(--ink-2);font-size:11.5px}
@@ -455,7 +433,6 @@ input[type=range]{accent-color:var(--accent-color)}
 .suggest-item + .suggest-item{border-top:.5px solid var(--line)}
 .suggest-item small{color:var(--ink-3);display:block}
 
-/* Cinema */
 .cinema-hero{position:relative;min-height:260px;border-radius:16px;overflow:hidden;display:flex;align-items:flex-end;margin-bottom:22px;background:linear-gradient(135deg,#1a1a1f,#2c1a22)}
 .cinema-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.1)}
 .cinema-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.1) 60%)}
@@ -475,7 +452,6 @@ input[type=range]{accent-color:var(--accent-color)}
 .cinema-card strong{font-size:13px;font-weight:600}
 .cinema-card small{color:var(--ink-2);font-size:12px}
 
-/* ---------- Player overlays (games + movies) ---------- */
 .overlay{position:fixed;inset:0;z-index:9200;display:none;align-items:center;justify-content:center;padding:calc(var(--menubar-h) + 14px) 18px 18px;background:rgba(0,0,0,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .overlay.open{display:flex;animation:fadeIn .2s}
 @keyframes fadeIn{from{opacity:0}}
@@ -505,7 +481,6 @@ body.stretched-res #cxz-game-window{width:100%;max-height:none}
 body.crosshair-enabled #cxz-game-window .cxz-frame-wrap::after{content:var(--crosshair-content,'+');position:absolute;top:50%;left:50%;z-index:5;transform:translate(-50%,-50%);pointer-events:none;color:var(--crosshair-color,#fff);font:400 var(--crosshair-size,20px)/1 Arial,sans-serif}
 #cxz-game-window:fullscreen{max-height:none;border-radius:0}
 #cxz-game-window:fullscreen .player-bar{display:none}
-/* movie */
 .movie-player-stage{position:relative;flex:1;background:#000}
 .movie-player-stage iframe,.movie-player-stage video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .movie-player-error{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#ccc;padding:20px;gap:6px}
@@ -521,7 +496,6 @@ body.crosshair-enabled #cxz-game-window .cxz-frame-wrap::after{content:var(--cro
 .movie-captions{height:26px;border-radius:6px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:11.5px;padding:0 6px}
 .movie-captions option{background:#222}
 #cxz-movie-player:fullscreen .movie-window{max-height:none;border-radius:0;width:100%}
-/* Cinema playback fills the viewport instead of sitting in a letterboxed app window. */
 #cxz-movie-player{padding:0;background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}
 #cxz-movie-player .movie-window{width:100vw;height:100vh;height:100dvh;max-height:none;max-width:none;border-radius:0;box-shadow:none;outline:0}
 #cxz-movie-player .player-bar{flex:0 0 44px}
@@ -533,7 +507,6 @@ body.crosshair-enabled #cxz-game-window .cxz-frame-wrap::after{content:var(--cro
 #cxz-movie-player:fullscreen .movie-player-stage{flex:1 1 auto;height:100%}
 
 
-/* ---------- Spotlight ---------- */
 #spotlight{position:fixed;inset:0;z-index:9600;display:flex;justify-content:center;align-items:flex-start;padding-top:18vh;background:transparent}
 .spot-box{width:min(640px,calc(100vw - 24px));border-radius:16px;background:var(--menu);backdrop-filter:blur(50px) saturate(200%);-webkit-backdrop-filter:blur(50px) saturate(200%);box-shadow:var(--shadow-pop),0 40px 100px rgba(0,0,0,.4);border:.5px solid var(--line-2);overflow:hidden;animation:spotIn .18s var(--spring)}
 @keyframes spotIn{from{opacity:0;transform:scale(.96)}}
@@ -552,7 +525,6 @@ body.crosshair-enabled #cxz-game-window .cxz-frame-wrap::after{content:var(--cro
 .spot-r.on{background:var(--accent-color);color:#fff}
 .spot-r.on small{color:rgba(255,255,255,.8)}
 
-/* ---------- Launchpad (game library + app tabs) ---------- */
 #launchpad{position:fixed;inset:0;z-index:9100;display:flex;flex-direction:column;align-items:center;padding:calc(var(--menubar-h) + 22px) 4vw 0;background:rgba(10,10,16,.38);backdrop-filter:blur(40px) saturate(150%);-webkit-backdrop-filter:blur(40px) saturate(150%);animation:lpIn .25s var(--ease);color:#fff}
 #launchpad[hidden]{display:none}
 @keyframes lpIn{from{opacity:0;transform:scale(1.04)}}
@@ -602,7 +574,6 @@ body.lp-open .dock-item[data-id="launchpad"]::after{content:"";position:absolute
 .lp-empty[hidden]{display:none}
 .lp-empty svg{width:34px;height:34px;opacity:.7}
 .lp-empty span{font-size:13px;color:rgba(255,255,255,.65)}
-/* Apps opened from a tab */
 .lp-panel{flex:1;min-height:0;width:min(1080px,100%);display:flex;padding-bottom:14px}
 .lp-panel[hidden]{display:none}
 .win.embedded{position:relative;inset:auto;flex:1;width:auto;height:auto;min-height:0;animation:lpPanel .22s var(--ease);text-shadow:none}
@@ -610,7 +581,6 @@ body.lp-open .dock-item[data-id="launchpad"]::after{content:"";position:absolute
 .win.embedded .traffic,.win.embedded .grip{display:none}
 .win.embedded.nosidebar .win-bar{padding-left:18px}
 .win.embedded .win-side{padding-top:14px}
-/* Tab bar */
 .lp-tabs{flex:0 0 auto;display:flex;gap:2px;padding:4px;margin:6px 0 calc(var(--dock-size) + 26px);border-radius:16px;background:rgba(255,255,255,.12);border:.5px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .lp-tabs::-webkit-scrollbar{display:none}
 body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{margin-bottom:18px}
@@ -620,7 +590,6 @@ body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{mar
 .lp-tab[aria-selected="true"]{background:rgba(255,255,255,.92);color:#111}
 .lp-tab:focus-visible{outline:2px solid var(--accent-color);outline-offset:1px}
 
-/* ---------- Control Center / popovers ---------- */
 .popover{position:fixed;z-index:9500;top:calc(var(--menubar-h) + 6px);right:8px;width:320px;padding:12px;border-radius:16px;background:var(--menu);color:var(--ink);text-shadow:none;
   backdrop-filter:blur(50px) saturate(200%);-webkit-backdrop-filter:blur(50px) saturate(200%);box-shadow:var(--shadow-pop);border:.5px solid var(--line-2);animation:menuIn .15s var(--ease)}
 .cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -653,7 +622,6 @@ body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{mar
 #cxz-update-popover p{margin:0 0 12px;color:var(--ink-2);font-size:12px}
 .cxz-update-actions{display:flex;gap:6px;justify-content:flex-end}
 
-/* ---------- Notifications (toasts) ---------- */
 #toast-container{position:fixed;top:calc(var(--menubar-h) + 8px);right:10px;z-index:9900;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .toast-msg{display:flex;gap:10px;align-items:center;width:340px;max-width:calc(100vw - 20px);padding:11px 14px;border-radius:16px;background:var(--menu);color:var(--ink);
   backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);box-shadow:var(--shadow-pop);border:.5px solid var(--line-2);animation:toastIn .45s var(--spring);pointer-events:auto}
@@ -664,7 +632,6 @@ body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{mar
 .toast-msg span{display:block;font-size:12.5px;color:var(--ink-2)}
 .toast-msg.out{transition:opacity .3s,transform .3s;opacity:0;transform:translateX(40px)}
 
-/* ---------- Dialogs / sheets ---------- */
 .dialog-back{position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.3);animation:fadeIn .15s}
 .dialog{width:min(300px,100%);padding:20px 18px 16px;border-radius:14px;background:var(--menu);color:var(--ink);text-align:center;backdrop-filter:blur(50px) saturate(200%);-webkit-backdrop-filter:blur(50px) saturate(200%);box-shadow:var(--shadow-pop);border:.5px solid var(--line-2);animation:winIn .22s var(--spring)}
 .dialog img{width:54px;height:54px;border-radius:50%;margin-bottom:8px}
@@ -691,7 +658,6 @@ body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{mar
 :root[data-appearance="light"] .link{color:var(--accent-color)}
 .link:hover{text-decoration:underline}
 
-/* ---------- Lock screen (login) ---------- */
 #lock{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;align-items:center;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3)}
 #lock::before{content:"";position:absolute;inset:0;background:inherit;backdrop-filter:blur(26px) saturate(120%);-webkit-backdrop-filter:blur(26px) saturate(120%);background:rgba(0,0,0,.18)}
 #lock > *{position:relative}
@@ -731,7 +697,6 @@ body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{mar
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 
-/* ---------- Setup assistant ---------- */
 #setup{position:fixed;inset:0;z-index:9750;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .setup-win{width:min(640px,100%);min-height:min(520px,calc(100vh - 40px));max-height:calc(100vh - 40px);display:flex;flex-direction:column;border-radius:18px;background:var(--win);backdrop-filter:blur(50px) saturate(190%);-webkit-backdrop-filter:blur(50px) saturate(190%);box-shadow:var(--shadow-win);outline:.5px solid var(--line-2);overflow:hidden}
 .setup-body{flex:1;overflow:auto;padding:38px 44px 20px;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -745,7 +710,6 @@ body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{mar
 .setup-dots span{width:7px;height:7px;border-radius:50%;background:var(--fill-3)}
 .setup-dots span.on{background:var(--accent-color)}
 
-/* ---------- Loading screen (boot) ---------- */
 #loading-screen{position:fixed;inset:0;z-index:9990;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:#000;transition:opacity .4s}
 #loading-screen img{width:92px;height:92px;border-radius:50%}
 #loading-screen .progress-container{width:180px;height:5px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden}
@@ -754,7 +718,6 @@ body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{mar
 #block-overlay{position:fixed;inset:0;z-index:2000000;background:#000;opacity:1;transition:opacity .4s}
 #block-overlay iframe{width:100%;height:100%;border:0;display:block}
 
-/* ---------- Tour ---------- */
 .tour-shield{position:fixed;inset:0;z-index:9850;background:transparent}
 .tour-shield.dim{background:rgba(0,0,0,.45)}
 .tour-spot{position:fixed;z-index:9851;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.5),0 0 0 2px var(--accent-color);pointer-events:none;transition:all .3s var(--ease)}
@@ -765,7 +728,6 @@ body.dock-left .lp-tabs,body.dock-right .lp-tabs,body.dock-autohide .lp-tabs{mar
 .tour-actions{display:flex;align-items:center;gap:6px}
 .tour-actions .sp{flex:1}
 
-/* ---------- Misc ---------- */
 #crosshair{position:fixed;pointer-events:none;z-index:2147483000;transform:translate(-50%,-50%);display:none;line-height:1}
 body.custom-cursor,body.custom-cursor *{cursor:var(--custom-cursor)!important}
 body.performance-mode *{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -776,7 +738,6 @@ body.performance-mode #menubar{background:rgba(20,20,24,.92)}
 body.performance-mode #dock{background:rgba(40,40,46,.96)}
 body.performance-mode .menu,body.performance-mode .popover,body.performance-mode .toast-msg,body.performance-mode .spot-box,body.performance-mode .dialog{background:var(--win-solid)}
 body.performance-mode .widget{background:var(--win-solid)}
-/* Liquid Glass: extra-clear, refractive surfaces (credit: muffled_lemon) */
 body.liquid-glass{--dock:rgba(255,255,255,.06);--menubar:rgba(255,255,255,.04)}
 body.liquid-glass #dock,body.liquid-glass .widget,body.liquid-glass .menu,body.liquid-glass .popover,body.liquid-glass .toast-msg,body.liquid-glass .spot-box{
   background:rgba(255,255,255,.08);backdrop-filter:blur(14px) saturate(220%) brightness(1.08);-webkit-backdrop-filter:blur(14px) saturate(220%) brightness(1.08);
@@ -785,7 +746,6 @@ body.liquid-glass .btn,body.liquid-glass .chip{backdrop-filter:blur(8px);box-sha
 body.liquid-glass .win{--win:rgba(30,30,36,.55)}
 :root[data-appearance="light"] body.liquid-glass .win{--win:rgba(250,250,252,.6)}
 
-/* ---------- Dock: liquid glass surface + glass icons ---------- */
 :root{--dock-gap:16px}
 body #dock{gap:var(--dock-gap);padding:11px 18px;border-radius:32px;overflow:visible;
   background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.3);
@@ -803,7 +763,6 @@ body.dock-left .dock-sep,body.dock-right .dock-sep{margin:0 8px}
 .dock-item .dock-tip{bottom:calc(100% + 20px);border:.5px solid rgba(255,255,255,.28);background:rgba(30,30,36,.5);color:#fff;backdrop-filter:blur(16px) saturate(1.8);-webkit-backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.3)}
 :root[data-appearance="light"] .dock-item .dock-tip{background:rgba(255,255,255,.55);color:#111}
 body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
-/* glass icon: coloured tilted back plate + frosted front pane */
 .gi{position:relative;display:block;width:100%;height:100%}
 .gi-back,.gi-front{position:absolute;inset:0;width:100%;height:100%;border-radius:25%;transition:transform .4s var(--spring),box-shadow .3s}
 .gi-back{transform-origin:100% 100%;transform:rotate(14deg);box-shadow:0 10px 16px -6px rgba(0,0,0,.4),inset 0 .5px 0 rgba(255,255,255,.5)}
@@ -823,10 +782,8 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
 .dock-item:active .gi-back{transform:rotate(22deg) translate(-3px,-3px)}
 .dock-item{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
 .dock-item.bounce .gi{animation:bounce .9s var(--ease)}
-/* ---- Mobile / touch ---- */
 @media (max-width:760px){
   :root{--dock-gap:12px;--dock-size:46px}
-  /* always a bottom dock on phones, always reachable (no hover to reveal it) */
   body.dock-left #dock-wrap,body.dock-right #dock-wrap{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:0;right:0;flex-direction:row;align-items:flex-end;justify-content:center}
   body.dock-autohide #dock-wrap,body.dock-autohide.dock-left #dock-wrap,body.dock-autohide.dock-right #dock-wrap{transform:none}
   body.dock-autohide #dock-hot{display:none}
@@ -844,7 +801,6 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
   body .lp-tabs{margin-bottom:calc(var(--dock-size) + 52px)}
 }
 
-/* ---------- Chat ---------- */
 #chat .win-main,#admin .win-main,#movies .win-main{min-height:0}
 #movies .win-body{min-height:0;overflow-y:auto}
 #admin .win-body{min-height:0}
@@ -884,7 +840,6 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
 .chat-send:disabled{opacity:.4}
 .dock-badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none}
 
-/* ---------- Responsive ---------- */
 @media (max-width:760px){
   :root{--dock-size:44px;--menubar-h:32px}
   .mb-hide-m{display:none!important}
@@ -941,7 +896,6 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
 }
 @media (max-width:760px){ #chat #chat-status{display:none} #chat .chat-status{padding:0 4px} }
 
-/* Short screens (Chromebooks, small laptops) */
 @media (min-width:761px) and (max-height:760px){
   :root{--dock-size:48px}
   #desk-icons{top:10px;grid-template-rows:repeat(auto-fill,90px);grid-auto-columns:84px;gap:2px}
@@ -955,7 +909,6 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
   .lp-top{margin-bottom:4px}
 }
 
-/* Chat: friends + private chats */
 .chat-fr .ico.av{position:relative;border-radius:50%;font-size:11px;font-weight:700;color:#fff}
 .chat-fr .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .fdot{position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:var(--ink-3);border:2px solid var(--side,#2a2a30);display:none}
@@ -989,7 +942,6 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
   #chat .chat-fr .fn{max-width:90px}
 }
 
-/* ---- Dynamic island: clock + date, loading progress, chat notifications ---- */
 #dyn-island{position:fixed;top:4px;left:50%;z-index:9400;width:190px;height:24px;background:#000;color:#fff;border-radius:22px;overflow:hidden;
   transform:translateX(-50%);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.35);cursor:pointer;
   transition:width .5s var(--spring),height .5s var(--spring),border-radius .5s var(--spring),top .3s var(--ease)}
@@ -1018,7 +970,6 @@ body .lp-tabs{margin-bottom:calc(var(--dock-size) + 44px)}
 .di-pb i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .15s}
 body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{transition:none}
 
-/* Refined timer widget */
 .w-timer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:13px;background:linear-gradient(145deg,rgba(22,25,34,.96),rgba(9,12,19,.96))!important;color:#eef5ff!important;border:1px solid rgba(255,255,255,.09)}
 .w-timer .tm-top{font-size:10px;font-weight:750;letter-spacing:.18em;text-transform:uppercase;color:rgba(220,232,255,.62);align-self:stretch;text-align:center}
 .w-timer .tm-digits{font:750 29px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.045em;color:#a8e4ff;text-shadow:0 0 18px rgba(87,190,255,.28);font-variant-numeric:tabular-nums}
@@ -1041,7 +992,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 :root[data-appearance="light"] .w-timer .tm-btns button{background:#e9edf5;color:#253047;border-color:#dce2ed}
 :root[data-appearance="light"] .w-timer .tm-btns button[data-t="go"]{background:#183b55;color:#fff}
 
-/* Moderation */
 #mod-wall{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(8,8,12,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#f5f5f7;user-select:text}
 #mod-wall .mw-card{max-width:440px}
 #mod-wall h2{margin:0 0 10px;font-size:26px;letter-spacing:-.02em}
@@ -1075,7 +1025,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 #mw-admin-err{display:block;margin-top:6px;color:#ff6b6b;min-height:14px}
 </style>
 <style id="theme-colored-widgets">
-/* Desktop widgets follow the active accent/theme palette. */
 .widget{border:1px solid color-mix(in srgb,var(--accent-color) 32%,rgba(255,255,255,.12));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent-color) 12%,transparent) inset,0 14px 38px rgba(0,0,0,.28)}
 .w-clock{background:linear-gradient(145deg,color-mix(in srgb,var(--accent-color) 38%,#202329),color-mix(in srgb,var(--accent-color) 19%,#101216))!important;color:#fff!important;border-color:color-mix(in srgb,var(--accent-light) 42%,transparent)}
 .w-clock .clk-label,.w-clock .clk-date{color:color-mix(in srgb,#fff 76%,var(--accent-light))!important}
@@ -1108,8 +1057,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 
 
 <style id="reference-widget-layout">
-/* Compact, sculpted widget composition inspired by the supplied reference.
-   All surfaces continue to derive their color from the active theme variables. */
 .w-clock{
   border-radius:38% 22% 36% 24% / 24% 32% 23% 34% !important;
   padding:13px 10px !important; gap:1px !important;
@@ -1157,8 +1104,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 
 
 <style id="reference-widget-layout">
-/* Compact, sculpted widget composition inspired by the supplied reference.
-   All surfaces continue to derive their color from the active theme variables. */
 .w-clock{
   border-radius:38% 22% 36% 24% / 24% 32% 23% 34% !important;
   padding:13px 10px !important; gap:1px !important;
@@ -1306,14 +1251,12 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 <canvas id="bg-canvas"></canvas>
 <div id="crosshair">+</div>
 
-<!-- Boot screen -->
 <div id="loading-screen" role="status" aria-label="Loading">
     <img src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png" alt="">
     <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
     <div class="status-text" id="statusText">made by zach ❤</div>
 </div>
 
-<!-- Menu bar -->
 <header id="menubar" role="menubar" aria-label="Menu bar">
     <button class="mb-item mb-logo" data-menu="cxz" aria-haspopup="menu" aria-expanded="false" aria-label="Classroom-X-Zone menu"><img src="https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/g/assets/favicon-96x96.png" alt=""></button>
     <button class="mb-item mb-app" data-menu="app" aria-haspopup="menu" aria-expanded="false" id="mb-app">Desktop</button>
@@ -1332,20 +1275,17 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
     <button class="mb-item" id="mb-clock" aria-label="Date and time" aria-expanded="false">--</button>
 </header>
 
-<!-- Dynamic island: clock + date, loading progress, chat notifications -->
 <div id="dyn-island" role="region" aria-label="Status island" aria-live="polite">
   <div class="di-view on" id="di-v-clock"><div class="di-c"><span id="di-time">--:--</span><small id="di-date"></small></div><div class="di-x"><div class="di-big" id="di-time-l">--:--</div><div class="di-sub" id="di-date-l"></div></div></div>
   <div class="di-view" id="di-v-progress"><div class="di-c"><span id="di-pl-s">Loading</span><span class="di-pbar"><i id="di-pbar-s"></i></span></div><div class="di-x"><div class="di-pl"><span id="di-pl">Loading</span><small id="di-pp">0%</small></div><div class="di-pb"><i id="di-pbar"></i></div></div></div>
   <div class="di-view" id="di-v-chat"><div class="di-c"><span class="di-dot"></span><span id="di-cn-s">Chat</span></div><div class="di-x"><div class="di-nm"><span id="di-cn">Chat</span><small>now</small></div><div class="di-tx" id="di-ct"></div></div></div>
 </div>
 
-<!-- Desktop -->
 <main id="desktop" aria-label="Desktop">
     <div id="widgets" aria-label="Widgets"></div>
     <div id="desk-icons" aria-label="Desktop icons"></div>
 </main>
 
-<!-- Windows -->
 <div id="windows">
 
 <section class="win" id="chat" data-app="chat" aria-label="Chat">
@@ -1551,7 +1491,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
               <select class="field sm" id="bg-select" onchange="changeBackground(this.value)">
                 <option value="starfield">Starfield</option><option value="constellations">Constellations</option><option value="rain">Rain</option><option value="snow">Snowfall</option><option value="aurora">Aurora</option><option value="matrix">Matrix</option><option value="embers">Embers</option><option value="none">None</option>
               </select></div>
-            <div class="row"><label for="liquid-glass-check">Liquid Glass<small>Clearer, refractive glass surfaces (made by muffled_lemon)</small></label><input class="switch" type="checkbox" id="liquid-glass-check" onchange="toggleLiquidGlass(this.checked)"></div>
+            <div class="row"><label for="liquid-glass-check">Liquid Glass<small>Clearer, refractive glass surfaces</small></label><input class="switch" type="checkbox" id="liquid-glass-check" onchange="toggleLiquidGlass(this.checked)"></div>
             <div class="row"><label for="perf-mode-check">Performance Mode<small>Turns off blur, animation and particles for slower devices</small></label><input class="switch" type="checkbox" id="perf-mode-check" onchange="togglePerfMode(this.checked)"></div>
           </div>
           <p class="group-h">Pointer</p>
@@ -1583,6 +1523,7 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
           </div>
           <p class="group-h">Desktop</p>
           <div class="group">
+            <div class="row"><label for="clock-12h-check">12-hour clock<small>Turn off to show 24-hour time</small></label><input class="switch" type="checkbox" id="clock-12h-check" checked onchange="toggleClock12(this.checked)"></div>
             <div class="row"><label for="show-widgets">Show widgets</label><input class="switch" type="checkbox" id="show-widgets"></div>
             <div class="row"><label for="show-icons">Show desktop icons</label><input class="switch" type="checkbox" id="show-icons"></div>
             <div class="row"><div class="rl">Widget layout<small>Widgets can be dragged anywhere on the desktop</small></div><button class="btn" type="button" onclick="NebulaWidgets.arrange()">Reset Layout</button></div>
@@ -1695,7 +1636,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
           <div class="group" style="margin-top:18px">
             <div class="row"><div class="rl">Games in catalog</div><span id="about-games">0</span></div>
             <div class="row"><div class="rl">Keyboard shortcuts<small>Spotlight <span class="kbd">Ctrl</span> <span class="kbd">K</span> · Launchpad (games) <span class="kbd">F4</span> · Close window <span class="kbd">Esc</span> in Launchpad and Spotlight</small></div></div>
-            <div class="row"><div class="rl">Liquid Glass effect</div><span>muffled_lemon</span></div>
           </div>
         </div>
 
@@ -1841,7 +1781,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 
 </div>
 
-<!-- Dock -->
 <div id="dock-hot"></div>
 <svg id="cxz-glass-defs" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs>
   <filter id="cxz-glass-filter" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
@@ -1859,7 +1798,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 </defs></svg>
 <div id="dock-wrap"><nav id="dock" aria-label="Dock"></nav></div>
 
-<!-- Integrated game player -->
 <div id="cxz-player" class="overlay" aria-hidden="true">
   <div id="cxz-game-window">
     <div class="player-bar">
@@ -1882,7 +1820,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
   </div>
 </div>
 
-<!-- Movie player -->
 <section id="cxz-movie-player" class="overlay" aria-label="Movie player" aria-hidden="true">
   <div class="movie-window">
     <div class="player-bar">
@@ -1903,7 +1840,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
   </div>
 </section>
 
-<!-- Lock screen / login -->
 <div id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lock-title">
   <div class="lock-clock"><span id="lock-date"></span><b id="lock-time"></b></div>
   <div class="lock-bottom">
@@ -1935,7 +1871,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
   </div>
 </div>
 
-<!-- Recovery code -->
 <div id="rec-overlay" class="dialog-back" hidden role="dialog" aria-modal="true" aria-labelledby="rec-title">
   <div class="dialog sheet">
     <h1 id="rec-title">Save your recovery code</h1>
@@ -1947,7 +1882,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
   </div>
 </div>
 
-<!-- Onboarding for older accounts -->
 <div id="onboard-overlay" class="dialog-back" hidden role="dialog" aria-modal="true" aria-labelledby="ob-title">
   <div class="dialog sheet">
     <h1 id="ob-title">Welcome to your desktop</h1>
@@ -1959,7 +1893,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
   </div>
 </div>
 
-<!-- Account management -->
 <div id="acct-overlay" class="dialog-back" hidden role="dialog" aria-modal="true" aria-labelledby="acct-title">
   <div class="dialog sheet">
     <h1 id="acct-title">Account</h1>
@@ -1981,9 +1914,6 @@ body.auto-lite #dyn-island,body.auto-lite .di-view,body.auto-lite .di-pb i{trans
 <div id="toast-container" aria-live="polite"></div>
 
 <script>
-/* =====================================================================
-   Classroom-X-Zone — core: constants, helpers, dialogs, notifications
-   ===================================================================== */
 const CXZ_ORIGIN = /^https?:\/\//i.test(window.CXZ_ORIGIN || '') ? window.CXZ_ORIGIN : 'https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';
 const PRE = 'cxz_';
 const CXZ_GAME_BASE = CXZ_ORIGIN + 'g/games/html/';
@@ -1995,10 +1925,6 @@ const $ = byId;
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
-/* Storage that never silently fills up: when the browser says the quota is exceeded, throw away
-   re-creatable caches first (error log, chat caches, moderation cache) and retry. Only if that is not
-   enough, and only for critical keys (session, accounts, friends, keys), drop the big wallpaper/cursor
-   images as a last resort. */
 const LS_CACHE_EXACT = ['cxz-errors', 'cxz_chat_cache', 'cxz_mod_cache', 'cxz_chat_own', 'cxz_mod_seen', 'cxz_suggestions'];
 const LS_CACHE_PREFIX = ['cxz_dm_cache_'];
 const lsIsQuota = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
@@ -2024,7 +1950,6 @@ function lsSet(k, v) {
         return false;
     }
 }
-// Clean up on every load so a nearly-full browser recovers by itself.
 (function () { try { let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } if (n > 3.4e6) lsEvict(1); } catch (e) {} })();
 function lsJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function refreshCXZIcons(root) {
@@ -2034,9 +1959,16 @@ function refreshCXZIcons(root) {
 }
 window.refreshCXZIcons = refreshCXZIcons;
 function icon(name) { return '<i data-lucide="' + esc(name) + '"></i>'; }
+function clock12() { return lsGet(PRE + 'clock_12h', 'true') !== 'false'; }
+function hourCycle() { return clock12() ? 'h12' : 'h23'; }
+function timeFormat() { return { hour: 'numeric', minute: '2-digit', hourCycle: hourCycle() }; }
+function toggleClock12(checked) {
+    lsSet(PRE + 'clock_12h', String(!!checked));
+    window.dispatchEvent(new Event('cxz-clock'));
+    showToast((checked ? '12' : '24') + '-hour clock on');
+}
 function isTyping(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
 
-// Automatically use a simpler visual mode on devices with limited resources.
 (() => {
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     const lowMemory = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4;
@@ -2046,7 +1978,6 @@ function isTyping(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SEL
     if (lowMemory || fewCores || dataSaver || reducedMotion) document.body.classList.add('auto-lite');
 })();
 
-/* ---------- Notifications ---------- */
 function showToast(msg, title) {
     if (window.__quietToasts) return;
     const box = byId('toast-container');
@@ -2064,7 +1995,6 @@ function showToast(msg, title) {
 }
 window.showToast = showToast;
 
-/* ---------- macOS-style dialogs (replace alert / confirm / prompt) ---------- */
 const Dialog = (() => {
     function make(opts) {
         return new Promise(resolve => {
@@ -2112,7 +2042,6 @@ const Dialog = (() => {
 })();
 window.Dialog = Dialog;
 
-/* ---------- Game catalog ---------- */
 let GAMES = [];
 function pickRandom(list, count) {
     const pool = list.slice();
@@ -2133,7 +2062,6 @@ function absAsset(path) {
     return new URL(String(path).replace(/^\.?\//, ''), CXZ_ORIGIN).href;
 }
 
-/* ---------- Accent themes ---------- */
 const COLOR_PALETTES = {
     aqua:     { main: '#0a84ff', light: '#64b5ff', secondary: '#5e5ce6', tertiary: '#ff9f0a', highlight: '#d8e8ff' },
     ember:    { main: '#ff8a3d', light: '#ffb36b', secondary: '#f06b59', tertiary: '#ffd166', highlight: '#ffe0a3' },
@@ -2203,7 +2131,6 @@ function renderThemeGrid(box) {
     syncThemeUI();
 }
 
-/* ---------- Appearance (light / dark / auto) ---------- */
 const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 function applyAppearance() {
     const mode = lsGet(PRE + 'appearance', 'dark');
@@ -2220,7 +2147,6 @@ function setAppearance(mode, silent) {
 }
 if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', applyAppearance);
 
-/* ---------- Tab cloak ---------- */
 function setFavicon(href) {
     let link = byId('favicon');
     if (!link) { link = document.createElement('link'); link.id = 'favicon'; link.rel = 'icon'; document.head.appendChild(link); }
@@ -2262,7 +2188,6 @@ function resetCloak() {
     showToast('Tab cloak reset');
 }
 
-/* ---------- Panic key ---------- */
 const PANIC_COVER_URLS = { classroom: 'https://classroom.google.com/', drive: 'https://drive.google.com/', google: 'https://www.google.com/', canvas: 'https://canvas.instructure.com/' };
 function saveHiddenCover() {
     const v = byId('hidden-cover-select').value;
@@ -2302,7 +2227,6 @@ document.addEventListener('keydown', e => {
     window.location.replace(panicURL());
 });
 
-/* ---------- Launchers ---------- */
 function popupBlocked() { Dialog.alert('Pop-ups are blocked', 'Allow pop-ups for this site, then try again.'); }
 function openAboutBlank() {
     const win = window.open('about:blank', '_blank');
@@ -2335,7 +2259,6 @@ function triggerDownload(content, type, name) {
     setTimeout(() => URL.revokeObjectURL(u), 30000);
 }
 function downloadHTML() {
-    // Download a clean copy of this page (fetched fresh so the copy has no runtime UI state).
     fetch(location.href.split('#')[0], { cache: 'no-store' })
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
         .catch(() => pageHTMLWithBase())
@@ -2349,8 +2272,8 @@ function downloadSVG() {
             const svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="100%" height="100%" viewBox="0 0 1920 1080">\n' +
                 '<foreignObject id="fo" width="1920" height="1080" x="0" y="0"><xhtml:html xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;margin:0;padding:0;"><xhtml:head><xhtml:title>Classes</xhtml:title>' +
                 '<xhtml:style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}</xhtml:style></xhtml:head>' +
-                '<xhtml:body><xhtml:iframe id="fm" src="about:blank"></xhtml:iframe><xhtml:script>//<![CDATA[\n(function(){function size(){var w=window.innerWidth,h=window.innerHeight;var svg=document.querySelector("svg");var fo=document.querySelector("foreignObject");if(svg){svg.setAttribute("width",w);svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h)}if(fo){fo.setAttribute("width",w);fo.setAttribute("height",h)}}size();window.addEventListener("resize",size);' +
-                'var mirrors=' + JSON.stringify(mirrors) + ';var base=' + JSON.stringify(baseHref) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){text=text.replace(/<head[^>]*>/i,function(m){return m+"<base href=\\""+base+"\\">"});var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();\n//]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
+                '<xhtml:body><xhtml:iframe id="fm" src="about:blank"></xhtml:iframe><xhtml:script><![CDATA[(function(){function size(){var w=window.innerWidth,h=window.innerHeight;var svg=document.querySelector("svg");var fo=document.querySelector("foreignObject");if(svg){svg.setAttribute("width",w);svg.setAttribute("height",h);svg.setAttribute("viewBox","0 0 "+w+" "+h)}if(fo){fo.setAttribute("width",w);fo.setAttribute("height",h)}}size();window.addEventListener("resize",size);' +
+                'var mirrors=' + JSON.stringify(mirrors) + ';var base=' + JSON.stringify(baseHref) + ';(function load(i){if(i>=mirrors.length)return;fetch(mirrors[i]+"?t="+Date.now()).then(function(res){if(!res.ok)return Promise.reject();return res.text()}).then(function(text){text=text.replace(/<head[^>]*>/i,function(m){return m+"<base href=\\""+base+"\\">"});var frame=document.getElementById("fm");var fdoc=frame.contentDocument||frame.contentWindow.document;fdoc.open();fdoc.write(text);fdoc.close()}).catch(function(){load(i+1)})})(0)})();]]></xhtml:script></xhtml:body></xhtml:html></foreignObject>\n</svg>';
             triggerDownload(svg, 'image/svg+xml', 'Classroom-X-Zone.svg');
             showToast('Downloaded Classroom-X-Zone.svg');
         });
@@ -2366,7 +2289,6 @@ function toggleProxyGN(checked) {
 }
 function interceptGameLinks() { return lsGet(PRE + 'games_in_blob', 'false') === 'true'; }
 
-/* ---------- Backup & restore ---------- */
 async function clearData() {
     const ok = await Dialog.confirm('Clear all settings?', 'This resets every Classroom-X-Zone setting on this device. Accounts and notes are kept.', { okText: 'Clear Data', danger: true });
     if (!ok) return;
@@ -2399,7 +2321,6 @@ function loadSettingsTxt(e) {
     reader.readAsText(file);
 }
 
-/* ---------- Dock position ---------- */
 function changeSidebar(pos, silent = false) {
     if (!['bottom', 'left', 'right'].includes(pos)) pos = 'bottom';
     lsSet(PRE + 'sidebar_pos', pos);
@@ -2410,7 +2331,6 @@ function changeSidebar(pos, silent = false) {
     if (!silent) showToast('Dock moved to the ' + pos);
 }
 
-/* ---------- Cursor ---------- */
 function applyCursorImage(source, hotspot = '4 4') {
     document.documentElement.style.setProperty('--custom-cursor', 'url("' + source.replace(/["\\]/g, '') + '") ' + hotspot + ', auto');
     document.body.classList.add('custom-cursor');
@@ -2450,7 +2370,6 @@ function resetCursor() {
     showToast('Cursor reset to default');
 }
 
-/* ---------- Performance & effects ---------- */
 function togglePerfMode(checked, silent = false) {
     lsSet(PRE + 'perf_mode', checked);
     document.body.classList.toggle('performance-mode', !!checked);
@@ -2497,7 +2416,6 @@ function resetBlockText() {
     showToast('Block screen text reset');
 }
 
-/* ---------- Crosshair ---------- */
 function updateCrosshair() {
     const en = byId('crosshair-enable').checked;
     const style = byId('crosshair-style').value;
@@ -2520,7 +2438,6 @@ document.addEventListener('mousemove', e => {
     const c = byId('crosshair'); c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px';
 });
 
-/* ---------- Audio: mute + background music ---------- */
 let isMuted = lsGet(PRE + 'muted', 'false') === 'true';
 const BG_MUSIC_SRC = encodeURI(CXZ_ORIGIN + 'g/assets/bg-music/MF Doom-Doomsday.mp3');
 const BG_MUSIC_VOLUME = 0.35;
@@ -2591,7 +2508,6 @@ function toggleMuteSound() {
     showToast('Audio ' + (isMuted ? 'muted' : 'unmuted'));
 }
 
-/* ---------- Background effects ---------- */
 function changeBackground(type, silent = false) {
     if (!['starfield', 'constellations', 'rain', 'snow', 'aurora', 'matrix', 'embers', 'none'].includes(type)) type = 'starfield';
     lsSet(PRE + 'bg_type', type);
@@ -2605,7 +2521,6 @@ function changeBackground(type, silent = false) {
     if (!silent) showToast('Background effect: ' + type.charAt(0).toUpperCase() + type.slice(1));
 }
 
-        // 15. OPTIMIZED BACKGROUND CANVAS (Starfield, Weather, and Ambient Effects)
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let currentBgType = 'starfield';
@@ -2625,26 +2540,21 @@ function changeBackground(type, silent = false) {
             resizeTimer = setTimeout(resizeCanvas, 150);
         });
 
-        // Matrix structures
         const matrixChars = "0101010☆";
         const fontSize = 16;
         let columns = 0;
         let drops = [];
 
-        // Starfield structures
         const stars = [];
         const starCount = 50;
 
-        // Weather and ambient background structures
         const constellationStars = [];
         const rainDrops = [];
         const snowflakes = [];
         const constellationCount = 46;
-        // Fewer droplets on low-end devices; the shape stays lightweight (one filled path per drop).
         const rainDropCount = document.body.classList.contains('auto-lite') ? 180 : 320;
         const snowflakeCount = 85;
 
-        // Ember structures
         const embers = [];
         const emberCount = 30;
 
@@ -2734,11 +2644,8 @@ function changeBackground(type, silent = false) {
         function renderBg(now) {
             bgFrameHandle = null;
 
-            // Stop scheduling frames entirely while the effect is disabled.
             if (!shouldRenderBackground()) return;
 
-            // Limit canvas work: ~12fps on lower-end devices, ~20fps otherwise.
-            // CSS UI animations remain active independently of this decorative canvas.
             const frameInterval = document.body.classList.contains('auto-lite') ? 83 : 50;
             if (now - lastFrameTime < frameInterval) {
                 bgFrameHandle = requestAnimationFrame(renderBg);
@@ -2801,8 +2708,6 @@ function changeBackground(type, silent = false) {
                         drop.x = Math.random() * cw;
                     }
 
-                    // A slim, tapered water drop with a rounded leading end.
-                    // One simple filled path per particle keeps this inexpensive to draw.
                     const tailX = drop.x - drop.length * drop.drift;
                     const tailY = drop.y - drop.length;
                     const headX = drop.x;
@@ -2898,11 +2803,6 @@ function changeBackground(type, silent = false) {
         if (reducedMotionQuery.addEventListener) reducedMotionQuery.addEventListener('change', refreshBackgroundRendering);
         refreshBackgroundRendering();
 
-/* =====================================================================
-   Integrated game player
-   Loads games at their real URL in the iframe (or from a blob document
-   when "Open games in blob" is on) so relative asset paths keep working.
-   ===================================================================== */
 const CXZPlayer = (() => {
     let currentGame = '', currentTitle = '', currentHTML = '', currentBlobURL = '', currentImg = '', currentProxied = false, currentProxyFrame = '';
     const savedVolume = Number(localStorage.getItem('cxz_game_volume'));
@@ -2918,13 +2818,10 @@ const CXZPlayer = (() => {
         if (raw.startsWith('blob:')) return raw;
         return new URL(raw, CXZ_GAME_BASE).href;
     }
-    // jsDelivr serves GitHub .html files as text/plain, which the proxy would pass on as plain text.
-    // For proxied games the same file is requested from a host that serves it as a real web page.
     function proxyTarget(url) {
         const m = String(url).match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/@]+)\/([^/@]+)(?:@([^/]+))?\/(.+)$/i);
         return m ? 'https://raw.githack.com/' + m[1] + '/' + m[2] + '/' + (m[3] || 'main') + '/' + m[4] : url;
     }
-    // Uses the Ultraviolet proxy set up by cxz-browser.js (window.CXZProxy). Resolves to an absolute frame URL.
     function proxyFrameURL(url) {
         if (!window.CXZProxy || typeof window.CXZProxy.frameURL !== 'function') return Promise.reject(new Error('The proxy is not available on this page.'));
         return window.CXZProxy.frameURL(proxyTarget(url)).then(u => new URL(u, window.location.href).href);
@@ -2984,7 +2881,6 @@ const CXZPlayer = (() => {
         log('[Loading] ' + finalURL);
         requestAnimationFrame(() => { if (token === launchToken) frame.src = finalURL; });
     }
-    // CDNs such as jsDelivr serve .html as text/plain, so those games are fetched and rendered as a real document.
     function isRemoteHTMLGame(url) {
         try {
             const host = new URL(url).hostname.toLowerCase();
@@ -3002,7 +2898,6 @@ const CXZPlayer = (() => {
             return html;
         } finally { clearTimeout(timeout); }
     }
-    // Removes small "downloaded from …" banners that some saved games inject.
     function downloadedBannerGuard(doc, runtime) {
         const ignored = 'script,style,noscript,template,textarea,pre,code,canvas,video,audio,svg';
         function clean(node) {
@@ -3064,7 +2959,6 @@ const CXZPlayer = (() => {
         if (isRemoteHTMLGame(url) || (interceptGameLinks() && !url.startsWith('blob:'))) loadBlobFrame(url, token);
         else setFrameURL(url, token);
     }
-    // Unity WebGL games break under the proxy's script rewriting (their worker fails), so they load directly.
     const unityCache = new Map();
     function isUnityGame(url) {
         if (unityCache.has(url)) return Promise.resolve(unityCache.get(url));
@@ -3088,8 +2982,6 @@ const CXZPlayer = (() => {
             launchProxied(url, token);
         });
     }
-    // Some games (Unity builds) pop up an alert() about the proxy's script rewriting even though they keep running.
-    // The proxied frame is same-origin, so those alerts are intercepted and written to the console instead.
     let alertGuardTimer = null;
     function guardProxyAlerts(token) {
         clearInterval(alertGuardTimer);
@@ -3107,7 +2999,7 @@ const CXZPlayer = (() => {
                     win.__cxzAlertGuard = true;
                 }
                 for (let i = 0; i < win.frames.length; i++) patch(win.frames[i]);
-            } catch (_) { /* cross-origin frame */ }
+            } catch (_) { }
         };
         alertGuardTimer = setInterval(() => {
             if (token !== launchToken || Date.now() - started > 45000) { clearInterval(alertGuardTimer); return; }
@@ -3283,7 +3175,7 @@ const CXZPlayer = (() => {
     function applyFrameAudioSettings() {
         try {
             $('cxz-game-frame').contentDocument.querySelectorAll('audio, video').forEach(m => { m.volume = volumeLevel / 100; m.muted = isMuted; });
-        } catch (error) { /* cross-origin game audio is controlled by the game */ }
+        } catch (error) { }
     }
     function setMuted(muted) {
         try { $('cxz-game-frame').contentDocument.querySelectorAll('audio, video').forEach(m => { m.muted = Boolean(muted); }); } catch (error) {}
@@ -3306,9 +3198,6 @@ const CXZPlayer = (() => {
 })();
 window.CXZPlayer = CXZPlayer;
 
-/* =====================================================================
-   Cinema — movie library and playback
-   ===================================================================== */
 let cxzMovies = [];
 let cxzActiveVideo = null, cxzSeekDragging = false, cxzControlsTimer = null;
 function showMovieControls() {
@@ -3373,7 +3262,6 @@ function makeEmbedFrame(src, title) {
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     return frame;
 }
-/* ===== Movie resume (saves playback position per account + movie) ===== */
 const MP_KEY = 'cxz_movieprogress';
 const mpUser = () => { try { return (window.NebulaAuth && NebulaAuth.user && NebulaAuth.user()) || 'guest'; } catch (e) { return 'guest'; } };
 const mpId = m => m.id || m.url;
@@ -3552,9 +3440,6 @@ $('cxz-movie-player').addEventListener('mousemove', () => { cxzShowMovieUI(); if
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if ((document.fullscreenElement || document.webkitFullscreenElement) === $('cxz-movie-player')) cxzShowMovieUI(); else $('cxz-movie-player').classList.remove('show-ui'); }));
 $('cxz-movie-player').addEventListener('touchstart', () => { if (cxzActiveVideo) showMovieControls(); }, { passive: true });
 
-/* =====================================================================
-   Window manager, Dock, menu bar, desktop, Spotlight and Launchpad
-   ===================================================================== */
 const APPS = {
     launchpad:{ name: 'Launchpad',      icon: 'layout-grid',  tile: 't-launch' },
     browser:  { name: 'Browser',        icon: 'globe',        tile: 't-browser',  w: 1000, h: 680 },
@@ -3648,7 +3533,6 @@ const OS = (() => {
         if (id === 'movies' && window.NebulaAuth && !NebulaAuth.require('Movies', () => open(id))) return;
         const w = winEl(id);
         if (!w) return;
-        // A window shown inside a Launchpad tab goes back to the desktop first.
         if (w.classList.contains('embedded') && window.Launchpad) Launchpad.close(true);
         if (w.classList.contains('open') && !w.classList.contains('closing')) {
             if (w.classList.contains('min')) restoreMin(w);
@@ -3714,7 +3598,6 @@ const OS = (() => {
     function isMin(id) { const w = winEl(id); return !!(w && w.classList.contains('min')); }
     function focused() { const d = document.body.dataset.win; return APPS[d] && isOpen(d) ? d : null; }
 
-    // Chrome: traffic lights, resize grips, dragging
     document.querySelectorAll('#windows .win').forEach(w => {
         const tr = el('div', 'traffic');
         tr.innerHTML = '<button class="t-close" type="button" aria-label="Close">' + icon('x') + '</button><button class="t-min" type="button" aria-label="Minimize">' + icon('minus') + '</button><button class="t-max" type="button" aria-label="Zoom">' + icon('maximize-2') + '</button>';
@@ -3736,7 +3619,6 @@ const OS = (() => {
         const r = w.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
         let moved = false;
         if (bar && w.classList.contains('max')) {
-            // drag out of zoom: restore size under the pointer
             const pre = w._pre; w.classList.remove('max');
             if (pre) { w.style.width = pre.width; w.style.height = pre.height; }
             const nw = parseFloat(w.style.width) || r.width;
@@ -3764,7 +3646,6 @@ const OS = (() => {
         };
         document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
     });
-    // Double-click a title bar to zoom (macOS default)
     document.addEventListener('dblclick', e => {
         const bar = e.target.closest('#windows .win [data-drag]');
         if (!bar || e.target.closest(INTERACTIVE)) return;
@@ -3780,7 +3661,6 @@ const OS = (() => {
 })();
 window.OS = OS;
 
-// Kept for compatibility with older links and tour steps.
 function switchTab(id) {
     if (id === 'home' || id === 'desktop') { OS.showDesktop(); return; }
     if (id === 'admin-dashboard') id = 'admin';
@@ -3793,7 +3673,6 @@ function switchTab(id) {
 }
 window.switchTab = switchTab;
 
-/* ---------- Dock ---------- */
 const Dock = (() => {
     const dock = byId('dock');
     const ITEMS = [
@@ -3802,7 +3681,6 @@ const Dock = (() => {
         { id: 'movies' }, { id: 'browser' }, { id: 'tools' }, { id: 'chat' }, { id: 'partners' }, { id: 'suggest' }, { id: 'modapps' }, { id: 'notes' }, { id: 'calc' }, { id: 'timer' }, { id: 'settings' }, { id: 'admin' }
     ];
     let gameItem = null, sep2 = null;
-    // Glass icon: coloured back plate (the app's gradient) + frosted glass front pane
     function glassIcon(tile, inner, cls) {
         return '<span class="gi"><span class="tile gi-back ' + tile + '"></span><span class="gi-front' + (cls ? ' ' + cls : '') + '">' + inner + '</span></span>';
     }
@@ -3859,7 +3737,6 @@ const Dock = (() => {
         if (OS.isOpen(id) && !OS.isMin(id) && OS.focused() === id) OS.minimize(id);
         else OS.open(id);
     });
-    // Magnification
     const magnifyOn = () => lsGet('cxz_dock_magnify', 'true') !== 'false' && !isMobile() && !document.body.classList.contains('performance-mode');
     function resetSizes() { dock.querySelectorAll('.dock-item').forEach(b => { b.style.width = ''; b.style.height = ''; }); }
     dock.addEventListener('mousemove', e => {
@@ -3875,7 +3752,6 @@ const Dock = (() => {
         });
     });
     dock.addEventListener('mouseleave', resetSizes);
-    // Auto-hide
     let peekTimer = null;
     function setAutohide(on) {
         document.body.classList.toggle('dock-autohide', !!on);
@@ -3897,7 +3773,6 @@ const Dock = (() => {
 })();
 window.Dock = Dock;
 
-/* ---------- Dock liquid glass: SVG refraction (Chromium); others fall back to blur ---------- */
 (() => {
     const dock = byId('dock'), img = byId('cxz-gf-map');
     const ua = navigator.userAgent;
@@ -3927,7 +3802,6 @@ window.Dock = Dock;
     addEventListener('resize', later);
 })();
 
-/* ---------- Menus (menu bar + context menus) ---------- */
 const Menus = (() => {
     let current = null, currentBtn = null;
     function closeMenu() {
@@ -3935,7 +3809,6 @@ const Menus = (() => {
         if (currentBtn) currentBtn.setAttribute('aria-expanded', 'false');
         current = null; currentBtn = null;
     }
-    // items: [{label, k, action, disabled, check}] | '-' | {head}
     function show(items, x, y, btn) {
         closeMenu();
         const m = el('div', 'menu'); m.setAttribute('role', 'menu');
@@ -4090,7 +3963,6 @@ const Menubar = (() => {
 })();
 window.Menubar = Menubar;
 
-/* ---------- Popovers anchored to the menu bar ---------- */
 const Popovers = (() => {
     let cur = null, curBtn = null;
     function close() {
@@ -4118,7 +3990,6 @@ const Popovers = (() => {
 })();
 window.Popovers = Popovers;
 
-/* ---------- Desktop icons + context menu ---------- */
 const DeskIcons = (() => {
     const box = byId('desk-icons');
     const LIST = ['launchpad', 'movies', 'tools', 'apps', 'chat', 'partners', 'suggest', 'modapps', 'notes', 'calc', 'timer', 'whatsnew', 'settings'];
@@ -4163,7 +4034,6 @@ byId('desktop').addEventListener('contextmenu', e => {
     ], e.clientX, e.clientY);
 });
 
-/* ---------- Launchpad: the games library, with tabs for every app ---------- */
 const Launchpad = (() => {
     const TABS = [
         ['games', 'Games', 'gamepad-2'], ['gnmath', 'GN-Math', 'gamepad-2'], ['tools', 'Tools', 'wrench'], ['apps', 'Apps', 'app-window'], ['movies', 'Movies', 'clapperboard'], ['chat', 'Chat', 'message-circle'],
@@ -4189,7 +4059,7 @@ const Launchpad = (() => {
         gridEl.addEventListener('scroll', () => { if (gridEl._more && gridEl.scrollTop + gridEl.clientHeight > gridEl.scrollHeight - 700) gridEl._more(); }, { passive: true });
         gridEl.addEventListener('error', e => { const img = e.target; if (img && img.tagName === 'IMG' && img.dataset.ph) { img.onerror = null; img.src = placeholderImg(img.dataset.ph); } }, true);
         lp.addEventListener('click', e => {
-            const t = e.target.closest('button[data-tab]'); /* buttons only: the Launchpad root also carries data-tab */
+            const t = e.target.closest('button[data-tab]');
             if (t) { show(t.dataset.tab); return; }
             const v = e.target.closest('[data-view]');
             if (v) { setView(v.dataset.view); return; }
@@ -4198,7 +4068,6 @@ const Launchpad = (() => {
             const app = e.target.closest('.lp-app');
             if (fav && app) { e.stopPropagation(); toggleFav(GAMES[Number(app.dataset.game)], fav); return; }
             if (app) { const g = GAMES[Number(app.dataset.game)]; if (g) openGame(g); return; }
-            // Clicking empty space closes Launchpad, like macOS
             if (e.target === lp || e.target.classList.contains('lp-grid') || e.target.classList.contains('lp-top') || e.target.classList.contains('lp-panel') || e.target.classList.contains('lp-empty')) close();
         });
         lp.addEventListener('keydown', e => {
@@ -4267,7 +4136,6 @@ const Launchpad = (() => {
         counts();
         refreshCXZIcons();
     }
-    // Other tabs show the real app window inside Launchpad.
     function release() {
         if (!embedded) return;
         const w = embedded; embedded = null;
@@ -4342,7 +4210,6 @@ const Launchpad = (() => {
 })();
 window.Launchpad = Launchpad;
 
-/* ---------- Spotlight ---------- */
 const Spotlight = (() => {
     let sp = null, rows = [], sel = 0;
     const PANES = [['appearance', 'Appearance', 'contrast'], ['wallpaper', 'Wallpaper', 'image'], ['desktop', 'Desktop & Dock', 'dock'], ['privacy', 'Privacy & Cloaking', 'eye-off'], ['startup', 'Startup', 'power'], ['sound', 'Sound', 'volume-2'], ['gaming', 'Gaming', 'crosshair'], ['launcher', 'Launcher & Backup', 'rocket'], ['account', 'Account', 'user'], ['about', 'About', 'info']];
@@ -4413,7 +4280,6 @@ const Spotlight = (() => {
 window.Spotlight = Spotlight;
 byId('mb-spot').addEventListener('click', () => Spotlight.isOpen() ? Spotlight.close() : Spotlight.open());
 
-/* ---------- Global keyboard shortcuts ---------- */
 document.addEventListener('keydown', e => {
     if (byId('lock') && !byId('lock').hidden) return;
     const k = e.key;
@@ -4430,9 +4296,6 @@ document.addEventListener('keydown', e => {
     }
 });
 
-/* =====================================================================
-   Apps: game launching, Tools, Partners, Suggestions
-   ===================================================================== */
 const RECENT_KEY = 'cxz_recent', FAV_KEY = 'cxz_favorites';
 const recentList = () => lsJSON(RECENT_KEY, []).filter(t => typeof t === 'string');
 const favList = () => lsJSON(FAV_KEY, []).filter(t => typeof t === 'string');
@@ -4473,8 +4336,6 @@ async function loadGames() {
         return base + raw.replace(/^\/+/, '');
     };
 
-    // Load the site's own catalog and the GN-Math catalog independently.
-    // A temporary games.json failure must not prevent the GN-Math tab appearing.
     let ownGames = [];
     try {
         let response = await fetch(CXZ_ORIGIN + 'games.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
@@ -4482,7 +4343,6 @@ async function loadGames() {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error('games.json must contain a JSON array');
-        // A "#proxy" suffix on a games.json link means: open this game through the proxy.
         const PROXY_TAG = /#proxy$/i;
         ownGames = data.filter(g => g && typeof g.file === 'string' && typeof g.title === 'string').map(g => {
             const tagged = PROXY_TAG.test(g.file.trim());
@@ -4502,8 +4362,6 @@ async function loadGames() {
 
     GAMES = ownGames;
 
-    // @latest is the maintained feed alias; fall back to @main and raw GitHub
-    // if a CDN edge has a stale/missing copy.
     const zoneFeeds = [
         'https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json',
         'https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json',
@@ -4555,7 +4413,6 @@ async function loadGames() {
     if (!GAMES.length) showToast('Games could not be loaded. Check your connection, then reload the page.');
 }
 
-/* ---------- Tools ---------- */
 const TOOLS = [
     { name: 'Website_Embedder', img: 'about-blank.png', title: 'Website Embedder', desc: 'Opens any URL inside a cloaked about:blank tab with a custom title and favicon.' },
     { name: 'HTML_Embedder', img: 'html-embedder.png', title: 'HTML Embedder', desc: 'Paste HTML and embed it as a standalone page.' },
@@ -4571,7 +4428,6 @@ window.TOOLS = TOOLS;
 })();
 
 
-/* ---------- Apps (open in the proxy browser) ---------- */
 const WEB_APPS = [
     { name: 'DuckDuckGo', desc: 'Private search', url: 'https://duckduckgo.com/', c: ['#ff7a45', '#de5833'] },
     { name: 'Wikipedia', desc: 'The free encyclopedia', url: 'https://www.wikipedia.org/', c: ['#6b7280', '#374151'] },
@@ -4594,7 +4450,6 @@ window.openWebApp = openWebApp;
     grid.addEventListener('click', e => { const c = e.target.closest('[data-ai]'); if (c) openWebApp(WEB_APPS[Number(c.dataset.ai)]); });
 })();
 
-/* ---------- Partners ---------- */
 const PARTNERS = [
     { name: "Jaime's Cheese Grater", desc: 'Owned by Jaime the grate who loves cheese.', url: 'https://sites.google.com/view/jaimescheesegrater/', logo: 'https://upload.wikimedia.org/wikipedia/commons/c/c1/Cheese_grater.jpg' }
 ];
@@ -4603,7 +4458,6 @@ const PARTNERS = [
     $('partners-grid').querySelectorAll('img[data-ph]').forEach(img => { img.onerror = () => { img.onerror = null; img.src = placeholderImg(img.dataset.ph); }; });
 })();
 
-// Search boxes with data-filter="<grid id>" filter the cards in that grid.
 document.querySelectorAll('[data-filter]').forEach(input => {
     input.addEventListener('input', () => {
         const q = input.value.trim().toLowerCase();
@@ -4611,7 +4465,6 @@ document.querySelectorAll('[data-filter]').forEach(input => {
     });
 });
 
-/* ---------- Game suggestions ---------- */
 const SUGGESTION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyU1yaYw0ZiOL-jPM6JKodng9Pqon8vNkmwtaowkJsIhJ0RcNKhy649lq6HiUbydtZjJg/exec';
 const SUGGEST_KEY = PRE + 'suggestions';
 const SUGGEST_COOLDOWN_MS = 30000;
@@ -4650,10 +4503,6 @@ async function submitSuggestion() {
 window.submitSuggestion = submitSuggestion;
 renderSuggestions();
 
-/* =====================================================================
-   Desktop: wallpaper, widgets, menu bar status items, Control Center,
-   update notifier
-   ===================================================================== */
 const NebulaWallpaper = (() => {
     const K = 'nebula_wp', KI = 'nebula_wp_img', KD = 'nebula_wp_dim', KU = 'nebula_wp_url', KS = 'nebula_wp_seed';
     const WP = [
@@ -4742,7 +4591,6 @@ const NebulaWallpaper = (() => {
     const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true; document.body.appendChild(file);
     file.addEventListener('change', () => { upload(file.files[0]); file.value = ''; });
     function setDim(v) { dim = Math.max(0, Math.min(70, Number(v) || 0)); lsSet(KD, String(dim)); apply(); }
-    // Settings pane
     const g = byId('wp-grid'); grids.push(g); swatches(g);
     byId('wp-upload').onclick = () => file.click();
     byId('wp-remove').onclick = () => { localStorage.removeItem(KI); if (cur === 'custom') pick('sequoia'); refresh(); };
@@ -4764,29 +4612,26 @@ const NebulaWallpaper = (() => {
 })();
 window.NebulaWallpaper = NebulaWallpaper;
 
-/* ---------- Widgets ---------- */
 const NebulaWidgets = (() => {
     const box = byId('widgets');
     if (lsGet('nebula_widgets_hidden', '0') === '1') box.hidden = true;
     const svgNS = 'http://www.w3.org/2000/svg';
-    // Digital clock
     const clock = el('div', 'widget w-clock w-s'); clock.setAttribute('aria-label', 'Digital clock');
     clock.innerHTML = '<div class="clk-label">Local time</div><div class="clk-time"><span class="clk-hour">--</span><span class="clk-minute">--</span></div><div class="clk-date">Loading date…</div>';
     const clkHour = clock.querySelector('.clk-hour'), clkMinute = clock.querySelector('.clk-minute'), clkDate = clock.querySelector('.clk-date');
     function tickClock() {
         const n = new Date();
-        clkHour.textContent = String(n.getHours()).padStart(2, '0');
+        clkHour.textContent = String(clock12() ? n.getHours() % 12 || 12 : n.getHours()).padStart(2, '0');
         clkMinute.textContent = String(n.getMinutes()).padStart(2, '0');
         clkDate.textContent = n.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
     }
-    // Calendar
+    window.addEventListener('cxz-clock', tickClock);
     const cal = el('div', 'widget w-cal w-s'); cal.setAttribute('aria-label', 'Calendar');
     function renderCal() {
         const n = new Date(), y = n.getFullYear(), mo = n.getMonth();
         const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
         cal.innerHTML = '<div class="date-dow">' + esc(n.toLocaleDateString([], { weekday: 'short' })) + '</div><div class="date-day">' + n.getDate() + '</div><div class="date-month">' + esc(n.toLocaleDateString([], { month: 'short' })) + '</div>';
     }
-    // Weather (Open-Meteo, no key)
     const wx = el('div', 'widget w-wx w-m'); wx.setAttribute('aria-label', 'Weather');
     const CODES = { 0: ['Clear', 'sun'], 1: ['Mostly Clear', 'cloud-sun'], 2: ['Partly Cloudy', 'cloud-sun'], 3: ['Cloudy', 'cloud'], 45: ['Fog', 'cloud-fog'], 48: ['Fog', 'cloud-fog'], 51: ['Drizzle', 'cloud-drizzle'], 53: ['Drizzle', 'cloud-drizzle'], 55: ['Drizzle', 'cloud-drizzle'], 61: ['Light Rain', 'cloud-rain'], 63: ['Rain', 'cloud-rain'], 65: ['Heavy Rain', 'cloud-rain'], 71: ['Light Snow', 'cloud-snow'], 73: ['Snow', 'cloud-snow'], 75: ['Heavy Snow', 'snowflake'], 80: ['Showers', 'cloud-rain'], 81: ['Showers', 'cloud-rain'], 82: ['Heavy Showers', 'cloud-lightning'], 95: ['Thunderstorm', 'cloud-lightning'], 96: ['Thunderstorm', 'cloud-lightning'], 99: ['Thunderstorm', 'cloud-lightning'] };
     let loc = lsJSON('nebula_weather_loc', null), unit = lsGet('nebula_weather_unit', 'f');
@@ -4822,7 +4667,7 @@ const NebulaWidgets = (() => {
                 let hours = '';
                 [0, 1, 2, 3, 4, 5].forEach(o => {
                     const k = i0 + o; if (k >= times.length) return;
-                    const hr = Number(times[k].slice(11, 13)), label = o === 0 ? 'Now' : (hr % 12 || 12) + (hr < 12 ? 'AM' : 'PM');
+                    const hr = Number(times[k].slice(11, 13)), label = o === 0 ? 'Now' : clock12() ? (hr % 12 || 12) + (hr < 12 ? 'AM' : 'PM') : String(hr).padStart(2, '0') + ':00';
                     const hi = (CODES[d.hourly.weather_code ? d.hourly.weather_code[k] : c.weather_code] || info)[1];
                     hours += '<div><small>' + label + '</small>' + icon(hi) + '<span>' + Math.round(d.hourly.temperature_2m[k]) + '°</span></div>';
                 });
@@ -4839,7 +4684,7 @@ const NebulaWidgets = (() => {
                 wx.querySelector('.wx-link').addEventListener('click', loadWx);
             });
     }
-    // Notes
+    window.addEventListener('cxz-clock', () => { if (loc && !wx.querySelector('input')) loadWx(); });
     let notes = lsJSON('nebula_notes', null);
     if (!Array.isArray(notes) || !notes.length) notes = [lsGet('nebula_note', '')];
     let idx = 0;
@@ -4854,7 +4699,6 @@ const NebulaWidgets = (() => {
     pg.addEventListener('click', () => { idx = (idx + 1) % notes.length; showN(); });
     showN();
 
-    // Digital timer
     const tm = el('div', 'widget w-timer w-s'); tm.setAttribute('aria-label', 'Timer');
     tm.innerHTML = '<div class="tm-top">Timer</div><div class="tm-digits">00:00:00</div>' +
         '<div class="tm-set"><input type="number" min="0" max="99" placeholder="hh" aria-label="Hours"><input type="number" min="0" max="59" placeholder="mm" aria-label="Minutes"><input type="number" min="0" max="59" placeholder="ss" aria-label="Seconds"></div>' +
@@ -4890,11 +4734,11 @@ const NebulaWidgets = (() => {
     let saved = lsJSON(KEY, {}) || {};
     function defaults(i) {
         const H = box.clientHeight || innerHeight, W = box.clientWidth || innerWidth;
-        if (i === 0) return { x: 8, y: 0 };                 // sculpted clock
-        if (i === 1) return { x: 180, y: 4 };               // circular date
-        if (i === 2) return { x: 8, y: 154 };               // weather capsule
-        if (i === 3) return { x: 8, y: 320 };               // notes panel
-        return { x: Math.max(8, W - 174), y: 0 };           // timer stays available at upper right
+        if (i === 0) return { x: 8, y: 0 };
+        if (i === 1) return { x: 180, y: 4 };
+        if (i === 2) return { x: 8, y: 154 };
+        if (i === 3) return { x: 8, y: 320 };
+        return { x: Math.max(8, W - 174), y: 0 };
     }
     function clampPos(e, x, y) {
         const H = box.clientHeight || innerHeight;
@@ -4907,7 +4751,6 @@ const NebulaWidgets = (() => {
         cards.forEach((e, i) => {
             const box2 = p => ({ x: p.x, y: p.y, w: e.offsetWidth, h: e.offsetHeight });
             let p = clampPos(e, ...Object.values(saved[NAMES[i]] || defaults(i)));
-            // If squeezing onto a small screen made widgets overlap, fall back to the default spot
             if (placed.some(b => hit(box2(p), b))) p = clampPos(e, defaults(i).x, defaults(i).y);
             placed.push(box2(p));
             e.style.left = Math.round(p.x) + 'px'; e.style.top = Math.round(p.y) + 'px';
@@ -4950,15 +4793,15 @@ const NebulaWidgets = (() => {
 })();
 window.NebulaWidgets = NebulaWidgets;
 
-/* ---------- Menu bar: clock, calendar, network, battery ---------- */
 (() => {
     const clockBtn = byId('mb-clock');
     function tick() {
         const n = new Date();
         const d = n.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '');
-        clockBtn.textContent = (isMobile() ? '' : d + '  ') + n.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        clockBtn.textContent = (isMobile() ? '' : d + '  ') + n.toLocaleTimeString([], timeFormat());
     }
     tick(); setInterval(tick, 5000);
+    window.addEventListener('cxz-clock', tick);
     const calPop = el('div', 'popover pop-cal'); calPop.hidden = true; document.body.appendChild(calPop);
     let calOffset = 0;
     function renderPop() {
@@ -4986,7 +4829,6 @@ window.NebulaWidgets = NebulaWidgets;
     net(); addEventListener('online', net); addEventListener('offline', net);
     wifi.addEventListener('click', () => showToast(navigator.onLine ? 'You are connected to the internet.' : 'You are offline. Some games may not load.', 'Wi-Fi'));
 
-    // Battery
     const bt = byId('mb-battery'), pct = bt.querySelector('.bat-pct');
     const pop = el('div', 'popover pop-bat'); pop.hidden = true; pop.setAttribute('role', 'status');
     pop.innerHTML = '<div class="bh"><span>Battery</span><span class="bv"></span></div><div class="bd" style="margin-top:4px;color:var(--ink-2);font-size:12px"></div><small class="bg"></small>';
@@ -5023,7 +4865,7 @@ window.NebulaWidgets = NebulaWidgets;
     }
     function attach(m) {
         if (mgr === m) return; mgr = m;
-        ['levelchange', 'chargingchange', 'chargingtimechange', 'dischargingtimechange'].forEach(ev => m.addEventListener(ev, () => { lastEvt = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' (' + ev + ')'; render(); }));
+        ['levelchange', 'chargingchange', 'chargingtimechange', 'dischargingtimechange'].forEach(ev => m.addEventListener(ev, () => { lastEvt = new Date().toLocaleTimeString([], timeFormat()) + ' (' + ev + ')'; render(); }));
     }
     function read() {
         if (!navigator.getBattery) { failure = ''; render(); return; }
@@ -5035,7 +4877,6 @@ window.NebulaWidgets = NebulaWidgets;
     byId('dock-mute-btn').addEventListener('click', toggleMuteSound);
 })();
 
-/* ---------- Control Center ---------- */
 const CC = (() => {
     const btn = byId('mb-cc');
     const pop = el('div', 'popover'); pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Control Center');
@@ -5086,11 +4927,9 @@ const CC = (() => {
 })();
 window.CC = CC;
 
-/* ---------- Update notifier ---------- */
 (() => {
     const CURRENT_VERSION = '2026.12.12.2';
     const DISMISS_KEY = 'cxz-update-dismissed-version', APPLIED_KEY = 'cxz-update-applied-version';
-    // Only versions that are actually NEWER count (a stale cache or older deploy must never trigger the button).
     const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
     let busy = false, latest = '';
     const btn = byId('cxz-update-button');
@@ -5114,16 +4953,13 @@ window.CC = CC;
             latest = remote;
             btn.classList.add('available');
             btn.title = 'New version ' + remote + ' available';
-        } catch (e) { /* optional */ } finally { busy = false; }
+        } catch (e) { } finally { busy = false; }
     }
     setTimeout(check, 3500);
     setInterval(check, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
 
-/* =====================================================================
-   System Settings controller + saved-settings loader
-   ===================================================================== */
 const AVATAR_COLORS = ['#0a84ff', '#bf5af2', '#ff375f', '#ff9f0a', '#30d158', '#64d2ff', '#ac8e68', '#8e8e93'];
 const Settings = (() => {
     const win = byId('settings');
@@ -5143,7 +4979,6 @@ const Settings = (() => {
         const b = e.target.closest('[data-pane]');
         if (b) show(b.dataset.pane);
     });
-    // Sidebar search: filters sections whose title or settings text match
     byId('settings-search').addEventListener('input', e => {
         const q = e.target.value.trim().toLowerCase();
         let first = null;
@@ -5155,22 +4990,17 @@ const Settings = (() => {
         });
         if (q && first) show(first);
     });
-    // Appearance picker
     win.querySelectorAll('[data-ap]').forEach(b => b.addEventListener('click', () => setAppearance(b.dataset.ap)));
     renderThemeGrid(byId('theme-grid'));
     byId('accent-color-input').addEventListener('input', e => { byId('accent-hex-input').value = e.target.value; });
     byId('accent-color-input').addEventListener('change', e => setThemeAccent(e.target.value));
-    // Desktop & Dock
     byId('dock-magnify').addEventListener('change', e => { lsSet('cxz_dock_magnify', String(e.target.checked)); Dock.reset(); });
     byId('dock-autohide').addEventListener('change', e => Dock.setAutohide(e.target.checked));
     byId('show-widgets').addEventListener('change', e => NebulaWidgets.setHidden(!e.target.checked));
     byId('show-icons').addEventListener('change', e => DeskIcons.setVisible(e.target.checked));
-    // Sound
     byId('set-game-volume').addEventListener('input', e => CXZPlayer.setVolume(e.target.value));
-    // Cloak live preview
     byId('cloak-name-input').addEventListener('input', e => { byId('preview-tab-text').textContent = e.target.value || 'Classroom-X-Zone'; });
     byId('cloak-icon-input').addEventListener('input', e => { const v = e.target.value.trim(); byId('preview-favicon').src = v || FAVICON_URL; });
-    // Account
     function syncAccount() {
         const a = window.NebulaAuth && NebulaAuth.account();
         const name = a ? (a.display || NebulaAuth.user()) : 'Guest';
@@ -5231,7 +5061,6 @@ const Settings = (() => {
 window.Settings = Settings;
 
 function loadAllSettings() {
-    // Accent theme (Aqua is the macOS-style default)
     const savedPalette = lsGet(PRE + 'palette', '');
     if (savedPalette && COLOR_PALETTES[savedPalette]) setThemePalette(savedPalette, true);
     else {
@@ -5240,11 +5069,9 @@ function loadAllSettings() {
         else setThemePalette('aqua', true);
     }
     applyAppearance();
-    // Cloak
     const ct = lsGet(PRE + 'cloak_title', ''), ci = lsGet(PRE + 'cloak_icon', '');
     if (ct) { document.title = ct; byId('cloak-name-input').value = ct; byId('preview-tab-text').textContent = ct; }
     if (ci) { setFavicon(ci); byId('cloak-icon-input').value = ci; byId('preview-favicon').src = ci; }
-    // Panic
     let hc = lsGet(PRE + 'hidden_cover', 'none');
     if (!['classroom', 'drive', 'google', 'canvas', 'none'].includes(hc)) hc = 'none';
     byId('hidden-cover-select').value = hc;
@@ -5254,7 +5081,6 @@ function loadAllSettings() {
     byId('panic-enable').checked = lsGet(PRE + 'panic_enable', 'false') === 'true';
     byId('panic-key-input').value = pk.length === 1 ? pk : '`';
     byId('panic-url-input').value = pu;
-    // Background effect + dock
     changeBackground(lsGet(PRE + 'bg_type', 'starfield'), true);
     let sb = lsGet(PRE + 'sidebar_pos', 'bottom');
     if (!['bottom', 'left', 'right'].includes(sb)) sb = 'bottom';
@@ -5263,14 +5089,13 @@ function loadAllSettings() {
     byId('dock-autohide').checked = lsGet('cxz_dock_autohide', 'false') === 'true';
     byId('show-widgets').checked = lsGet('nebula_widgets_hidden', '0') !== '1';
     byId('show-icons').checked = lsGet('cxz_show_icons', 'true') !== 'false';
-    // Cursor + performance
+    byId('clock-12h-check').checked = clock12();
     loadCursorSetting(lsGet(PRE + 'cursor', ''));
     togglePerfMode(lsGet(PRE + 'perf_mode', 'false') === 'true', true);
     toggleLiquidGlass(lsGet(PRE + 'liquid_glass', 'false') === 'true');
     let str = lsGet(PRE + 'stretched_res', 'off');
     byId('stretched-res-select').value = str === 'on' ? 'on' : 'off';
     toggleStretchedRes(byId('stretched-res-select').value, true);
-    // Startup
     byId('block-screen-check').checked = lsGet(PRE + 'block_screen', 'false') === 'true';
     let bt = lsGet(PRE + 'block_theme', 'lightspeed');
     if (!['securly', 'lightspeed', 'goguardian', 'classlink'].includes(bt)) bt = 'lightspeed';
@@ -5278,10 +5103,8 @@ function loadAllSettings() {
     byId('block-title-input').value = lsGet(PRE + 'block_title', '');
     byId('block-msg-input').value = lsGet(PRE + 'block_message', '');
     byId('loadscreen-startup-check').checked = lsGet(PRE + 'loadscreen', 'true') !== 'false';
-    // Sound
     syncArcadeMusic(lsGet(PRE + 'music_startup', 'true') !== 'false');
     byId('set-game-volume').value = String(CXZPlayer.getVolume());
-    // Crosshair
     let xst = lsGet(PRE + 'crosshair_style', '+'); if (!['+', '●', '×', '◈'].includes(xst)) xst = '+';
     let xco = lsGet(PRE + 'crosshair_color', '#ff9f0a'); if (!/^#[\da-f]{6}$/i.test(xco)) xco = '#ff9f0a';
     const xsz = Math.max(10, Math.min(60, Number(lsGet(PRE + 'crosshair_size', 20)) || 20));
@@ -5294,10 +5117,6 @@ function loadAllSettings() {
     setAudioMuted(isMuted);
 }
 
-/* =====================================================================
-   Local accounts: lock screen, recovery codes, onboarding, account sheet
-   ===================================================================== */
-/* ---------- Profile avatars ---------- */
 function paintAvatar(node, a, name) {
     if (!node) return;
     const ch = (String(name || '?').charAt(0) || '?').toUpperCase();
@@ -5310,14 +5129,13 @@ window.paintAvatar = paintAvatar;
 const NebulaAuth = (() => {
     const KEY = 'nebula_accounts', SES = 'nebula_session';
     const lock = byId('lock'), ob = byId('onboard-overlay'), form = byId('auth-form');
-    let mode = 'signup', user = null, resetKind = 'code';   // resetKind: 'code' (recovery code) or 'ticket' (given by an admin)
+    let mode = 'signup', user = null, resetKind = 'code';
     const accounts = () => lsJSON(KEY, {}) || {};
     const save = a => lsSet(KEY, JSON.stringify(a));
     function sessionUser() { const u = localStorage.getItem(SES) || sessionStorage.getItem(SES); return u && accounts()[u] ? u : null; }
     const hex = buf => Array.prototype.map.call(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
     function randomSalt() { const a = new Uint8Array(16); crypto.getRandomValues(a); return hex(a); }
     function weakHash(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ h1 >>> 16, 2246822507) ^ Math.imul(h2 ^ h2 >>> 13, 3266489909); h2 = Math.imul(h2 ^ h2 >>> 16, 2246822507) ^ Math.imul(h1 ^ h1 >>> 13, 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16); }
-    // PBKDF2 where the browser allows it (secure contexts); a simple fallback otherwise.
     function hashPw(pw, salt, scheme) {
         const enc = new TextEncoder();
         if (scheme !== 'f1' && window.crypto && crypto.subtle) {
@@ -5331,15 +5149,14 @@ const NebulaAuth = (() => {
         ['menubar', 'desktop', 'windows', 'dock-wrap', 'cxz-player', 'cxz-movie-player'].forEach(id => { const e = byId(id); if (e) e.inert = locked; });
         document.body.classList.toggle('locked', !!locked);
     }
-    // Lock clock
     function tickLock() {
         const n = new Date();
-        byId('lock-time').textContent = n.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+        byId('lock-time').textContent = n.toLocaleTimeString([], timeFormat()).replace(/\s?[AP]M$/i, '');
         byId('lock-date').textContent = n.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
     }
     tickLock(); setInterval(tickLock, 10000);
+    window.addEventListener('cxz-clock', tickLock);
 
-    /* ---------- Sign in / create account ---------- */
     function renderUsers() {
         const names = Object.keys(accounts()), box = byId('lock-users');
         const show = mode === 'login' && names.length > 0;
@@ -5416,7 +5233,6 @@ const NebulaAuth = (() => {
     function noteFail(k) { const f = fails[k] || (fails[k] = { n: 0, until: 0 }); if (++f.n >= 5) f.until = Date.now() + 30000; }
     function tooMany(k) { const w = lockLeft(k); return w ? 'Too many attempts. Try again in ' + w + ' seconds.' : ''; }
 
-    /* Recovery code screen */
     let recDone = null;
     function showRecovery(code, cb) {
         lock.hidden = true; byId('acct-overlay').hidden = true;
@@ -5466,12 +5282,12 @@ const NebulaAuth = (() => {
                     r = await Cloud.resetWithTicket(name, normCode(raw), pw, rsalt, newRec);
                     if (!r) return err('Could not reach the server. Check your connection and try again.');
                 } else {
-                    const ri = await Cloud.recInfo(name);   // the server keeps a copy of the recovery check, so any device works
+                    const ri = await Cloud.recInfo(name);
                     if (ri && ri.rsalt) {
                         const cand = await hashPw(normCode(raw), ri.rsalt, ri.scheme);
                         r = await Cloud.recover(name, cand, pw, rsalt, newRec);
                         if (!r) return err('Could not reach the server. Check your connection and try again.');
-                    } else if (acct && acct.rec) {   // older account the server has no copy for yet: check it on this device
+                    } else if (acct && acct.rec) {
                         const h = await hashPw(normCode(raw), acct.rec.salt, acct.rec.hash.slice(0, 2));
                         if (h !== acct.rec.hash) { noteFail(k); return err(bad); }
                         r = { local: true };
@@ -5488,7 +5304,7 @@ const NebulaAuth = (() => {
             const lk = 'login:' + name, lockMsg = tooMany(lk), acc = accts[name];
             if (lockMsg) return err(lockMsg);
             if (!pw) return err('Enter your password.');
-            if (!acc) {   // not on this device: try the cloud account
+            if (!acc) {
                 busy(true);
                 Cloud.restore(name, pw).then(r => {
                     if (!r) { noteFail(lk); return err('No account with that username, or the password is wrong.'); }
@@ -5525,7 +5341,7 @@ const NebulaAuth = (() => {
         lsSet('nebula_last', name);
         const keep = byId('auth-keep').checked;
         localStorage.removeItem(SES); sessionStorage.removeItem(SES);
-        if (!(keep && lsSet(SES, name))) { try { sessionStorage.setItem(SES, name); } catch (e) {} }   // a full browser can't block signing in
+        if (!(keep && lsSet(SES, name))) { try { sessionStorage.setItem(SES, name); } catch (e) {} }
         lock.hidden = true; form.reset();
         if (isNew) beginTour(); else if (!accounts()[name].onboarded) startOnboarding(); else enter();
     }
@@ -5568,7 +5384,6 @@ const NebulaAuth = (() => {
         Cloud.logout(); user = null; enter(); showToast('Logged out. Sign in any time to use GN-Math and Movies.');
     }
 
-    /* ---------- Onboarding for older accounts ---------- */
     renderThemeGrid(byId('ob-swatches'));
     function startOnboarding() {
         setLocked(true);
@@ -5582,7 +5397,6 @@ const NebulaAuth = (() => {
     byId('ob-next').addEventListener('click', beginTour);
     byId('ob-skip').addEventListener('click', () => { saveObName(); markDone(); enter(); });
 
-    /* ---------- Account sheet: change password, recovery code, delete ---------- */
     const acctEl = byId('acct-overlay');
     function amsg(m, ok) { const e = byId('acct-msg'); e.textContent = m; e.classList.toggle('ok', !!ok); if (m) e.scrollIntoView({ block: 'nearest' }); }
     function openAcct() {
@@ -5649,7 +5463,7 @@ const NebulaAuth = (() => {
     function start() {
         user = sessionUser();
         if (user) { const a0 = accounts()[user]; if (a0.onboarded) enter(); else startOnboarding(); return; }
-        showAuth(); // an account is required — there is no guest/skip path
+        showAuth();
     }
     return {
         start, showAuth, require: requireAccount, lock: lockScreen, logout, openAccount: openAcct, setLocked,
@@ -5668,9 +5482,6 @@ const NebulaAuth = (() => {
 })();
 window.NebulaAuth = NebulaAuth;
 
-/* =====================================================================
-   First-run Setup Assistant
-   ===================================================================== */
 const Setup = (() => {
     let ov = null, step = 0;
     const FX = [['starfield', 'Stars'], ['constellations', 'Constellations'], ['rain', 'Rain'], ['snow', 'Snow'], ['aurora', 'Aurora'], ['matrix', 'Matrix'], ['embers', 'Embers'], ['none', 'None']];
@@ -5741,9 +5552,6 @@ const Setup = (() => {
     return { start };
 })();
 
-/* =====================================================================
-   Guided tour
-   ===================================================================== */
 const NebulaTour = (() => {
     const STEPS = [
         { sel: '#desk-icons', title: 'Your desktop', body: 'These icons open your apps. Double-click one to open it in its own window — drag windows by their title bar, resize them from the edges, and keep several open at once.' },
@@ -5833,9 +5641,6 @@ window.NebulaTour = NebulaTour;
 function startTour(cb) { NebulaTour.start(cb); }
 window.startTour = startTour;
 
-/* =====================================================================
-   Admin dashboard (Konami-style unlock) + anonymous telemetry
-   ===================================================================== */
 let adminSequence = [];
 const adminCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight'];
 document.addEventListener('keydown', e => {
@@ -5846,15 +5651,8 @@ document.addEventListener('keydown', e => {
 });
 
 let adminKey = '', adminName = '', adminFull = true;
-// Legacy single shared password — still honored forever so nobody who already
-// knows this hash gets locked out when upgrading to named admin accounts. It's
-// always treated as the "Owner", a permanent full-access account.
 const ADMIN_HASH_BUILTIN = '4c62f6bac27a480dbc0418546652f9d83d1516b557597d085374aa84c94a75c4';
 const ADMIN_HASH_KEY = 'cxz_admin_hash';
-// Named admin accounts: [{name, hash, full}], one password per admin, cached on this
-// device (the server in backend.gs is the source of truth — see adminVerify). Only
-// "full" admins see analytics, suggestions, the error log, reports, the audit log,
-// or the Admin accounts section itself; everyone else can still moderate.
 const ADMIN_ACCOUNTS_KEY = 'cxz_admin_accounts';
 async function adminHashHex(str) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -5863,8 +5661,6 @@ async function adminHashHex(str) {
 function adminReadJSON(key) { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function adminAccounts() { return adminReadJSON(ADMIN_ACCOUNTS_KEY).filter(a => a && a.name && a.hash); }
 function saveAdminAccounts(list) { return lsSet(ADMIN_ACCOUNTS_KEY, JSON.stringify(list)); }
-// One-time migration: an existing single shared password becomes the first named account
-// (full access, since it used to be the only admin password there was).
 function migrateLegacyAdmin() {
     if (adminAccounts().length) return;
     const legacy = localStorage.getItem(ADMIN_HASH_KEY);
@@ -5884,7 +5680,7 @@ async function requestAdminAccess() {
         const p2 = await Dialog.prompt('Confirm password', '', { password: true });
         if (p2 !== p1) { Dialog.alert("Passwords don't match", 'Try again.'); return; }
         const hash0 = await adminHashHex(p1);
-        saveAdminAccounts([{ name, hash: hash0, full: true }]); // the first admin ever is always full access
+        saveAdminAccounts([{ name, hash: hash0, full: true }]);
         adminKey = p1; adminName = name; adminFull = true;
         try { await adminFetch({ action: 'accounts_add', name, hash: hash0, full: true }); } catch (e) {}
         openAdminPanel(); return;
@@ -5892,9 +5688,6 @@ async function requestAdminAccess() {
     const pw = await Dialog.prompt('Admin Dashboard', 'Enter your admin password.', { password: true, placeholder: 'Password', okText: 'Unlock' });
     if (pw === null) return;
     const hash = await adminHashHex(pw);
-    // Ask the server first — it's the source of truth for every named admin, including
-    // ones added on a different device. Falls back to this device's own cached list
-    // (and the permanent built-in password) if the server can't be reached.
     let who = await adminVerify(pw);
     if (!who) {
         const match = accounts.find(a => a.hash === hash);
@@ -5903,16 +5696,13 @@ async function requestAdminAccess() {
     }
     if (who) {
         adminKey = pw; adminName = who.name; adminFull = who.name === 'Owner' || !!who.full;
-        if (who.name !== 'Owner') saveAdminAccounts(accounts.filter(a => a.name !== who.name).concat([{ name: who.name, hash, full: adminFull }])); // keep local cache fresh
+        if (who.name !== 'Owner') saveAdminAccounts(accounts.filter(a => a.name !== who.name).concat([{ name: who.name, hash, full: adminFull }]));
         openAdminPanel(); return;
     }
     Dialog.alert('Access denied', 'That password is incorrect.');
 }
 window.requestAdminAccess = requestAdminAccess;
 
-// Asks the server whose admin account a password belongs to, and whether it's full
-// access. Returns null on a wrong password or if the server can't be reached —
-// either way the caller falls back to this device's local account list.
 async function adminVerify(pw) {
     try {
         const res = await fetch(ADMIN_API, { method: 'POST', body: JSON.stringify({ type: 'admin', key: pw, action: 'whoami' }) });
@@ -5921,7 +5711,6 @@ async function adminVerify(pw) {
     } catch (e) { return null; }
 }
 
-// Shows/hides the dashboard sections a restricted (non-full) admin shouldn't see.
 function applyAdminTier() {
     document.querySelectorAll('[data-admin-tier="full"]').forEach(el => { el.hidden = !adminFull; });
 }
@@ -5931,7 +5720,7 @@ async function renderAdminAccounts() {
     const box = byId('admin-accounts'); if (!box) return;
     let accounts = adminAccounts().map(a => ({ name: a.name, full: !!a.full })), fromServer = false;
     if (adminKey && adminFull) {
-        try { const r = await adminFetch({ action: 'accounts_list' }); if (r && Array.isArray(r.accounts)) { accounts = r.accounts; fromServer = true; } } catch (e) {}   // the server is the real list, including admins added on other devices
+        try { const r = await adminFetch({ action: 'accounts_list' }); if (r && Array.isArray(r.accounts)) { accounts = r.accounts; fromServer = true; } } catch (e) {}
     }
     byId('admin-acct-count').textContent = '(' + accounts.length + ')' + (fromServer ? '' : ' · this device only');
     const removable = accounts.filter(a => a.name !== 'Owner').length;
@@ -5946,7 +5735,6 @@ async function renderAdminAccounts() {
 }
 window.renderAdminAccounts = renderAdminAccounts;
 
-/* Telemetry: random per-tab session id only, no personal data */
 const ADMIN_API = SUGGESTION_ENDPOINT;
 const SID = (() => {
     try {
@@ -5968,7 +5756,7 @@ function reportError(message, source) {
 function logError(message, source) {
     if (/ResizeObserver loop/.test(String(message))) return;
     const errors = adminReadJSON('cxz-errors');
-    errors.push({ time: new Date().toLocaleString(), message: String(message) });
+    errors.push({ time: new Date().toLocaleString([], { hourCycle: hourCycle() }), message: String(message) });
     lsSet('cxz-errors', JSON.stringify(errors.slice(-30).map(x => ({ time: x.time, message: String(x.message).slice(0, 300) }))));
     reportError(String(message), source);
 }
@@ -5990,7 +5778,7 @@ async function adminFetch(payload) {
     return data;
 }
 const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '';
-const fmtTime = t => t ? new Date(Number(t) || t).toLocaleString() : '';
+const fmtTime = t => t ? new Date(Number(t) || t).toLocaleString([], { hourCycle: hourCycle() }) : '';
 const setAdminStatus = m => { byId('admin-status').textContent = m; };
 
 function renderAdminLive(ccu, totals) {
@@ -6029,7 +5817,6 @@ function renderAdminStats(t) {
 async function adminRefresh() {
     applyAdminTier();
     if (!adminFull) {
-        // Restricted admins don't get suggestions/errors/analytics — just moderation + live count.
         setAdminStatus('Signed in as ' + adminName + ' (restricted)');
         if (window.Mod) Mod.refresh().then(() => Mod.renderAdmin());
         try { const d = await adminFetch({ action: 'ccu' }); renderAdminLive(d.ccu, { suggestions: '—', errors: '—' }); } catch (e) {}
@@ -6045,7 +5832,7 @@ async function adminRefresh() {
         const totals = { suggestions: (data.totals ? data.totals.suggestions : sg.length) + localSugg.length, errors: data.totals ? data.totals.errors : er.length };
         renderAdminLive(data.ccu, totals); renderAdminSuggestions(sg, localSugg); renderAdminErrors(er, localErrs, true); renderAdminStats(totals);
         const capped = data.totals && (data.totals.suggestions > sg.length || data.totals.errors > er.length);
-        setAdminStatus('Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (capped ? ' · newest entries' : ''));
+        setAdminStatus('Updated ' + new Date().toLocaleTimeString([], timeFormat()) + (capped ? ' · newest entries' : ''));
     } else {
         const totals = { suggestions: allSugg.length, errors: localErrs.length };
         renderAdminLive(null, totals); renderAdminSuggestions([], allSugg); renderAdminErrors([], localErrs, false); renderAdminStats(totals);
@@ -6085,14 +5872,7 @@ window.adminRefresh = adminRefresh;
 window.startAdminLive = startAdminLive;
 window.adminClearErrors = adminClearErrors;
 
-/* =====================================================================
-   Moderation: bans, suggestion blocks, replies, site-wide messages, site controls.
-   Server (Apps Script) is the source of truth; if it can't be reached the
-   admin's changes are kept on this device only.
-   ===================================================================== */
 window.Mod = (() => {
-    // Browsers can't read a real hardware ID, so the "HWID" is a fingerprint of the hardware/browser traits
-    // that don't change when someone clears their data or makes a new account.
     const HWID = (() => {
         const h53 = (s, seed) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0'); };
         const parts = [];
@@ -6107,7 +5887,7 @@ window.Mod = (() => {
     })();
     const UID = (() => {
         let v = lsGet('cxz_uid', '');
-        if (!v) { const m = document.cookie.match(/(?:^|; )cxz_uid=([0-9a-f]+)/); if (m) v = m[1]; }   // survives "clear local storage"
+        if (!v) { const m = document.cookie.match(/(?:^|; )cxz_uid=([0-9a-f]+)/); if (m) v = m[1]; }
         if (!v) { const a = new Uint8Array(10); crypto.getRandomValues(a); v = [...a].map(x => x.toString(16).padStart(2, '0')).join(''); }
         lsSet('cxz_uid', v);
         try { document.cookie = 'cxz_uid=' + v + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
@@ -6119,13 +5899,11 @@ window.Mod = (() => {
     const uname = () => String((window.NebulaAuth && NebulaAuth.user()) || '').toLowerCase();
     const isAdmin = () => !!window.__cxzAdminUnlocked;
     const keyOf = d => d.id || String(d.name || '').trim().toLowerCase();
-    // A ban/block matches the browser id, the device fingerprint (HWID) or the account name.
     const entryHit = x => !!x && ((UID && (x.id === UID || (x.ids || []).includes(UID))) || (x.name && uname() && String(x.name).toLowerCase() === uname()));
     const isBanned = () => !!(state.me && state.me.banned) || (state.bans || []).some(entryHit);
     const isBlocked = () => !!(state.me && state.me.blocked) || (state.blocks || []).some(entryHit);
     const save = () => lsSet('cxz_mod_cache', JSON.stringify(state));
 
-    // Same rules as the server script, used when the server can't be reached.
     function applyOp(s, op, d) {
         s = Object.assign(blank(), JSON.parse(JSON.stringify(s))); const now = Date.now();
         if (op === 'ban' || op === 'block') {
@@ -6168,7 +5946,7 @@ window.Mod = (() => {
             const r = await adminFetch({ action: 'mod', op, data: d });
             if (!r || !r.state) throw new Error('Server has no moderation support yet');
             state = Object.assign(blank(), r.state); online = true;
-            if (op === 'ban' || op === 'block') {   // server must list the entry; if it silently ignored a repeat ban, apply it here too
+            if (op === 'ban' || op === 'block') {
                 const lst = op === 'ban' ? state.bans : state.blocks, nm = String(d.name || '').trim().toLowerCase();
                 if (!lst.some(x => x.key === keyOf(d) || (nm && String(x.name || '').toLowerCase() === nm))) { state = applyOp(state, op, d); showToast('Server did not record the ' + op + '. Saved on this device only.', 'Moderation'); }
             }
@@ -6180,7 +5958,6 @@ window.Mod = (() => {
         apply(); renderAdmin();
     }
 
-    /* ---------- Enforcement ---------- */
     const WALLED = ['menubar', 'desktop', 'windows', 'dock-wrap', 'cxz-player', 'cxz-movie-player'];
     let wallTimer = null;
     function wall(title, text, appeal, adminUnlock) {
@@ -6257,7 +6034,6 @@ window.Mod = (() => {
         if (typeof renderSuggestions === 'function') renderSuggestions();
     }
 
-    /* ---------- Chat lock (site control) ---------- */
     function chatBlocked(e) {
         if (!(state.flags && state.flags.chatOff) || isAdmin()) return false;
         e.preventDefault(); e.stopImmediatePropagation(); showToast('Chat is turned off by the admins right now.', 'Chat'); return true;
@@ -6265,7 +6041,6 @@ window.Mod = (() => {
     document.addEventListener('submit', e => { if (e.target && e.target.id === 'chat-form') chatBlocked(e); }, true);
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'chat-input') chatBlocked(e); }, true);
 
-    /* ---------- Admin UI ---------- */
     const ago = t => fmtTime(t);
     const noteFor = (uid, user) => { const k = uid || String(user || '').toLowerCase(); const n = (state.notes || []).find(x => x.key === k); return n ? n.text : ''; };
     async function loadLogs() {
@@ -6294,7 +6069,7 @@ window.Mod = (() => {
             + '<p class="group-h" style="margin:10px 0 4px">Top games</p>' + top(n.topGames, 8)
             + '<p class="group-h" style="margin:10px 0 4px">Top apps</p>' + top(n.topApps, 6)
             + '<p class="group-h" style="margin:10px 0 4px">Activity per day</p>' + n.days.map(d => bar(d.d, d.games + d.apps, dm)).join('')
-            + '<p class="group-h" style="margin:10px 0 4px">Busiest hour</p><div>' + (n.games + n.apps ? (peak % 12 || 12) + (peak < 12 ? ' AM' : ' PM') : 'n/a') + '</div>';
+            + '<p class="group-h" style="margin:10px 0 4px">Busiest hour</p><div>' + (n.games + n.apps ? (clock12() ? (peak % 12 || 12) + (peak < 12 ? ' AM' : ' PM') : String(peak).padStart(2, '0') + ':00') : 'n/a') + '</div>';
     }
     function renderRatings(rt) {
         const box = byId('admin-analytics'); if (!box || !rt || !rt.rows) return;
@@ -6395,9 +6170,9 @@ window.Mod = (() => {
             if (p1 !== p2) return showToast("Passwords don't match.", 'Admin accounts');
             const full = byId('admin-acct-full').checked;
             const hash = await adminHashHex(p1);
-            try { await adminFetch({ action: 'accounts_add', name, hash, full }); }   // server first: it is the source of truth
+            try { await adminFetch({ action: 'accounts_add', name, hash, full }); }
             catch (err) { return showToast('Couldn’t add “' + name + '”: ' + (err.message || err), 'Admin accounts'); }
-            saveAdminAccounts(adminAccounts().filter(x => x.name.toLowerCase() !== name.toLowerCase()).concat([{ name, hash, full }]));   // optional offline cache; never blocks
+            saveAdminAccounts(adminAccounts().filter(x => x.name.toLowerCase() !== name.toLowerCase()).concat([{ name, hash, full }]));
             byId('admin-acct-name').value = ''; byId('admin-acct-pass').value = ''; byId('admin-acct-pass2').value = ''; byId('admin-acct-full').checked = false;
             renderAdminAccounts();
             showToast('Added ' + (full ? 'full-access' : 'moderator') + ' “' + name + '” — they can sign in from any device.', 'Admin accounts');
@@ -6454,11 +6229,7 @@ window.Mod = (() => {
         replyFor: ts => state.replies.find(r => r.uid === UID && String(r.ts) === String(ts)) };
 })();
 
-/* =====================================================================
-   Apps: Notes, Calculator, Timer, and problem reports
-   ===================================================================== */
 (() => {
-    // Notes (same storage as the old widget, so nothing is lost)
     let notes = lsJSON('nebula_notes', null); if (!Array.isArray(notes) || !notes.length) notes = [lsGet('nebula_note', '')];
     let idx = 0; const ta = byId('notes-text'), sel = byId('notes-sel');
     const saveN = () => lsSet('nebula_notes', JSON.stringify(notes));
@@ -6473,7 +6244,6 @@ window.Mod = (() => {
     });
     fill();
 
-    // Calculator (no eval: plain left-to-right with a small state machine)
     const disp = byId('calc-disp'); let cur = '0', acc = null, op = null, fresh = true;
     const keys = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '⌫', '='];
     byId('calc-grid').innerHTML = keys.map(k => '<button type="button" data-k="' + k + '"' + (/[÷×−+=]/.test(k) ? ' class="op"' : '') + (k === '0' ? '' : '') + '>' + k + '</button>').join('');
@@ -6498,7 +6268,6 @@ window.Mod = (() => {
         const k = /^\d$/.test(e.key) ? e.key : m[e.key]; if (k) { e.preventDefault(); press(k); }
     });
 
-    // Timer
     const tmD = byId('tm-digits'), tmGo = byId('tm-go'), tmW = byId('timer'); let left = 0, end = 0, run = false, iv = null;
     const p2 = n => String(n).padStart(2, '0'), fmt = s => p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s % 3600 / 60)) + ':' + p2(s % 60);
     const stop = () => { clearInterval(iv); run = false; };
@@ -6517,7 +6286,6 @@ window.Mod = (() => {
     byId('tm-reset').addEventListener('click', () => { stop(); left = 0; tmD.textContent = '00:00:00'; tmGo.textContent = 'Start'; tmW.classList.remove('done'); });
     tmW.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { stop(); start(+b.dataset.preset); }));
 
-    // Problem reports
     let lastReport = 0;
     byId('report-send').addEventListener('click', async () => {
         const st = byId('report-status'), text = byId('report-text').value.trim();
@@ -6531,7 +6299,6 @@ window.Mod = (() => {
     });
 })();
 
-/* Moderator applications: apply from the Suggest window; once approved, the applicant picks their own password */
 (() => {
     const st = byId('modapp-status'), formBox = byId('modapp-form'), claimBox = byId('modapp-claim'), sendBtn = byId('modapp-send'), claimBtn = byId('modapp-claim-btn');
     const say = m => { st.textContent = m; };
@@ -6577,7 +6344,6 @@ window.Mod = (() => {
     });
 })();
 
-/* Usage tracking (batched, anonymous: app opens and game plays) */
 window.Track = (() => {
     const q = [];
     const flush = () => {
@@ -6590,22 +6356,18 @@ window.Track = (() => {
     return (k, n) => { if (window.__cxzAdminUnlocked) return; q.push({ k, n: String(n).slice(0, 60), t: Date.now() }); if (q.length >= 20) flush(); };
 })();
 
-/* =====================================================================
-   Cloud accounts (unique usernames, sign in on any device, synced favorites/recents/notes),
-   game ratings, ban appeals and the What's New window.
-   ===================================================================== */
 window.Cloud = (() => {
     const K = 'cxz_cloud', enc = new TextEncoder(), dec = new TextDecoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
     const b64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
     const unb64 = s => { const r = atob(s), b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; };
-    let tok = lsJSON(K, {}) || {}, e2e = null;   // e2e: AES key made from the password. It never leaves the browser, so the server can't read your chat key.
+    let tok = lsJSON(K, {}) || {}, e2e = null;
     const store = t => { tok = t; lsSet(K, JSON.stringify(t)); };
     const SECURE = () => !!(window.crypto && crypto.subtle);
     async function pbk(pw, salt) {
         const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
         return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 150000, hash: 'SHA-256' }, k, 256);
     }
-    async function cred(name, pw) { if (!SECURE()) return ''; return hex(await pbk(pw, 'cxz-cloud:' + name)); }   // passwords never leave the browser: only a slow salted hash does
+    async function cred(name, pw) { if (!SECURE()) return ''; return hex(await pbk(pw, 'cxz-cloud:' + name)); }
     async function e2eKey(name, pw) { if (!SECURE()) return null; return crypto.subtle.importKey('raw', await pbk(pw, 'cxz-e2e:' + name), 'AES-GCM', false, ['encrypt', 'decrypt']); }
     async function sealId(name) {
         const st = lsGet('cxz_chat_key_' + name, ''); if (!e2e || !st) return null;
@@ -6617,7 +6379,6 @@ window.Cloud = (() => {
         try { return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, e2e, unb64(box.ct))); } catch (e) { return null; }
     }
     async function call(op, d) { const r = await fetch(SUGGESTION_ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'acct', op }, d)) }); return r.json(); }
-    // Brings favorites, notes, friends and the chat identity from the cloud copy into this device. Returns true if friends or the chat key changed.
     async function merge(d, name) {
         let changed = false;
         try {
@@ -6633,7 +6394,6 @@ window.Cloud = (() => {
             const ln = lsJSON('nebula_notes', null);
             if (Array.isArray(d.nebula_notes) && d.nebula_notes.some(x => x) && (!Array.isArray(ln) || ln.every(x => !x))) lsSet('nebula_notes', JSON.stringify(d.nebula_notes));
             if (typeof updateGameCounts === 'function') updateGameCounts();
-            // friends
             const fk = 'cxz_friends_' + name, rmk = 'cxz_friends_removed_' + name, ok = 'cxz_friend_out_' + name;
             const local = lsJSON(fk, {}) || {}, rm = lsJSON(rmk, {}) || {}, before = JSON.stringify(local);
             const beforeKey = lsGet('cxz_chat_key_' + name, '');
@@ -6642,7 +6402,7 @@ window.Cloud = (() => {
                 const raw = await openId(d.chat_id);
                 if (raw) {
                     let same = false; try { same = JSON.parse(beforeKey).pub === JSON.parse(raw).pub; } catch (e) {}
-                    if (!beforeKey || (!same && !Object.keys(local).length)) lsSet('cxz_chat_key_' + name, raw);   // one identity on every device, so friends keep working
+                    if (!beforeKey || (!same && !Object.keys(local).length)) lsSet('cxz_chat_key_' + name, raw);
                 }
             }
             const rf = d.friends && typeof d.friends === 'object' ? d.friends : {};
@@ -6668,42 +6428,42 @@ window.Cloud = (() => {
         const data = { cxz_favorites: lsJSON('cxz_favorites', []), cxz_recent: lsJSON('cxz_recent', []), nebula_notes: lsJSON('nebula_notes', []),
             friends: lsJSON('cxz_friends_' + n, {}), fr_removed: lsJSON('cxz_friends_removed_' + n, {}), fr_out: lsJSON('cxz_friend_out_' + n, {}),
             movie_progress: (lsJSON('cxz_movieprogress', {})[n] || {}) };
-        try { const box = await sealId(n); if (box) data.chat_id = box; } catch (e) {}   // without a box the server keeps the previous one
+        try { const box = await sealId(n); if (box) data.chat_id = box; } catch (e) {}
         if (JSON.stringify(data).length > 58000) delete data.nebula_notes;
         if (JSON.stringify(data).length > 58000) delete data.fr_out;
         try { const r = await call('sync', { name: n, token: tok.token, data }); if (r.error === 'auth') store({}); } catch (e) {}
     }
     let pushT = null;
     const pushSoon = () => { clearTimeout(pushT); pushT = setTimeout(push, 4000); };
-    async function pull() {   // a signed-in device picks up what other devices changed (new friends, etc.)
+    async function pull() {
         if (!tok.token || !window.NebulaAuth || NebulaAuth.user() !== tok.name) return;
         try { const r = await call('pull', { name: tok.name, token: tok.token }); if (r && r.data) { if (await merge(r.data, tok.name)) pushSoon(); } else if (r && r.error === 'auth') store({}); } catch (e) {}
     }
     setInterval(push, 180000);
     setInterval(() => { if (!document.hidden) pull(); }, 300000);
-    async function adopt(name, pw, r) {   // after a successful sign-in / reset: remember the session and bring the data over
+    async function adopt(name, pw, r) {
         store({ name, token: r.token });
         try { e2e = await e2eKey(name, pw); } catch (e) { e2e = null; }
         if (r.data) await merge(r.data, name);
     }
     return {
         token: () => tok.token || '', push, pushSoon, pull,
-        async available(name) { try { const r = await call('check', { name }); return !r.taken; } catch (e) { return null; } },   // null = server unreachable
-        async attach(name, pw, display, rec) {   // after a local sign-in: sign in to the cloud account, creating it the first time
+        async available(name) { try { const r = await call('check', { name }); return !r.taken; } catch (e) { return null; } },
+        async attach(name, pw, display, rec) {
             try {
                 const c = await cred(name, pw); if (!c) return;
                 let r = await call('login', { name, cred: c });
                 if (r.error === 'noaccount') r = await call('register', { name, cred: c, display, rsalt: rec && rec.salt, rcred: rec && rec.hash });
                 if (r.token) {
                     await adopt(name, pw, r);
-                    if (r.hasRec === false && rec) call('setrec', { name, token: r.token, rsalt: rec.salt, rcred: rec.hash }).catch(() => {});   // upgrade older accounts so recovery works on any device
+                    if (r.hasRec === false && rec) call('setrec', { name, token: r.token, rsalt: rec.salt, rcred: rec.hash }).catch(() => {});
                     push();
                 }
                 else if (r.error === 'badpw' || r.error === 'taken') showToast('That username is already registered with a different password, so your progress won’t sync. Sign in with the original password, or ask the admins for a reset ticket (Forgot password).', 'Account');
                 else if (r.error === 'locked') showToast('Too many failed cloud sign-ins. Try again in a few minutes.', 'Account');
             } catch (e) {}
         },
-        async restore(name, pw) {   // signing in on a new device
+        async restore(name, pw) {
             try {
                 const c = await cred(name, pw); if (!c) return null;
                 const r = await call('login', { name, cred: c });
@@ -6721,8 +6481,7 @@ window.Cloud = (() => {
             } catch (e) {}
         },
         async remove(name, pw) { try { const c = await cred(name, pw); if (!c) return; await call('delete', { name, cred: c }); store({}); } catch (e) {} },
-        /* ---- recovery ---- */
-        async recInfo(name) { try { return await call('recinfo', { name }); } catch (e) { return null; } },   // null = server unreachable
+        async recInfo(name) { try { return await call('recinfo', { name }); } catch (e) { return null; } },
         async recover(name, cand, newPw, rsalt, newRec) {
             try {
                 const c = await cred(name, newPw);
@@ -6744,7 +6503,6 @@ window.Cloud = (() => {
     };
 })();
 
-// Game ratings (one vote per account, or per device for guests)
 (() => {
     const RK = 'cxz_ratings', title = () => (byId('cxz-game-title').textContent || '').trim();
     const mine = () => (lsJSON(RK, {}) || {})[title()] || 0;
@@ -6760,7 +6518,6 @@ window.Cloud = (() => {
     new MutationObserver(paint).observe(byId('cxz-game-title'), { childList: true, characterData: true, subtree: true });
 })();
 
-// Ban appeals (the form is part of the ban screen)
 document.addEventListener('click', async e => {
     if (!e.target || e.target.id !== 'mw-send') return;
     const ta = byId('mw-appeal'), note = byId('mw-note'), text = ta.value.trim();
@@ -6772,7 +6529,6 @@ document.addEventListener('click', async e => {
     } catch (err) { note.textContent = 'Couldn’t send. Check your connection and try again.'; }
 });
 
-// What's New (+ version): shown once after each update
 (() => {
     const VER = '2026.12.12.2';
     const LOG = [{ v: VER, d: 'December 12, 2026', items: [
@@ -6790,10 +6546,6 @@ document.addEventListener('click', async e => {
     if (prev && prev !== VER) setTimeout(() => { if (document.body.classList.contains('locked')) showToast('Classroom-X-Zone was updated. Open What’s New to see what changed.', 'Updated'); else OS.open('whatsnew'); }, 2500);
 })();
 
-/* =====================================================================
-   Chat: public real-time rooms + friends with end-to-end encrypted
-   private chats, over MQTT (free public brokers, no keys or accounts).
-   ===================================================================== */
 const Chat = (() => {
     const ROOMS = {
         general: ['General', 'Say hi to everyone online'],
@@ -6816,7 +6568,6 @@ const Chat = (() => {
     const muted = () => lsJSON('cxz_chat_muted', []).filter(x => typeof x === 'string');
     const CRYPTO = !!(window.crypto && crypto.subtle && window.isSecureContext !== false);
 
-    /* ---------- Small helpers ---------- */
     const enc = new TextEncoder(), dec = new TextDecoder();
     const b64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
     const unb64 = s => { const r = atob(s), b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; };
@@ -6826,7 +6577,7 @@ const Chat = (() => {
         const h = new Uint8Array(await crypto.subtle.digest('SHA-256', unb64(pub)));
         let bits = 0, val = 0, out = '';
         for (let i = 0; i < 5; i++) { val = (val << 8) | h[i]; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } }
-        return out; // 8 characters
+        return out;
     }
     const prettyCode = c => c.slice(0, 4) + '-' + c.slice(4);
     const normCode = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
@@ -6838,7 +6589,6 @@ const Chat = (() => {
         return { u, n: String((a && a.display) || u).slice(0, 24) };
     }
 
-    /* ---------- Identity (one key pair per account on this device) ---------- */
     let ident = null, identP = null;
     function identity() {
         const u = me().u;
@@ -6867,14 +6617,13 @@ const Chat = (() => {
         return p;
     }
 
-    /* ---------- Friends store (per account) ---------- */
     const fKey = () => 'cxz_friends_' + me().u, oKey = () => 'cxz_friend_out_' + me().u;
     const friends = () => { const f = lsJSON(fKey(), {}); return f && typeof f === 'object' ? f : {}; };
     const saveFriends = f => { const ok = lsSet(fKey(), JSON.stringify(f)); if (!ok) showToast('Your browser storage is full, so friends can’t be saved here.', 'Chat'); if (window.Cloud) Cloud.pushSoon(); return ok; };
     const outgoing = () => { const o = lsJSON(oKey(), {}); return o && typeof o === 'object' ? o : {}; };
     const saveOut = o => { const ok = lsSet(oKey(), JSON.stringify(o)); if (window.Cloud) Cloud.pushSoon(); return ok; };
-    let incoming = {};          // code -> { n, pub, ts }
-    const shared = new Map();   // code -> { key, tid }
+    let incoming = {};
+    const shared = new Map();
 
     async function sharedFor(code, pub) {
         const have = shared.get(code); if (have) return have;
@@ -6896,7 +6645,6 @@ const Chat = (() => {
         try { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct)))); } catch (e) { return null; }
     }
 
-    /* ---------- Cached history so the log appears instantly ---------- */
     const cache = lsJSON('cxz_chat_cache', {}) || {};
     Object.keys(ROOMS).forEach(r => { (Array.isArray(cache[r]) ? cache[r] : []).forEach(m => { if (valid(m)) { msgs[r].push(m); seen.add(m.id); } }); });
     const dmCacheKey = () => 'cxz_dm_cache_' + me().u;
@@ -6929,11 +6677,10 @@ const Chat = (() => {
     const label = r => ROOMS[r] ? '#' + ROOMS[r][0].toLowerCase() : isDM(r) ? ((friends()[r.slice(3)] || {}).n || 'Friend') : 'Friends';
     const friendOnline = code => onlineCodes[code] && Date.now() - onlineCodes[code] < 55e3;
 
-    /* ---------- Rendering ---------- */
     function linkify(t) {
         return esc(t).replace(/\bhttps?:\/\/[^\s<]+/g, u => '<a href="' + u + '" target="_blank" rel="noopener noreferrer nofollow">' + u + '</a>');
     }
-    function fmt(ts) { return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+    function fmt(ts) { return new Date(ts).toLocaleTimeString([], timeFormat()); }
     function dayLabel(ts) {
         const d = new Date(ts), t = new Date();
         if (d.toDateString() === t.toDateString()) return 'Today';
@@ -6941,7 +6688,6 @@ const Chat = (() => {
         if (d.toDateString() === y.toDateString()) return 'Yesterday';
         return d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
     }
-    // Emoji reactions travel as hidden chat messages ("\u200bR:<message id>:<emoji>") so they work in every room and in DMs.
     const RX = '\u200bR:', isReact = t => typeof t === 'string' && t.startsWith(RX), EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
     function reactTally(list) {
         const by = {};
@@ -7076,7 +6822,6 @@ const Chat = (() => {
     let frTimer = null;
     function friendsChanged() { clearTimeout(frTimer); frTimer = setTimeout(() => { renderFriendList(); if (room === 'friends') renderFriends(); else if (isDM(room)) { const c = room.slice(3); byId('chat-sub').textContent = (friendOnline(c) ? 'Online · ' : '') + 'Private · end-to-end encrypted'; } }, 60); }
 
-    /* ---------- Messages ---------- */
     function add(r, m, live) {
         if ((!ROOMS[r] && !isDM(r)) || !valid(m) || seen.has(m.id)) return;
         seen.add(m.id);
@@ -7126,14 +6871,12 @@ const Chat = (() => {
             if (!publish(NS + 'room/' + r, m)) { showToast('Message could not be sent.', 'Chat'); input.value = text; return; }
             ownIds.add(m.id); lsSet('cxz_chat_own', JSON.stringify([...ownIds].slice(-200)));
             add(r, m, false);
-            // Keep a short retained history so people who join later see recent messages.
             publish(NS + 'hist/' + r, msgs[r].slice(-MAX_HIST).map(x => ({ id: x.id, n: x.n, u: x.u, t: x.t, ts: x.ts, c: x.c || undefined })), true);
         }
         render();
         log.scrollTop = log.scrollHeight;
     }
 
-    /* ---------- Friends: requests over retained inbox topics ---------- */
     async function subscribeFriend(code) {
         const f = friends()[code]; if (!f || !client) return;
         const sh = await sharedFor(code, f.pub); if (!sh) return;
@@ -7176,7 +6919,7 @@ const Chat = (() => {
         if (!okCode(from) || !data || typeof data !== 'object' || typeof data.pub !== 'string' || data.pub.length > 200) return;
         if (typeof data.ts !== 'number' || data.ts < Date.now() - 60 * 864e5) return;
         let code; try { code = await codeOf(data.pub); } catch (e) { return; }
-        if (code !== from) return; // the sender must own the key behind the code
+        if (code !== from) return;
         const n = String(data.n || 'Friend').trim().slice(0, 24) || 'Friend';
         const id = await identity(); if (!id) return;
         if (data.k === 'acc') {
@@ -7187,7 +6930,6 @@ const Chat = (() => {
             if (!was) showToast(n + ' accepted your friend request', 'Chat');
         } else if (data.k === 'req') {
             if (friends()[from] || outgoing()[from]) {
-                // Already friends, or we both sent requests: accept straight away
                 incoming[from] = { n, pub: data.pub, ts: data.ts };
                 await accept(from);
                 return;
@@ -7208,7 +6950,6 @@ const Chat = (() => {
         else if (okFrom(body)) add(r, body, true);
     }
 
-    /* ---------- Connection ---------- */
     function loadLib() {
         if (window.mqtt) return Promise.resolve();
         return new Promise((res, rej) => {
@@ -7234,7 +6975,6 @@ const Chat = (() => {
                 if (id) topics.push(NS + 'inbox/' + id.code + '/+');
                 c.subscribe(topics, { qos: 0 });
                 Object.keys(friends()).forEach(subscribeFriend);
-                // Re-send pending requests so they reach people even if a broker lost them
                 if (id) Object.keys(outgoing()).forEach(code => { if (!friends()[code]) publish(NS + 'inbox/' + code + '/' + id.code, { k: 'req', pub: id.pub, n: me().n, ts: Date.now() }, true); });
                 clearInterval(beat);
                 const ping = () => { if (!document.hidden) publish(NS + 'presence', { s: sid, c: id ? id.code : undefined, ts: Date.now() }); presence[sid] = Date.now(); online(); };
@@ -7260,7 +7000,6 @@ const Chat = (() => {
             c.on('error', () => {});
             c.on('close', () => {
                 if (opened || everConnected) return;
-                // This broker could not be reached: try the next one.
                 try { c.end(true); } catch (e) {}
                 client = null; state = 'off'; attempts++;
                 if (attempts >= BROKERS.length * 2) { status('fail', 'Can’t connect — the network may block chat'); return; }
@@ -7269,7 +7008,6 @@ const Chat = (() => {
             });
         }).catch(() => { client = null; status('fail', 'Chat couldn’t load on this network'); });
     }
-    // A different account signed in on this device: start fresh with its identity and friends
     let activeUser = me().u;
     function checkAccount() {
         if (me().u === activeUser) return;
@@ -7282,7 +7020,6 @@ const Chat = (() => {
         status('off', 'Offline');
     }
 
-    /* ---------- Name menu (add friend / mute) ---------- */
     let pop = null;
     function closePop() { if (pop) { pop.remove(); pop = null; } }
     function nameMenu(btn) {
@@ -7311,7 +7048,6 @@ const Chat = (() => {
     document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target)) closePop(); }, true);
     document.addEventListener('keydown', e => { if (pop && e.key === 'Escape') closePop(); });
 
-    /* ---------- Events ---------- */
     form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
     win.querySelector('.win-side').addEventListener('click', e => {
         const b = e.target.closest('[data-room]'); if (b) setRoom(b.dataset.room);
@@ -7343,7 +7079,7 @@ const Chat = (() => {
         else if (act === 'remove') {
             const f = friends(), n = (f[c] || {}).n || 'this friend';
             if (!await Dialog.confirm('Remove ' + n + '?', 'They’ll be removed from your friends list and your private chat history with them will be deleted from this device.', { okText: 'Remove', danger: true })) return;
-            { const rmk = 'cxz_friends_removed_' + me().u, rm = lsJSON(rmk, {}) || {}; rm[c] = Date.now(); lsSet(rmk, JSON.stringify(rm)); }   // remembered so other devices drop them too
+            { const rmk = 'cxz_friends_removed_' + me().u, rm = lsJSON(rmk, {}) || {}; rm[c] = Date.now(); lsSet(rmk, JSON.stringify(rm)); }
             delete f[c]; saveFriends(f);
             const s = shared.get(c); if (s && client) { try { client.unsubscribe([NS + 'dm/' + s.tid, NS + 'dmh/' + s.tid]); } catch (err) {} }
             shared.delete(c); delete msgs['dm:' + c]; delete unread['dm:' + c]; saveCache();
@@ -7357,10 +7093,10 @@ const Chat = (() => {
     loadDMCache();
     renderFriendList();
     setRoom(room);
+    window.addEventListener('cxz-clock', render);
     status('off', 'Offline');
     byId('chat-send').disabled = true;
     if (window.NebulaAuth && NebulaAuth.user()) identity().then(() => { if (room === 'friends') renderFriends(); });
-    // Called after the cloud copy of your friends / chat key was merged into this device.
     function reload() {
         if (me().u !== activeUser) { checkAccount(); }
         ident = null; identP = null; shared.clear();
@@ -7375,7 +7111,6 @@ window.Chat = Chat;
 
 
 
-/* ---------- Dynamic island: clock + date, loading progress, chat notifications ---------- */
 const DynIsland = (() => {
     const isl = byId('dyn-island');
     const V = { clock: byId('di-v-clock'), progress: byId('di-v-progress'), chat: byId('di-v-chat') };
@@ -7389,12 +7124,13 @@ const DynIsland = (() => {
     }
     function tick() {
         const d = new Date();
-        const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        const t = d.toLocaleTimeString([], timeFormat());
         const ds = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
         byId('di-time').textContent = t; byId('di-date').textContent = ds;
         byId('di-time-l').textContent = t; byId('di-date-l').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
     }
     tick(); setInterval(tick, 1000);
+    window.addEventListener('cxz-clock', tick);
     function nextChat() {
         if (chatBusy || !q.length) return;
         const n = q.shift(); chatBusy = true;
@@ -7435,9 +7171,6 @@ window.DynIsland = DynIsland;
 window.islandNotify = DynIsland.notify;
 window.islandProgress = DynIsland.progress;
 
-/* =====================================================================
-   Boot: restore settings, load catalogs, startup screen, sign-in
-   ===================================================================== */
 try { loadAllSettings(); } catch (e) { console.warn('settings', e); }
 loadGames();
 loadMovies();
